@@ -120,7 +120,7 @@ function NamesHeart() {
     <div ref={ref} className="relative mx-auto w-[min(80vw,340px)] pt-4 pb-2">
       {/* slow-turning golden sunburst and a rosy glow behind the heart */}
       <motion.div
-        className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 [background:repeating-conic-gradient(from_0deg,rgba(201,162,74,0.55)_0deg_3deg,transparent_3deg_12deg)] [mask-image:radial-gradient(circle,#000_22%,transparent_68%)]"
+        className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[min(118%,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 [background:repeating-conic-gradient(from_0deg,rgba(201,162,74,0.55)_0deg_3deg,transparent_3deg_12deg)] [mask-image:radial-gradient(circle,#000_22%,transparent_68%)]"
         animate={{ rotate: 360 }}
         transition={{ repeat: Infinity, duration: 60, ease: 'linear' }}
         aria-hidden
@@ -159,7 +159,7 @@ function NamesHeart() {
           <path d={HEART} fill="none" stroke="#d8436e" strokeWidth="2" />
         </motion.svg>
 
-        <svg viewBox="-8 -8 216 190" className="relative w-full overflow-visible drop-shadow-[0_22px_34px_rgba(120,16,48,0.45)]" aria-hidden>
+        <svg viewBox="-8 -8 216 190" className="relative w-full drop-shadow-[0_22px_34px_rgba(120,16,48,0.45)]" aria-hidden>
           <defs>
             <radialGradient id="nh-fill" cx="34%" cy="26%" r="85%">
               <stop offset="0" stopColor="#e2577f" />

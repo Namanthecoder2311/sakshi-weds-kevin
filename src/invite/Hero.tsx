@@ -43,9 +43,14 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
 
   // the frame the painting lives in: full stage (capped to a portrait column on wide screens) → arch window
   const stageW = Math.min(w, h * 0.68);
-  const archW = Math.min(w * 0.8, 400, h * 0.42);
+  const phone = w < 640;
+  const archW = phone ? Math.min(w * 0.86, 400, h * 0.46) : Math.min(w * 0.8, 400, h * 0.42);
   const archH = archW * 1.28;
-  const archTop = Math.max(h * 0.06, 28);
+  // phones: the arch + names sit centred in the screen instead of leaving a blank band at the bottom
+  const [namesH, setNamesH] = useState(0);
+  const archTop = phone && namesH
+    ? Math.max(h * 0.04, 24, (h - (archH + h * 0.025 + namesH)) / 2)
+    : Math.max(h * 0.06, 28);
   const box = (t: number) => ({
     left: lerp((w - stageW) / 2, (w - archW) / 2, t),
     top: lerp(0, archTop, t),
@@ -70,12 +75,15 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   useLayoutEffect(() => {
     const el = namesRef.current;
     if (!el) return;
-    const fit = () => setGap(Math.max(0, Math.round(h - (el.offsetTop + el.offsetHeight) - 8)));
+    const fit = () => {
+      setNamesH(el.offsetHeight);
+      setGap(Math.max(0, Math.round(h - (el.offsetTop + el.offsetHeight) - 8)));
+    };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [h, archH]);
+  }, [h, archH, archTop]);
 
   useEffect(() => {
     document.body.style.overflow = opened ? '' : 'hidden';

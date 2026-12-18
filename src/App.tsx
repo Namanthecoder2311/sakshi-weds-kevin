@@ -114,7 +114,7 @@ export default function App() {
   };
 
   return (
-    <main className="paper">
+    <main className="paper overflow-x-clip">
       {!skip && (
         <Trailer
           onBegin={beginIntro}
