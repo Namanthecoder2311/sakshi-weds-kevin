@@ -1,0 +1,594 @@
+// “Save the Date” (names in a heart, date blocks, a calendar page with the 16th ringed by a hand-drawn
+// heart, a live countdown, add-to-calendar) and the Honeymoon Fund boarding pass, which trolls
+// would-be gifters: “Pay via UPI” → “આપની ઉપસ્થિતિ એજ સર્વશ્રેષ્ઠ ઉપહાર · Your blessings are enough!”
+import { AnimatePresence, motion, useInView, type Transition } from 'framer-motion';
+import confetti from 'canvas-confetti';
+import { useEffect, useRef, useState } from 'react';
+import { NAMES, VENUE, WEDDING_DATE, WORDS } from './config';
+import { Heading, PaperCard, Reveal } from './Sections';
+
+const ROSE = '#9c1f45';
+const HEART = 'M100 172 C 42 128, 2 94, 2 52 C 2 22, 26 2, 54 2 C 76 2, 92 15, 100 32 C 108 15, 124 2, 146 2 C 174 2, 198 22, 198 52 C 198 94, 158 128, 100 172 Z';
+
+/* ───────── countdown ───────── */
+function useCountdown(iso: string) {
+  const target = new Date(iso).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, target - now);
+  return {
+    done: left === 0,
+    parts: [
+      { label: 'Days', value: Math.floor(left / 86_400_000) },
+      { label: 'Hours', value: Math.floor(left / 3_600_000) % 24 },
+      { label: 'Minutes', value: Math.floor(left / 60_000) % 60 },
+      { label: 'Seconds', value: Math.floor(left / 1000) % 60 },
+    ],
+  };
+}
+
+function Tick({ value }: { value: number }) {
+  const v = String(value).padStart(2, '0');
+  return (
+    <span className="relative inline-block h-[1.15em] overflow-hidden align-top">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={v}
+          className="block"
+          initial={{ y: '-100%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '100%', opacity: 0 }}
+          transition={{ duration: 0.45, ease: [0.3, 0.7, 0.2, 1] }}
+        >
+          {v}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+/* ───────── add to calendar ───────── */
+const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+function calendarLinks() {
+  const start = new Date(WEDDING_DATE.iso);
+  const end = new Date(start.getTime() + 6.25 * 3_600_000);
+  const title = `${NAMES.first} weds ${NAMES.second}`;
+  const where = `${VENUE.name}, ${VENUE.address}`;
+  const details = `Jaan Swagat at ${WEDDING_DATE.time.replace(' onwards', '')}. With love, the Satra & Gala families.`;
+  const google =
+    'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    `&text=${encodeURIComponent(title)}&dates=${utc(start)}/${utc(end)}` +
+    `&details=${encodeURIComponent(details)}&location=${encodeURIComponent(where)}`;
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Sakshi and Kevin//EN',
+    'BEGIN:VEVENT',
+    `UID:sakshi-kevin-${utc(start)}@invite`,
+    `DTSTAMP:${utc(new Date())}`,
+    `DTSTART:${utc(start)}`,
+    `DTEND:${utc(end)}`,
+    `SUMMARY:${title}`,
+    `LOCATION:${where.replace(/,/g, '\\,')}`,
+    `DESCRIPTION:${details.replace(/,/g, '\\,')}`,
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+  return { google, ics };
+}
+
+function downloadIcs(ics: string) {
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'sakshi-weds-kevin.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ───────── save the date ───────── */
+const MONTH_START = 1; // 1 Feb 2027 is a Monday: the calendar's first column
+const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+function burstHearts(el: HTMLElement) {
+  const r = el.getBoundingClientRect();
+  const origin = { x: (r.left + r.width / 2) / innerWidth, y: (r.top + r.height / 2) / innerHeight };
+  const heart = confetti.shapeFromPath({ path: HEART });
+  const colors = ['#9c1f45', '#d8436e', '#f3d98e', '#c9a24a', '#ffd1dc'];
+  confetti({ particleCount: 70, spread: 360, startVelocity: 32, scalar: 1.6, ticks: 140, origin, shapes: [heart], colors });
+  confetti({ particleCount: 40, spread: 360, startVelocity: 22, scalar: 0.9, ticks: 120, origin, colors: ['#f3d98e', '#fff3c4'] });
+}
+
+const RISING = [
+  { left: '6%', size: '1.1rem', delay: 0 },
+  { left: '18%', size: '0.8rem', delay: 1.6 },
+  { left: '84%', size: '1rem', delay: 0.8 },
+  { left: '93%', size: '0.75rem', delay: 2.4 },
+  { left: '30%', size: '0.7rem', delay: 3.1 },
+  { left: '72%', size: '0.85rem', delay: 3.8 },
+];
+const BEAT: Transition = { repeat: Infinity, duration: 2.4, times: [0, 0.12, 0.24, 0.36, 0.6], ease: 'easeInOut' };
+
+function NamesHeart() {
+  const [taps, setTaps] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const seen = useInView(ref, { once: true, margin: '-60px' });
+  return (
+    <div ref={ref} className="relative mx-auto w-[min(80vw,340px)] pt-4 pb-2">
+      {/* slow-turning golden sunburst and a rosy glow behind the heart */}
+      <motion.div
+        className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[118%] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 [background:repeating-conic-gradient(from_0deg,rgba(201,162,74,0.55)_0deg_3deg,transparent_3deg_12deg)] [mask-image:radial-gradient(circle,#000_22%,transparent_68%)]"
+        animate={{ rotate: 360 }}
+        transition={{ repeat: Infinity, duration: 60, ease: 'linear' }}
+        aria-hidden
+      />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,93,130,0.35),transparent_65%)] blur-xl" aria-hidden />
+
+      {/* little hearts floating up */}
+      {RISING.map((h, i) => (
+        <motion.span
+          key={i}
+          className="pointer-events-none absolute bottom-[18%] text-[#d8436e]"
+          style={{ left: h.left, fontSize: h.size }}
+          animate={{ y: [0, -170], opacity: [0, 0.9, 0], x: [0, i % 2 ? 10 : -10, 0] }}
+          transition={{ repeat: Infinity, duration: 4.6, delay: h.delay, ease: 'easeOut' }}
+          aria-hidden
+        >
+          ♥
+        </motion.span>
+      ))}
+
+      {/* the heart: tap for a shower of hearts */}
+      <motion.button
+        type="button"
+        onClick={(e) => {
+          burstHearts(e.currentTarget);
+          setTaps((t) => t + 1);
+        }}
+        className="relative block w-full cursor-pointer [-webkit-tap-highlight-color:transparent]"
+        animate={{ scale: [1, 1.05, 1, 1.035, 1] }}
+        transition={BEAT}
+        whileTap={{ scale: 0.94 }}
+        aria-label={`${NAMES.first} with ${NAMES.second}: tap for hearts`}
+      >
+        {/* a ripple leaves the heart on every beat */}
+        <motion.svg viewBox="-8 -8 216 190" className="pointer-events-none absolute inset-0 w-full overflow-visible" animate={{ scale: [1, 1.22], opacity: [0.55, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeOut' }} aria-hidden>
+          <path d={HEART} fill="none" stroke="#d8436e" strokeWidth="2" />
+        </motion.svg>
+
+        <svg viewBox="-8 -8 216 190" className="relative w-full overflow-visible drop-shadow-[0_22px_34px_rgba(120,16,48,0.45)]" aria-hidden>
+          <defs>
+            <radialGradient id="nh-fill" cx="34%" cy="26%" r="85%">
+              <stop offset="0" stopColor="#e2577f" />
+              <stop offset="0.45" stopColor="#b0244f" />
+              <stop offset="1" stopColor="#5e0b22" />
+            </radialGradient>
+            <linearGradient id="nh-gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff0b8" />
+              <stop offset="0.35" stopColor="#e2b85a" />
+              <stop offset="0.65" stopColor="#a8761f" />
+              <stop offset="1" stopColor="#f3d98e" />
+            </linearGradient>
+            <linearGradient id="nh-text" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff6d2" />
+              <stop offset="0.5" stopColor="#f3d27c" />
+              <stop offset="1" stopColor="#d3a043" />
+            </linearGradient>
+            <linearGradient id="nh-sheen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.32" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            </linearGradient>
+            <clipPath id="nh-clip">
+              <path d={HEART} />
+            </clipPath>
+            <filter id="nh-shadow" x="-10%" y="-10%" width="120%" height="140%">
+              <feDropShadow dx="0" dy="1.2" stdDeviation="0.9" floodColor="#3a0714" floodOpacity="0.75" />
+            </filter>
+            <mask id="nh-write-1">
+              <motion.rect x="-8" y="-8" height="190" fill="#fff" initial={{ width: 0 }} animate={seen ? { width: 216 } : undefined} transition={{ duration: 1.4, delay: 0.6, ease: 'easeInOut' }} />
+            </mask>
+            <mask id="nh-write-2">
+              <motion.rect x="-8" y="-8" height="190" fill="#fff" initial={{ width: 0 }} animate={seen ? { width: 216 } : undefined} transition={{ duration: 1.4, delay: 2.2, ease: 'easeInOut' }} />
+            </mask>
+          </defs>
+
+          <path d={HEART} fill="url(#nh-fill)" />
+          {/* satin sheen sweeping across */}
+          <g clipPath="url(#nh-clip)">
+            <motion.rect y="-20" width="60" height="220" fill="url(#nh-sheen)" transform="skewX(-18)" initial={{ x: -120 }} animate={{ x: [-120, 280] }} transition={{ repeat: Infinity, duration: 3.2, repeatDelay: 2.4, ease: 'easeInOut' }} />
+          </g>
+          {/* gold frame: drawn in, then a fine dotted inner line */}
+          <motion.path
+            d={HEART}
+            fill="none"
+            stroke="url(#nh-gold)"
+            strokeWidth="4.2"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={seen ? { pathLength: 1 } : undefined}
+            transition={{ duration: 2, ease: 'easeInOut' }}
+          />
+          <path d={HEART} fill="none" stroke="#f3d98e" strokeWidth="0.9" strokeDasharray="0.6 3.2" strokeLinecap="round" opacity="0.85" transform="translate(100 90) scale(0.9) translate(-100 -90)" />
+
+          {/* the names, written in gold */}
+          <g filter="url(#nh-shadow)" fill="url(#nh-text)" textAnchor="middle" style={{ fontFamily: 'var(--font-script)' }}>
+            <text x="100" y="70" fontSize="36" mask="url(#nh-write-1)">
+              {NAMES.first}
+            </text>
+            <text x="100" y="121" fontSize="36" mask="url(#nh-write-2)">
+              {NAMES.second}
+            </text>
+          </g>
+          <motion.g initial={{ opacity: 0, scale: 0.6 }} animate={seen ? { opacity: 1, scale: 1 } : undefined} transition={{ delay: 1.9, duration: 0.6 }} style={{ transformOrigin: '100px 85px' }}>
+            <line x1="62" y1="84.5" x2="82" y2="84.5" stroke="#f3d98e" strokeWidth="0.8" />
+            <line x1="118" y1="84.5" x2="138" y2="84.5" stroke="#f3d98e" strokeWidth="0.8" />
+            <text x="100" y="88" fontSize="9" textAnchor="middle" fill="#ffe9b0" letterSpacing="2.2" fontStyle="italic" fontWeight="700" style={{ fontFamily: 'var(--font-display)' }}>
+              WITH
+            </text>
+          </motion.g>
+          <text x="100" y="146" fontSize="8" textAnchor="middle" fill="#ffd1dc" opacity="0.9">
+            ♥
+          </text>
+        </svg>
+      </motion.button>
+
+      <motion.p
+        className="relative mt-3 text-center font-sans text-[0.8rem] font-semibold tracking-[0.18em] text-[#9c1f45]/80 uppercase"
+        animate={{ opacity: [0.45, 1, 0.45] }}
+        transition={{ repeat: Infinity, duration: 2.4 }}
+      >
+        {taps === 0 ? 'Tap the heart ♥' : taps < 4 ? 'Again! ♥' : 'So much love! 💞'}
+      </motion.p>
+    </div>
+  );
+}
+
+function DateBlocks() {
+  const blocks = [
+    { top: 'Day', value: WEDDING_DATE.weekday, small: true },
+    { top: 'Date', value: `${WEDDING_DATE.day}`, sup: WEDDING_DATE.suffix },
+    { top: 'Month', value: WEDDING_DATE.month, small: true },
+    { top: 'Year', value: `${WEDDING_DATE.year}` },
+  ];
+  return (
+    <div className="mx-auto grid w-[min(92vw,560px)] grid-cols-4 gap-2 [perspective:900px] sm:gap-3">
+      {blocks.map((b, i) => (
+        <motion.div
+          key={b.top}
+          className="relative overflow-hidden rounded-xl bg-[#fffaf2] text-center shadow-[0_14px_28px_-16px_rgba(90,40,30,0.7)] ring-1 ring-[#e3cfa6]"
+          style={{ transformOrigin: 'top center' }}
+          initial={{ rotateX: -95, opacity: 0 }}
+          whileInView={{ rotateX: 0, opacity: 1 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.15 + i * 0.18 }}
+        >
+          {/* tear-off calendar header with two binder rings */}
+          <div className="relative bg-[linear-gradient(180deg,#a3264c,#7d1734)] py-1.5 font-display text-[0.62rem] font-bold tracking-[0.25em] text-[#f6dfa6] uppercase sm:text-[0.72rem]">
+            {b.top}
+            <span className="absolute top-[-3px] left-[22%] h-2.5 w-1.5 rounded-full bg-[#e9c977] shadow" />
+            <span className="absolute top-[-3px] right-[22%] h-2.5 w-1.5 rounded-full bg-[#e9c977] shadow" />
+          </div>
+          <div className="grid h-[clamp(64px,17vw,92px)] place-items-center px-1">
+            <span
+              className={`font-display leading-none font-bold text-[#4a1a24] ${b.small ? 'text-[clamp(0.82rem,3.6vw,1.2rem)] tracking-wide uppercase' : 'text-[clamp(2rem,9vw,3rem)]'}`}
+            >
+              {b.value}
+              {b.sup && <sup className="ml-0.5 text-[0.4em] text-[#a0701f]">{b.sup}</sup>}
+            </span>
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+function CalendarPage() {
+  const days = Array.from({ length: 28 }, (_, i) => i + 1);
+  const offset = MONTH_START - 1;
+  return (
+    <div className="mx-auto w-[min(86vw,330px)] rounded-2xl bg-[#fffaf2] p-4 shadow-[0_20px_40px_-24px_rgba(90,40,30,0.7)] ring-1 ring-[#e3cfa6]">
+      <p className="font-display text-[1.05rem] font-bold tracking-[0.3em] text-[#7d1734] uppercase">
+        {WEDDING_DATE.month} {WEDDING_DATE.year}
+      </p>
+      <div className="mt-3 grid grid-cols-7 gap-y-1.5 font-sans text-[0.86rem]">
+        {WEEK.map((d, i) => (
+          <span key={i} className="grid h-7 place-items-center font-semibold text-[#a0701f]">
+            {d}
+          </span>
+        ))}
+        {Array.from({ length: offset }, (_, i) => (
+          <span key={`e${i}`} />
+        ))}
+        {days.map((d) => {
+          const big = d === WEDDING_DATE.day;
+          return (
+            <span key={d} className={`relative grid h-8 place-items-center ${big ? 'z-[1] font-bold text-white' : 'text-[#5a3940]'}`}>
+              {big && (
+                <>
+                  <svg viewBox="-6 -6 212 186" className="absolute top-1/2 left-1/2 w-[46px] -translate-x-1/2 -translate-y-[46%] overflow-visible" aria-hidden>
+                    <motion.path
+                      d={HEART}
+                      fill={ROSE}
+                      initial={{ scale: 0, opacity: 0 }}
+                      whileInView={{ scale: 1, opacity: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ type: 'spring', stiffness: 200, damping: 10, delay: 1.6 }}
+                      style={{ transformOrigin: '100px 88px' }}
+                    />
+                  </svg>
+                  {/* the “hand-drawn” loop around the date */}
+                  <svg viewBox="0 0 60 50" className="absolute top-1/2 left-1/2 w-[64px] -translate-x-1/2 -translate-y-1/2 overflow-visible" aria-hidden>
+                    <motion.path
+                      d="M44 8 C 30 -2, 6 4, 5 22 C 4 40, 30 47, 46 38 C 58 30, 56 12, 40 7 C 34 5, 28 6, 24 9"
+                      fill="none"
+                      stroke="#c9a24a"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0 }}
+                      whileInView={{ pathLength: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 1.1, delay: 0.5, ease: 'easeInOut' }}
+                    />
+                  </svg>
+                </>
+              )}
+              <span className="relative">{d}</span>
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function SaveTheDate() {
+  const { done, parts } = useCountdown(WEDDING_DATE.iso);
+  const { google, ics } = calendarLinks();
+  return (
+    <section>
+      <Heading eyebrow="Mark your calendar" title="Save the Date" rose />
+      <Reveal className="mt-8">
+        <NamesHeart />
+      </Reveal>
+      <div className="mt-8">
+        <DateBlocks />
+      </div>
+      <Reveal className="mt-4 flex justify-center">
+        <p className="rounded-full bg-[#9c1f45] px-5 py-1.5 font-sans text-[0.95rem] font-semibold tracking-wide text-white shadow-[0_8px_18px_-8px_rgba(156,31,69,0.9)]">
+          🕰️ {WEDDING_DATE.time}
+        </p>
+      </Reveal>
+
+      <Reveal className="mt-10">
+        <CalendarPage />
+      </Reveal>
+
+      <PaperCard className="mt-10">
+        <p className="caps-label text-[0.75rem]! text-[#9a6c22]">{done ? 'The day is here' : 'Counting every second until'}</p>
+        <p className="mt-1 font-script text-[clamp(2rem,8.5vw,2.8rem)] leading-tight text-[#9c1f45]">{done ? 'Just Married! 💍' : WORDS.countdownTo}</p>
+        {!done && (
+          <div className="mx-auto mt-5 grid max-w-md grid-cols-4 gap-2 sm:gap-3">
+            {parts.map((p) => (
+              <div key={p.label} className="rounded-xl bg-[linear-gradient(180deg,#5a0d1e,#3a0714)] px-1 py-3 shadow-[0_12px_24px_-14px_rgba(60,8,20,0.9)] ring-1 ring-[#c9a24a]/60">
+                <p className="font-display text-[clamp(1.7rem,8vw,2.5rem)] leading-none font-bold text-[#f6dfa6] tabular-nums">
+                  <Tick value={p.value} />
+                </p>
+                <p className="mt-1.5 font-sans text-[0.62rem] font-semibold tracking-[0.18em] text-[#e9c977]/85 uppercase sm:text-[0.7rem]">{p.label}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="mt-6 flex flex-wrap justify-center gap-2.5">
+          <a
+            href={google}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full bg-[linear-gradient(110deg,#b8893a,#f3d98e_45%,#c99c45)] px-5 py-2.5 font-sans text-[0.9rem] font-semibold text-[#4a1a24] shadow-[0_10px_24px_-10px_rgba(140,90,20,0.8)] transition-transform active:scale-95"
+          >
+            <span aria-hidden>📅</span> Google Calendar
+          </a>
+          <button
+            onClick={() => downloadIcs(ics)}
+            className="inline-flex items-center gap-2 rounded-full border border-[#c9a24a] bg-white/80 px-5 py-2.5 font-sans text-[0.9rem] font-semibold text-[#6b3a1c] transition-transform active:scale-95"
+          >
+            <span aria-hidden>🍎</span> Apple / Outlook
+          </button>
+        </div>
+      </PaperCard>
+    </section>
+  );
+}
+
+/* ───────── honeymoon fund: the boarding pass that won’t take your money ───────── */
+type Stage = 'idle' | 'paying' | 'trolled' | 'stamped';
+
+function Field({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) {
+  return (
+    <div className={wide ? 'col-span-3' : ''}>
+      <p className="font-sans text-[0.58rem] font-semibold tracking-[0.2em] text-[#a0701f] uppercase">{label}</p>
+      <p className="font-display text-[0.98rem] leading-tight font-bold text-[#3a1a20] sm:text-[1.05rem]">{value}</p>
+    </div>
+  );
+}
+
+function Barcode() {
+  const bars = [3, 1, 2, 1, 3, 2, 1, 1, 3, 1, 2, 3, 1, 2, 1, 3, 1, 1, 2];
+  return (
+    <div className="flex h-10 items-stretch gap-[2px]" aria-hidden>
+      {bars.map((w, i) => (
+        <span key={i} className="bg-[#3a1a20]" style={{ width: w }} />
+      ))}
+    </div>
+  );
+}
+
+export function HoneymoonFund() {
+  const [stage, setStage] = useState<Stage>('idle');
+
+  const pay = () => {
+    if (stage !== 'idle' && stage !== 'stamped') return;
+    setStage('paying');
+    window.setTimeout(() => {
+      setStage('trolled');
+      navigator.vibrate?.([30, 50, 30]);
+      confetti({ particleCount: 70, spread: 75, startVelocity: 32, origin: { y: 0.65 }, colors: ['#9c1f45', '#f4b6c8', '#e7c977', '#fff3d6'], shapes: ['circle'], scalar: 0.9 });
+    }, 1900);
+  };
+
+  return (
+    <section>
+      <Heading eyebrow="Gifts & blessings" title="Honeymoon Funds" sub="Help us fly off as Mr & Mrs" rose />
+
+      <Reveal className="relative mx-auto mt-8 w-[min(92vw,560px)]">
+        <motion.div
+          className="relative flex overflow-hidden rounded-[1.4rem] bg-[#fffaf2] shadow-[0_30px_60px_-30px_rgba(80,30,20,0.75)] ring-1 ring-[#e3cfa6]"
+          animate={stage === 'trolled' ? { x: [0, -7, 6, -4, 2, 0], rotate: [0, -0.6, 0.5, -0.3, 0] } : {}}
+          transition={{ duration: 0.45 }}
+        >
+          {/* main ticket */}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2 bg-[linear-gradient(110deg,#7d1734,#a3264c)] px-4 py-2.5 whitespace-nowrap text-[#f6dfa6]">
+              <p className="font-display text-[0.8rem] font-bold tracking-[0.2em] uppercase">✈ SK Airways</p>
+              <p className="font-sans text-[0.56rem] font-semibold tracking-[0.2em] uppercase opacity-90">Boarding pass</p>
+            </div>
+            <div className="px-4 pt-3 pb-4">
+              <div className="flex items-center gap-3">
+                <p className="font-display text-[2rem] leading-none font-bold text-[#7d1734]">MUM</p>
+                <div className="relative flex-1">
+                  <div className="border-t-2 border-dashed border-[#c9a24a]" />
+                  <motion.span
+                    className="absolute -top-[0.8rem] -translate-x-1/2 text-[1.1rem]"
+                    initial={false}
+                    animate={stage === 'paying' ? { left: ['6%', '94%'] } : { left: stage === 'trolled' ? '94%' : '50%' }}
+                    transition={stage === 'paying' ? { duration: 1.8, ease: 'easeInOut' } : { duration: 0.4 }}
+                    aria-hidden
+                  >
+                    ✈️
+                  </motion.span>
+                </div>
+                <p className="font-display text-[2rem] leading-none font-bold text-[#7d1734]">???</p>
+              </div>
+              <div className="mt-0.5 flex justify-between font-sans text-[0.68rem] whitespace-nowrap text-[#7a5a4a]">
+                <span>Mumbai</span>
+                <span>Somewhere dreamy 🌴</span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-x-3 gap-y-2.5 text-left">
+                <Field label="Passengers" value={`${NAMES.first} & ${NAMES.second}`} wide />
+                <Field label="Flight" value="SK 1602" />
+                <Field label="Seat" value="Together" />
+                <Field label="Gate" value="Forever" />
+              </div>
+            </div>
+          </div>
+          {/* perforated stub */}
+          <div className="relative flex w-[80px] shrink-0 flex-col items-center justify-between border-l-2 border-dashed border-[#e0c89a] bg-[#fbf0dc] px-2 py-4 sm:w-[112px]">
+            <span className="absolute -top-3 -left-3 h-6 w-6 rounded-full bg-[#f7efe3]" />
+            <span className="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-[#f7efe3]" />
+            <p className="font-sans text-[0.55rem] font-semibold tracking-[0.2em] text-[#a0701f] uppercase">Class</p>
+            <p className="text-center font-display text-[0.95rem] leading-tight font-bold text-[#3a1a20]">First Love</p>
+            <Barcode />
+          </div>
+
+          {/* the rubber stamp */}
+          <AnimatePresence>
+            {(stage === 'trolled' || stage === 'stamped') && (
+              <motion.div
+                className="pointer-events-none absolute top-[30%] left-[16%] rounded-lg border-[3px] border-[#b3203f] bg-[#fffaf2]/40 px-3 py-1.5 text-center text-[#b3203f]"
+                initial={{ scale: 2.6, opacity: 0, rotate: -4 }}
+                animate={{ scale: 1, opacity: 0.92, rotate: -12 }}
+                transition={{ type: 'spring', stiffness: 380, damping: 18 }}
+              >
+                <p className="font-display text-[1.25rem] leading-none font-bold tracking-[0.12em] uppercase sm:text-[1.5rem]">Blessings only</p>
+                <p className="mt-0.5 font-sans text-[0.55rem] font-bold tracking-[0.3em] uppercase">No gifts please</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        {/* the button and its little lie */}
+        <div className="mt-6 flex min-h-[3.4rem] justify-center">
+          <AnimatePresence mode="wait">
+            {(stage === 'idle' || stage === 'stamped') && (
+              <motion.button
+                key={stage}
+                onClick={pay}
+                className="relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(110deg,#7d1734,#a3264c)] px-8 py-3.5 font-sans text-[0.95rem] font-bold tracking-[0.18em] text-[#f6dfa6] uppercase shadow-[0_14px_30px_-12px_rgba(125,23,52,0.9)]"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1, y: [0, -3, 0] }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ y: { repeat: Infinity, duration: 2.2, ease: 'easeInOut' } }}
+              >
+                <span className="frame-shimmer pointer-events-none absolute inset-0" />
+                {stage === 'idle' ? (
+                  <>
+                    <span aria-hidden>₹</span> Pay via UPI
+                  </>
+                ) : (
+                  <>Try again 😏</>
+                )}
+              </motion.button>
+            )}
+            {(stage === 'paying' || stage === 'trolled') && (
+              <motion.div key="paying" className="w-[min(80vw,300px)] text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                <p className="font-sans text-[0.9rem] font-semibold text-[#6b3a1c]">{stage === 'paying' ? 'Opening your UPI app…' : 'Payment declined 😌'}</p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#f1e0c6]">
+                  <motion.div className="h-full rounded-full bg-[linear-gradient(90deg,#b8893a,#9c1f45)]" initial={{ width: '0%' }} animate={{ width: '96%' }} transition={{ duration: 1.8, ease: 'easeOut' }} />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </Reveal>
+
+      {/* the reveal */}
+      <AnimatePresence>
+        {stage === 'trolled' && (
+          <motion.div
+            className="fixed inset-0 z-[80] grid place-items-center bg-[#2a0610]/55 px-5 backdrop-blur-[3px]"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ delay: 0.55, duration: 0.35 }}
+            onClick={() => setStage('stamped')}
+          >
+            <motion.div
+              role="dialog"
+              aria-label="Your blessings are enough"
+              className="relative w-[min(90vw,420px)] rounded-[1.8rem] bg-[linear-gradient(180deg,#fffdf8,#fbf0dc)] px-6 pt-8 pb-6 text-center shadow-[0_40px_80px_-30px_rgba(40,5,15,0.8)] ring-1 ring-[#d6b46a]"
+              initial={{ y: 40, scale: 0.9, opacity: 0 }}
+              animate={{ y: 0, scale: 1, opacity: 1 }}
+              exit={{ y: 20, opacity: 0 }}
+              transition={{ delay: 0.6, type: 'spring', stiffness: 220, damping: 20 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button onClick={() => setStage('stamped')} aria-label="Close" className="absolute top-3 right-4 text-2xl leading-none text-[#7a5a4a]">
+                ×
+              </button>
+              <motion.div className="mx-auto w-14" animate={{ scale: [1, 1.18, 1, 1.12, 1] }} transition={{ repeat: Infinity, duration: 1.6 }}>
+                <svg viewBox="-6 -6 212 186" aria-hidden>
+                  <path d={HEART} fill={ROSE} />
+                </svg>
+              </motion.div>
+              <p className="mt-3 font-guj text-[1.45rem] leading-snug font-semibold text-[#b8862a] [text-wrap:balance] sm:text-[1.6rem]">આપની ઉપસ્થિતિ એજ સર્વશ્રેષ્ઠ ઉપહાર</p>
+              <p className="mt-1 font-script text-[2.4rem] leading-tight text-[#9c1f45]">Your blessings are enough!</p>
+              <p className="mx-auto mt-3 max-w-xs font-serif text-[1rem] leading-relaxed font-medium text-[#4a2a30]">
+                Your love and presence are the only gift we truly need as we begin our journey together. Keep your UPI PIN safe 😉
+              </p>
+              <button
+                onClick={() => setStage('stamped')}
+                className="mt-5 rounded-full bg-[#9c1f45] px-8 py-3 font-sans text-[0.9rem] font-bold tracking-[0.2em] text-white uppercase shadow-[0_10px_22px_-10px_rgba(156,31,69,0.9)]"
+              >
+                Aww, okay ❤️
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}

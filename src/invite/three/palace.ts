@@ -17,6 +17,8 @@ const DOOR_H = 3.4;
 const DOOR_T = 0.1;
 const HOLE_W = 1.06;
 const HOLE_H = 1.75;
+/** height of the SK seal's centre on the doors */
+const SEAL_Y = -0.16;
 const PAINT_Z = -4;
 const PAINT_H = 3.6;
 const PAINT_W = 2.4;
@@ -35,19 +37,13 @@ function loadImage(src: string) {
 }
 
 function sealHalf(side: 'left' | 'right', r: number) {
-  // wavy wax rim on the outside, a jagged crack along the middle
+  // one half of a round gold medallion, split cleanly down the middle where the doors meet
   const s = new THREE.Shape();
-  const crack = [r, 0.55 * r, 0.25 * r, -0.05 * r, -0.4 * r, -0.7 * r, -r];
-  const jag = [0, 0.05, -0.04, 0.06, -0.05, 0.04, 0].map((v) => v * r);
-  s.moveTo(jag[0], crack[0]);
-  const n = 40;
-  for (let k = 0; k <= n; k++) {
-    const a = Math.PI / 2 + (side === 'left' ? 1 : -1) * (k / n) * Math.PI;
-    const rr = r * (1 + 0.045 * Math.sin(a * 11) + 0.02 * Math.sin(a * 23));
-    s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  for (let k = crack.length - 1; k >= 0; k--) s.lineTo(jag[k], crack[k]);
-  return new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.022, bevelSegments: 4, curveSegments: 4 });
+  const dir = side === 'left' ? 1 : -1;
+  s.moveTo(0, r);
+  s.absarc(0, 0, r, Math.PI / 2, Math.PI / 2 + dir * Math.PI, side === 'right');
+  s.lineTo(0, r);
+  return new THREE.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.018, bevelSegments: 6, curveSegments: 48 });
 }
 
 export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: string; monogram: string; onDone: () => void }): Promise<Palace> {
@@ -197,15 +193,17 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   const doorGeo = new THREE.BoxGeometry(DOOR_W, DOOR_H, DOOR_T);
 
   const sealTex = sealTextures();
-  const R = 0.47;
+  const R = 0.54;
+  const aniso = renderer.capabilities.getMaxAnisotropy();
   for (const t of [sealTex.map, sealTex.bumpMap, sealTex.metalnessMap, sealTex.roughnessMap]) {
     t.repeat.set(1 / (2 * R), 1 / (2 * R));
     t.offset.set(0.5, 0.5);
+    t.anisotropy = aniso;
   }
   const sealFace = new THREE.MeshStandardMaterial({
     map: sealTex.map,
     bumpMap: sealTex.bumpMap,
-    bumpScale: 1.5,
+    bumpScale: 1.2,
     metalnessMap: sealTex.metalnessMap,
     roughnessMap: sealTex.roughnessMap,
     metalness: 1,
@@ -213,7 +211,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     // a little self-light so the logo keeps its true colours in the candle-lit hall
     emissive: '#ffffff',
     emissiveMap: sealTex.map,
-    emissiveIntensity: 0.1,
+    emissiveIntensity: 0.16,
   });
   const sealSide = new THREE.MeshStandardMaterial({ color: '#b8861c', metalness: 0.9, roughness: 0.4 });
 
@@ -229,7 +227,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     knock.pivot.position.set(side === 'left' ? DOOR_W - 0.14 : -DOOR_W + 0.14, 0.52, DOOR_T / 2 + 0.035);
     hinge.add(knock.pivot);
     const half = new THREE.Mesh(sealHalf(side, R), [sealFace, sealSide]);
-    half.position.set(side === 'left' ? DOOR_W : -DOOR_W, -0.12, DOOR_T / 2 + 0.005);
+    half.position.set(side === 'left' ? DOOR_W : -DOOR_W, SEAL_Y, DOOR_T / 2 + 0.005);
     hinge.add(half);
     scene.add(hinge);
     return { hinge, half, ring: knock.ring };

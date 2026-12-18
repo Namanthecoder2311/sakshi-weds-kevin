@@ -1,12 +1,10 @@
 // The scrolling invitation (reel-1 style), using the painted artwork.
 import { motion, useScroll, useTransform } from 'framer-motion';
-import confetti from 'canvas-confetti';
-import { useEffect, useRef, useState } from 'react';
-import { ART, BIDAAI_QUOTE, COUPLE, EVENTS, GANESH_VERSE, GREETING, HOME_VENUE, INVOCATIONS, THANK_YOU, VENUE, WEDDING_DAY, WELCOME, type EventItem } from './config';
-import { EventIcon, Flourish, WaxSeal } from './ornaments';
-import { CoverPainting, useImage } from './opening';
-import { Scratch } from './Scratch';
-import { GUEST } from './guest';
+import { useRef, useState } from 'react';
+import { ART, HOME_VENUE, INVITE, INVOCATIONS, LAYOUT, WORDS, NAMES, THANK_YOU, VENUE, WEDDING_DATE, WEDDING_DAY, WELCOME } from './config';
+import { Flourish, WaxSeal } from './ornaments';
+import { CoverPainting } from './opening';
+import { FAMILY_INVITE, GUEST } from './guest';
 import { LanternButton, WishLanterns, useLanterns } from './Lanterns';
 
 /* ───────── shared bits ───────── */
@@ -24,10 +22,10 @@ export function Reveal({ children, className, delay = 0 }: { children: React.Rea
   );
 }
 
-function Heading({ eyebrow, title, sub, rose = false }: { eyebrow: string; title: string; sub?: string; rose?: boolean }) {
+export function Heading({ eyebrow, title, sub, rose = false }: { eyebrow: string; title: string; sub?: string; rose?: boolean }) {
   return (
     <Reveal className="px-6 text-center">
-      <p className="caps-label text-[#8c6a3a]">{eyebrow}</p>
+      {eyebrow && <p className="caps-label text-[#8c6a3a]">{eyebrow}</p>}
       <h2 className={`mt-1 font-script text-[clamp(2.5rem,10.5vw,3.8rem)] leading-[1.12] ${rose ? 'title-rose text-[#9c1f45]' : 'text-[#4a2230]'}`}>{title}</h2>
       {sub && <p className="mt-1 font-serif font-medium text-[1.02rem] text-[#5f4045] italic">{sub}</p>}
     </Reveal>
@@ -36,7 +34,7 @@ function Heading({ eyebrow, title, sub, rose = false }: { eyebrow: string; title
 
 function Divider() {
   return (
-    <Reveal className="my-16 flex justify-center">
+    <Reveal className={`${LAYOUT.compact ? 'my-7' : 'my-16'} flex justify-center`}>
       <Flourish className="w-56" />
     </Reveal>
   );
@@ -54,7 +52,7 @@ function Corner({ className }: { className: string }) {
   );
 }
 
-function PaperCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+export function PaperCard({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
     <Reveal className={`mx-auto w-[min(94vw,740px)] ${className}`}>
       <div className="rounded-[1.75rem] bg-[linear-gradient(180deg,#fffdf8,#fbf2e2)] p-1.5 shadow-[0_30px_70px_-35px_rgba(90,45,25,0.55)] ring-1 ring-[#e3cfa6] sm:p-2">
@@ -88,9 +86,8 @@ function SmallFlourish() {
   );
 }
 
-/* ───────── the family card (English version of the printed Gujarati card) ───────── */
 /** Names guests should notice first: shown in bold maroon wherever they appear. */
-const HIGHLIGHT = ['Vimlaben Vasanji Satra'];
+const HIGHLIGHT = INVITE.highlight;
 function Highlighted({ text }: { text: string }) {
   const name = HIGHLIGHT.find((h) => text.includes(h));
   if (!name) return <>{text}</>;
@@ -104,33 +101,16 @@ function Highlighted({ text }: { text: string }) {
   );
 }
 
-function FamilyLines({ lines }: { lines: string[] }) {
-  return (
-    <div className="space-y-0.5">
-      {lines.map((l) => (
-        <p key={l} className="font-serif text-[0.97rem] font-semibold text-[#4a2a30] sm:text-[1.03rem]">
-          <Highlighted text={l} />
-        </p>
-      ))}
-    </div>
-  );
-}
-
-function ChiName({ name }: { name: string }) {
-  return (
-    <div className="flex flex-col items-center sm:flex-row sm:items-baseline sm:justify-center sm:gap-1.5">
-      <span className="font-display text-base font-bold text-[#9a6c22] sm:text-lg">Chi.</span>
-      <span className="font-script text-[2.5rem] leading-none text-[#9c1f45] sm:text-[3.2rem]">{name}</span>
-    </div>
-  );
+/* ───────── the main invitation (from the hand-written draft) ───────── */
+function Parents({ children }: { children: string }) {
+  return <p className="mt-1 font-serif text-[0.98rem] font-semibold text-[#5a3940] italic sm:text-[1.05rem]">({children})</p>;
 }
 
 export function Families() {
-  const [gauri, riddhi] = GANESH_VERSE;
   return (
     <section>
       <PaperCard>
-        {/* Shree Ganesh, from the printed card */}
+        {/* Shree Ganesh */}
         <div className="relative mx-auto mb-4 w-fit">
           <div className="absolute inset-[-18%] rounded-full bg-[radial-gradient(closest-side,rgba(243,210,130,0.55),rgba(243,210,130,0))]" aria-hidden />
           <motion.img
@@ -143,66 +123,67 @@ export function Families() {
             transition={{ duration: 1, ease: [0.2, 0.7, 0.2, 1] }}
           />
         </div>
-        {/* three invocations */}
-        <div className="flex flex-col items-center gap-1 sm:grid sm:grid-cols-3 sm:items-start sm:gap-2">
+        {/* the three blessings */}
+        <div className="flex flex-col items-center gap-1">
           {INVOCATIONS.map((t) => (
-            <p key={t} className="font-display text-[0.92rem] leading-tight font-bold text-[#8e2440] sm:text-[1.1rem]">
+            <p key={t} className="font-display text-[0.98rem] leading-tight font-bold whitespace-nowrap text-[#8e2440] sm:text-[1.06rem]">
               ॥ {t} ॥
             </p>
           ))}
         </div>
 
-        {/* verse in two halves, like the printed card */}
-        <div className="mt-6 grid grid-cols-2 items-center gap-x-3 gap-y-4 font-display text-[1.08rem] leading-snug font-semibold text-[#4e2b24] italic sm:gap-x-10 sm:text-[1.12rem]">
-          <div className="order-1 sm:order-3 sm:text-left">
-            {gauri.map((l) => (
-              <p key={l}>{l}</p>
-            ))}
-          </div>
-          <div className="order-2 sm:order-1 sm:text-right">
-            {riddhi.map((l) => (
-              <p key={l}>{l}</p>
-            ))}
-          </div>
-        </div>
-
-        <p className="mx-auto mt-7 max-w-md font-display text-[1.35rem] leading-snug font-semibold text-[#9c1f45] italic sm:text-[1.6rem]">
-          “Two hearts found their way to each other, and now begins a journey of …… Forever”
+        <p className="mx-auto mt-7 max-w-md font-display text-[1.3rem] leading-snug font-semibold text-[#9c1f45] italic sm:text-[1.6rem]">
+          {INVITE.quote.map((l) => (
+            <span key={l} className="block [text-wrap:balance]">
+              {l}
+            </span>
+          ))}
         </p>
 
         <SmallFlourish />
 
-        {/* “Snehi Swajan Shree ……” */}
-        <p className="font-display text-[1.25rem] font-semibold text-[#4a2a30] sm:text-[1.4rem]">
-          Dear{' '}
-          <span className="border-b border-dotted border-[#b8893a] px-2 font-script text-[1.9rem] leading-none text-[#9c1f45] sm:text-[2.2rem]">
-            {GUEST || 'beloved family & friends'}
-          </span>
-          ,
+        <p className="mx-auto max-w-lg font-serif text-[1.05rem] leading-relaxed font-medium text-[#3f2a2e] sm:text-[1.12rem]">
+          <b className="text-[1.08em] font-bold text-[#9c1f45]">{INVITE.host}</b> {INVITE.invitesBefore}{' '}
+          <mark className="relative rounded-md bg-[linear-gradient(transparent_55%,rgba(233,195,90,0.55)_55%)] px-1 font-bold whitespace-nowrap text-[#9c1f45]">
+            {FAMILY_INVITE ? INVITE.family : INVITE.twoOfYou}
+          </mark>{' '}
+          {INVITE.invitesAfter}
         </p>
-        <p className="mt-4 font-serif font-medium text-[1.03rem] text-[#3f2a2e] sm:text-[1.08rem]">{GREETING}</p>
-        <p className="mx-auto mt-3 max-w-lg font-serif font-medium text-[1rem] leading-relaxed text-[#5a3940] italic sm:text-[1.05rem]">“{BIDAAI_QUOTE}”</p>
 
-        <SmallFlourish />
-
-        {/* bride’s family above, names side by side, groom’s family below */}
-        <FamilyLines lines={COUPLE.brideFamily} />
-        <div className="my-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <ChiName name={COUPLE.bride} />
-          <p className="font-display text-[1.05rem] leading-tight font-bold tracking-wide text-[#a0701f] uppercase sm:text-[1.25rem]">Shubh<br />Lagna</p>
-          <ChiName name={COUPLE.groom} />
+        <div className="mt-6">
+          <p className="font-script text-[clamp(3rem,13vw,3.8rem)] leading-none text-[#9c1f45]">{NAMES.first}</p>
+          <Parents>{NAMES.firstParents}</Parents>
         </div>
-        <FamilyLines lines={COUPLE.groomFamily} />
+        <p className="my-4 font-display text-[1.3rem] font-semibold tracking-wide text-[#a0701f] italic">with</p>
+        <div>
+          <p className="font-script text-[clamp(3rem,13vw,3.8rem)] leading-none text-[#9c1f45]">{NAMES.second}</p>
+          <Parents>{NAMES.secondParents}</Parents>
+        </div>
+        {LAYOUT.dateOnCard && (
+          <div className="mx-auto mt-7 flex w-fit items-center gap-3 text-[#a0701f]">
+            <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
+            <p className="font-display text-[1.15rem] font-bold tracking-wide text-[#7d1734] sm:text-[1.35rem]">
+              {WEDDING_DATE.weekday}, {WEDDING_DATE.day}
+              <sup className="text-[0.6em]">{WEDDING_DATE.suffix}</sup> {WEDDING_DATE.month} {WEDDING_DATE.year}
+            </p>
+            <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
+          </div>
+        )}
+        {!FAMILY_INVITE && (
+          <p className="mx-auto mt-8 w-fit rounded-full border border-[#d6b46a] bg-[#fbf0dc]/80 px-5 py-2 font-display text-[0.98rem] font-bold tracking-wide text-[#7a3a2a] italic">
+            ✦ {INVITE.twoGuestsNote} ✦
+          </p>
+        )}
       </PaperCard>
     </section>
   );
 }
 
-/* ───────── wedding-day programme + venue ───────── */
+/* ───────── wedding-day programme: Jaan Swagat and the four timings ───────── */
 export function WeddingDay() {
   return (
     <section>
-      <Heading eyebrow="Shubh Lagna" title="The Wedding Day" rose />
+      <Heading eyebrow="" title="The Wedding Day" rose />
       <PaperCard className="mt-8">
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
           {WEDDING_DAY.map((e, i) => (
@@ -216,70 +197,86 @@ export function WeddingDay() {
             >
               <span className="text-2xl" aria-hidden>{e.icon}</span>
               <p className="mt-1 font-script text-[1.8rem] leading-[1.05] text-[#4a2230]">{e.name}</p>
-              <p className="mt-1 font-serif font-medium text-[0.84rem] leading-snug text-[#5f4045] italic">{e.meaning}</p>
+              {e.meaning && <p className="mt-1 font-serif font-medium text-[0.84rem] leading-snug text-[#5f4045] italic">{e.meaning}</p>}
               <p className="mt-2.5 rounded-full bg-[#9c1f45] px-3 py-1 font-sans text-[0.85rem] font-semibold text-white shadow-[0_6px_14px_-8px_rgba(156,31,69,0.9)]">{e.time}</p>
             </motion.div>
           ))}
         </div>
 
-        <TitleBar className="mt-8">Shubh Lagna Sthal · Wedding Venue</TitleBar>
-        <p className="mt-3 font-script text-[2.2rem] leading-none text-[#9c1f45]">{VENUE.name}</p>
-        <p className="mx-auto mt-2 max-w-md font-serif font-medium text-[1.02rem] leading-relaxed text-[#33242a]">{VENUE.address}</p>
-        <p className="mt-3 font-serif text-[1.02rem] font-bold text-[#4a2a30]">🚗 {VENUE.note}</p>
-        <a
-          href={VENUE.mapsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[linear-gradient(110deg,#b8893a,#f3d98e_45%,#c99c45)] px-7 py-3 font-sans text-[0.95rem] font-semibold tracking-wide text-[#4a1a24] shadow-[0_10px_24px_-10px_rgba(140,90,20,0.8)] transition-transform active:scale-95"
-        >
-          <span aria-hidden>📍</span> Open live location
-        </a>
       </PaperCard>
     </section>
   );
 }
 
-/* ───────── family who welcome you ───────── */
+/* ───────── family who welcome you: elders, brothers & sisters, kids ───────── */
+function NameChips({ names, tone }: { names: string[]; tone: 'rose' | 'gold' }) {
+  return (
+    <div className="mt-4 flex flex-wrap justify-center gap-2">
+      {names.map((k, i) => (
+        <motion.span
+          key={`${k}-${i}`}
+          className={`rounded-full border px-3 py-1 font-sans text-[0.92rem] ${tone === 'rose' ? 'border-[#ecc9d3] bg-[#fdf1f4] text-[#7c2a40]' : 'border-[#ead6ae] bg-[#fbf0dc] text-[#6b3a1c]'}`}
+          initial={{ opacity: 0, scale: 0.6, y: 10 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ type: 'spring', stiffness: 260, damping: 15, delay: 0.15 + i * 0.05 }}
+        >
+          {k}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
 export function Welcome() {
   return (
     <section>
-      <Heading eyebrow="With love & respect" title="Aavkaar" sub="The families who await you" />
-      <PaperCard className="mt-8">
-        <TitleBar>{WELCOME.hostsTitle}</TitleBar>
-        <div className="mt-4 space-y-1 font-serif font-medium text-[1.02rem] text-[#33242a] sm:text-[1.06rem]">
-          {WELCOME.hosts.map((n) => (
-            <p key={n}>
-              <Highlighted text={n} />
-            </p>
-          ))}
-        </div>
-        <p className="mt-3 font-serif text-[1.02rem] font-bold text-[#4a2a30] sm:text-[1.06rem]">{WELCOME.hostsClosing}</p>
-
-        <TitleBar className="mt-9">{WELCOME.eagerTitle}</TitleBar>
-        <div className="mt-4 grid gap-x-8 gap-y-1 font-serif font-medium text-[1rem] text-[#33242a] sm:grid-cols-2 sm:text-left sm:text-[1.03rem]">
-          {WELCOME.eager.map((n) => (
-            <p key={n}>{n}</p>
-          ))}
-        </div>
+      {LAYOUT.familiesHeading && <Heading eyebrow="With love & respect" title="Aavkaar" sub="The families who await you" />}
+      <PaperCard className={LAYOUT.familiesHeading ? 'mt-8' : ''}>
+        <TitleBar>{WELCOME.complimentsTitle}</TitleBar>
+        {WELCOME.complimentsRight.length > 0 ? (
+          // two families side by side: left column, right column (stacked on phones)
+          <div className="mx-auto mt-5 grid w-fit justify-center gap-x-9 gap-y-1.5 font-serif text-[clamp(0.8rem,4.1vw,1rem)] font-medium text-[#33242a] sm:grid-cols-[auto_auto] sm:text-[clamp(0.8rem,1.72vw,1.03rem)]">
+            {[WELCOME.compliments, WELCOME.complimentsRight].map((col, c) => (
+              <div key={c} className="space-y-1.5">
+                {col.map((n) => (
+                  <p key={n} className="whitespace-nowrap sm:flex sm:items-baseline sm:gap-2.5 sm:text-left">
+                    <span className="hidden text-[0.62rem] text-[#c9a24a] sm:inline" aria-hidden>
+                      ✦
+                    </span>
+                    <span>
+                      <Highlighted text={n} />
+                    </span>
+                  </p>
+                ))}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-4 grid gap-x-8 gap-y-1 font-serif font-medium text-[1rem] text-[#33242a] sm:grid-cols-2 sm:text-left sm:text-[1.03rem]">
+            {WELCOME.compliments.map((n) => (
+              <p key={n}>
+                <Highlighted text={n} />
+              </p>
+            ))}
+          </div>
+        )}
+        {WELCOME.complimentsClosing && <p className="mt-4 font-serif text-[1.02rem] font-bold text-[#4a2a30] sm:text-[1.06rem]">{WELCOME.complimentsClosing}</p>}
 
         <SmallFlourish />
 
-        <p className="caps-label text-[0.72rem]! text-[#9a6c22]">A little request from the bride’s siblings</p>
-        <p className="mt-2 font-display text-[1.4rem] leading-snug font-bold text-[#9c1f45] italic sm:text-[1.65rem]">“{WELCOME.kidsLine}” 😄</p>
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          {WELCOME.kids.map((k, i) => (
-            <motion.span
-              key={`${k}-${i}`}
-              className="rounded-full border border-[#ecc9d3] bg-[#fdf1f4] px-3 py-1 font-sans text-[0.9rem] text-[#7c2a40]"
-              initial={{ opacity: 0, scale: 0.6, y: 10 }}
-              whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 260, damping: 15, delay: 0.15 + i * 0.05 }}
-            >
-              {k}
-            </motion.span>
-          ))}
-        </div>
+        <TitleBar>{WELCOME.loveTitle}</TitleBar>
+        <p className="mt-3 font-display text-[1.3rem] leading-snug font-bold text-[#9c1f45] italic sm:text-[1.5rem]">“{WELCOME.loveLine}” 😄</p>
+        <NameChips names={WELCOME.love} tone="rose" />
+
+        {WELCOME.kids.length > 0 && (
+          <>
+            <SmallFlourish />
+            <TitleBar>{WELCOME.kidsTitle}</TitleBar>
+            <p className="mt-3 font-display text-[1.2rem] leading-snug font-bold text-[#a0701f] italic sm:text-[1.35rem]">“{WELCOME.kidsLine}” 🎈</p>
+            <NameChips names={WELCOME.kids} tone="gold" />
+          </>
+        )}
 
         <SmallFlourish />
 
@@ -289,199 +286,33 @@ export function Welcome() {
   );
 }
 
-/* ───────── scratch to make a match ───────── */
-const GRID = [
-  { v: COUPLE.monogram[0], s: true, script: true },
-  { v: '✕' },
-  { v: '♡' },
-  { v: '♡' },
-  { v: '♥', s: true, big: true },
-  { v: '✕' },
-  { v: '∞' },
-  { v: '✕' },
-  { v: COUPLE.monogram[1], s: true, script: true },
-];
+/* ───────── how to reach: live map, wedding venue or home ───────── */
+const PLACES = [
+  { id: 'wedding', tab: 'Wedding', title: VENUE.name, lines: [VENUE.address, `🚗 ${VENUE.note}`], embed: VENUE.embedUrl, maps: VENUE.mapsUrl },
+  { id: 'home', tab: 'Haldi · Samota · Mehendi', title: HOME_VENUE.name, lines: [HOME_VENUE.label, HOME_VENUE.address, HOME_VENUE.landmark], embed: HOME_VENUE.embedUrl, maps: HOME_VENUE.mapsUrl },
+].filter((x) => LAYOUT.homeMap || x.id !== 'home');
 
-export function Match() {
-  const [found, setFound] = useState(0);
-  const won = found >= 3;
-  useEffect(() => {
-    if (won) confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 }, colors: ['#9c1f45', '#f4b6c8', '#e7c977'] });
-  }, [won]);
+function PlaceText({ p, className = '' }: { p: (typeof PLACES)[number]; className?: string }) {
   return (
-    <section>
-      <Heading eyebrow="A perfect match" title="Scratch to make a match" rose />
-      <Reveal className="relative mx-auto mt-8 w-[min(80vw,330px)]">
-        <div className="grid grid-cols-3">
-          {GRID.map((c, i) => {
-            const content = <span className={`grid h-full w-full place-items-center text-[#9c1f45] ${c.script ? 'font-script text-5xl' : c.big ? 'text-[clamp(4rem,17vw,5.2rem)] leading-none' : 'text-[1.9rem]'}`}>{c.v}</span>;
-            return (
-              <div key={i} className={`aspect-square p-2.5 ${i % 3 !== 2 ? 'border-r' : ''} ${i < 6 ? 'border-b' : ''} border-[#c9a24a]/70`}>
-                {c.s ? (
-                  <Scratch className="h-full w-full" onDone={() => setFound((f) => f + 1)}>
-                    {content}
-                  </Scratch>
-                ) : (
-                  content
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-          <motion.line x1="9" y1="9" x2="91" y2="91" stroke="#c9a24a" strokeWidth="1.3" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: won ? 1 : 0 }} transition={{ duration: 0.9 }} />
-        </svg>
-      </Reveal>
-      <motion.p className="mt-5 h-12 text-center font-script text-4xl text-[#9c1f45]" animate={{ opacity: won ? 1 : 0, scale: won ? 1 : 0.8 }}>
-        It’s a match!
-      </motion.p>
-      <Reveal className="mx-auto max-w-xs px-6 text-center font-display text-[1.3rem] leading-snug font-semibold text-[#3f2a2e] italic">
-        “Two souls, one heart, scratched in fate, sealed with love.”
-      </Reveal>
-    </section>
-  );
-}
-
-/* ───────── golden hearts ───────── */
-const PROMISES = ['Love', 'Laughter', 'Family', 'Forever'];
-export function Hearts() {
-  const [open, setOpen] = useState<boolean[]>(() => PROMISES.map(() => false));
-  return (
-    <section>
-      <Heading eyebrow="Four little promises" title="Until forever begins" sub="Scratch each golden heart" rose />
-      <Reveal className="mx-auto mt-8 grid w-[min(92vw,520px)] grid-cols-4 gap-2.5 sm:gap-4">
-        {PROMISES.map((w, i) => (
-          <Scratch key={w} shape="heart" className="aspect-square w-full" onDone={() => setOpen((o) => o.map((v, k) => (k === i ? true : v)))}>
-            <div className={`grid h-full w-full place-items-center rounded-2xl transition-all duration-700 ${open[i] ? 'bg-white shadow-[0_10px_24px_-12px_rgba(120,40,60,0.45)] ring-1 ring-[#ead8c8]' : ''}`}>
-              <span className="font-script text-[clamp(1.2rem,5.4vw,2rem)] text-[#9c1f45]">{w}</span>
-            </div>
-          </Scratch>
-        ))}
-      </Reveal>
-    </section>
-  );
-}
-
-/* ───────── our days of joy ───────── */
-function EventCard({ e, i }: { e: EventItem; i: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const rotateX = useTransform(scrollYProgress, [0, 0.4], [32, 0]);
-  const rotateZ = useTransform(scrollYProgress, [0, 0.4], [i % 2 ? 4 : -4, i % 2 ? 1.2 : -1.2]);
-  const zoom = useTransform(scrollYProgress, [0, 1], [1.18, 1]);
-  const pan = useTransform(scrollYProgress, [0, 1], ['-4%', '4%']);
-  const art = ART[e.id];
-  const hasArt = useImage(art);
-  return (
-    <div ref={ref} className="flex flex-col items-center text-center">
-      <motion.div
-        className="w-full overflow-hidden rounded-[1.4rem] bg-[#f3e8da] p-1.5 shadow-[0_30px_60px_-28px_rgba(80,40,30,0.6)] ring-1 ring-[#e8d7bf]"
-        style={{ rotateX, rotateZ, transformPerspective: 900 }}
-      >
-        <div className="aspect-[16/10] overflow-hidden rounded-[1.05rem]">
-          {hasArt ? (
-            <motion.img src={art} alt={e.name} className="h-full w-full object-cover" style={{ scale: zoom, x: pan }} />
-          ) : (
-            <div className="grid h-full w-full place-items-center bg-[#fbf3e6]">
-              <EventIcon id={e.id} className="w-24" />
-            </div>
-          )}
-        </div>
-      </motion.div>
-      <Reveal className="mt-6 flex flex-col items-center">
-        <p className="font-deva text-lg" style={{ color: e.accent }}>
-          {e.hindi}
+    <div className={`mx-auto max-w-md px-6 text-center ${className}`}>
+      <p className="font-script text-[2.2rem] leading-none text-[#9c1f45]">{p.title}</p>
+      {p.lines.map((l, k) => (
+        <p key={l} className={`mt-1.5 font-serif text-[1rem] leading-relaxed text-[#33242a] ${k === p.lines.length - 1 && k > 0 ? 'font-bold' : 'font-medium'}`}>
+          {l}
         </p>
-        <h3 className="font-script text-[3.4rem] leading-none text-[#4a2230]">{e.name}</h3>
-        <div className="mt-3 space-y-1 font-sans text-[0.97rem] text-[#33242a]">
-          <p>
-            <span className="text-[#9a6c22]">✦</span> {e.day} &nbsp;·&nbsp; {e.time}
-          </p>
-          <p>
-            <span className="text-[#9a6c22]">⌖</span> {e.place}
-          </p>
-          {e.mapsUrl && (
-            <a
-              href={e.mapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[#c9a24a] bg-white/70 px-4 py-1.5 font-sans text-[0.85rem] font-semibold text-[#6b3a1c]"
-            >
-              <span aria-hidden>📍</span> Location
-            </a>
-          )}
-        </div>
-        <p className="mt-3 font-serif font-medium text-[1.03rem] text-[#5a3940] italic">{e.line}</p>
-      </Reveal>
+      ))}
     </div>
   );
 }
-
-export function Celebrations() {
-  return (
-    <section>
-      <Heading eyebrow="Wedding timeline" title="Our days of joy" sub="Scroll through every chapter of our celebration." />
-      <div className="mx-auto mt-12 flex w-[min(90vw,560px)] flex-col gap-20">
-        {EVENTS.map((e, i) => (
-          <EventCard key={e.id} e={e} i={i} />
-        ))}
-      </div>
-    </section>
-  );
-}
-
-/* ───────── dress code ───────── */
-export function DressCode() {
-  return (
-    <section>
-      <Heading eyebrow="Dress code" title="Wardrobe Planner" sub="A little inspiration for every celebration." />
-      <div className="mx-auto mt-10 grid w-[min(90vw,560px)] gap-4">
-        {EVENTS.map((e, i) => {
-          const [palette, note] = e.dress.split(' · ');
-          return (
-            <Reveal key={e.id} delay={i * 0.08}>
-              <div className="flex items-center gap-5 rounded-2xl border border-[#e6d3b4] bg-white/70 px-5 py-4 shadow-[0_14px_30px_-22px_rgba(90,50,30,0.5)]">
-                <div className="flex shrink-0 -space-x-3">
-                  {e.swatches.map((c, k) => (
-                    <motion.span
-                      key={c}
-                      className="h-12 w-12 rounded-full ring-2 ring-white"
-                      style={{ background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55), transparent 42%), ${c}` }}
-                      whileHover={{ y: -4 }}
-                      initial={{ scale: 0 }}
-                      whileInView={{ scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.2 + k * 0.1 }}
-                    />
-                  ))}
-                </div>
-                <div className="text-left">
-                  <p className="font-script text-3xl leading-none text-[#9c1f45]">{e.name}</p>
-                  <p className="caps-label mt-1 text-[0.7rem]! text-[#9a6c22]">{palette}</p>
-                  <p className="font-serif font-medium text-sm text-[#5a3940] italic">{note}</p>
-                </div>
-              </div>
-            </Reveal>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-/* ───────── how to reach: live map, wedding venue or home ───────── */
-const PLACES = [
-  { id: 'wedding', tab: 'Wedding', title: VENUE.name, lines: [VENUE.address], embed: VENUE.embedUrl, maps: VENUE.mapsUrl },
-  { id: 'home', tab: 'Haldi · Samota · Mehendi', title: HOME_VENUE.name, lines: [HOME_VENUE.label, HOME_VENUE.address, HOME_VENUE.landmark], embed: HOME_VENUE.embedUrl, maps: HOME_VENUE.mapsUrl },
-] as const;
 
 export function Venue() {
   const [which, setWhich] = useState(0);
   const p = PLACES[which];
   return (
     <section>
-      <Heading eyebrow="Find your way" title="How to Reach" sub="Tap a celebration to see its map" />
-      <Reveal className="mt-6 flex justify-center">
+      <Heading eyebrow={WORDS.venueEyebrow} title={WORDS.venueTitle} sub={PLACES.length > 1 ? 'Tap a celebration to see its map' : undefined} />
+      {LAYOUT.venueTextFirst && <PlaceText p={p} className="mt-5" />}
+      <Reveal className={`mt-6 justify-center ${PLACES.length > 1 ? 'flex' : 'hidden'}`}>
         <div className="flex rounded-full bg-[#f1e0c6] p-1 shadow-inner">
           {PLACES.map((x, k) => (
             <button
@@ -501,14 +332,7 @@ export function Venue() {
           </div>
         </div>
       </Reveal>
-      <div className="mx-auto mt-5 max-w-md px-6 text-center">
-        <p className="font-script text-[2.2rem] leading-none text-[#9c1f45]">{p.title}</p>
-        {p.lines.map((l, k) => (
-          <p key={l} className={`mt-1.5 font-serif text-[1rem] leading-relaxed text-[#33242a] ${k === p.lines.length - 1 && p.id === 'home' ? 'font-bold' : 'font-medium'}`}>
-            {l}
-          </p>
-        ))}
-      </div>
+      {!LAYOUT.venueTextFirst && <PlaceText p={p} className="mt-5" />}
       <div className="mt-6 flex justify-center">
         <a
           href={p.maps}
@@ -543,7 +367,7 @@ export function ThankYou() {
           <p className="mt-2 font-serif font-medium text-[0.98rem] leading-relaxed text-[#33242a]">{THANK_YOU}</p>
           <div className="mt-3 flex items-center justify-center gap-3">
             <p className="font-script text-2xl text-[#9c1f45]">
-              {COUPLE.bride} &amp; {COUPLE.groom}
+              {NAMES.first} &amp; {NAMES.second}
             </p>
             <WaxSeal className="w-10" />
           </div>

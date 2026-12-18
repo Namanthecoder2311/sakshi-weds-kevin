@@ -3,7 +3,7 @@
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useId, useState } from 'react';
-import { COUPLE } from './config';
+import { NAMES } from './config';
 import { GUEST } from './guest';
 
 function Lantern({ className = '', glow = true }: { className?: string; glow?: boolean }) {
@@ -129,7 +129,7 @@ export function LanternButton({ onLaunch, launched }: { onLaunch: () => void; la
             exit={{ opacity: 0 }}
             transition={{ delay: 7.6, duration: 0.8 }}
           >
-            ✨ Your blessings are on their way to {COUPLE.bride} &amp; {COUPLE.groom}
+            ✨ Your blessings are on their way to {NAMES.first} &amp; {NAMES.second}
           </motion.p>
         )}
       </AnimatePresence>

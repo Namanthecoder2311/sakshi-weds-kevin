@@ -1,15 +1,27 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Hero } from './invite/Hero';
-import { Celebrations, Divider, DressCode, Families, Hearts, Match, ThankYou, Venue, WeddingDay, Welcome } from './invite/Sections';
+import { Divider, Families, ThankYou, Venue, WeddingDay, Welcome } from './invite/Sections';
 import { Gallery } from './invite/Gallery';
+import { HoneymoonFund, SaveTheDate } from './invite/Celebrate';
 import { Trailer } from './invite/Trailer';
-import { MUSIC, MUSIC_TITLE } from './invite/config';
+import { INTRO_TUNE, LAYOUT, MUSIC, MUSIC_TITLE } from './invite/config';
+
+/** The sections between the main card and the Honeymoon Fund, in the order LAYOUT.order gives. */
+const SECTIONS = {
+  saveTheDate: <SaveTheDate />,
+  families: <Welcome />,
+  wedding: <WeddingDay />,
+  venue: <Venue />,
+  moments: <Gallery />,
+};
 
 export default function App() {
   // `?open` skips the curtains (handy for re-visits and previews)
   const skip = typeof location !== 'undefined' && new URLSearchParams(location.search).has('open');
-  const audio = useRef<HTMLAudioElement>(null);
+  const audio = useRef<HTMLAudioElement>(null); // song 2: plays from the moment the doors open
+  const intro = useRef<HTMLAudioElement>(null); // song 1: the starting tune, from “Tap to begin” until the doors open
+  const primed = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [hasMusic, setHasMusic] = useState(false);
   const [nowPlaying, setNowPlaying] = useState(false);
@@ -25,18 +37,54 @@ export default function App() {
   }, []);
 
   // soft fade-in so the music swells as the doors open
-  const fadeTo = (a: HTMLAudioElement, target: number, ms: number) => {
+  const fadeTo = (a: HTMLAudioElement, target: number, ms: number, done?: () => void) => {
+    // a timer rather than animation frames, so the fade still finishes if the tab is in the background
     const start = a.volume;
     const t0 = performance.now();
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / ms);
+    const id = window.setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
       a.volume = start + (target - start) * k;
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+      if (k < 1) return;
+      clearInterval(id);
+      done?.();
+    }, 40);
   };
 
+  // Phones only let a sound start during a tap. Song 2 starts later (when the doors open), so it is
+  // started silently and paused during the guest's tap, which lets it play on cue afterwards.
+  const primeMusic = () => {
+    const a = audio.current;
+    if (primed.current || !a) return;
+    primed.current = true;
+    a.muted = true;
+    void a
+      .play()
+      .then(() => {
+        a.pause();
+        a.currentTime = 0;
+        a.muted = false;
+      })
+      .catch(() => {
+        a.muted = false;
+      });
+  };
+
+  // “Tap to begin”: song 1 swells in
+  const beginIntro = () => {
+    primeMusic();
+    const t = intro.current;
+    if (!t) return;
+    t.volume = 0;
+    void t
+      .play()
+      .then(() => fadeTo(t, 0.85, 1200))
+      .catch(() => {});
+  };
+
+  // the doors open: song 1 fades away as song 2 swells in
   const startMusic = () => {
+    const t = intro.current;
+    if (t && !t.paused) fadeTo(t, 0, 1600, () => t.pause());
     const a = audio.current;
     if (!hasMusic || !a || !a.paused) return;
     a.volume = 0;
@@ -69,34 +117,27 @@ export default function App() {
     <main className="paper">
       {!skip && (
         <Trailer
+          onBegin={beginIntro}
           onPlay={() => {
+            primeMusic();
+            // the doors open by themselves next; song 2 starts with them (Hero → onOpen)
             setTrailerDone(true);
-            // the tap is the gesture browsers need before music may play
-            startMusic();
           }}
         />
       )}
       <Hero skip={skip} onOpen={startMusic} autoOpen={trailerDone && !skip} />
       {/* rises into the space under the names (sits above the pinned hero stage) */}
       <div className="relative z-[1] pt-8">
-        <Match />
+        <Families />
       </div>
+      {LAYOUT.order.map((id) => (
+        <Fragment key={id}>
+          <Divider />
+          {SECTIONS[id]}
+        </Fragment>
+      ))}
       <Divider />
-      <Hearts />
-      <Divider />
-      <Celebrations />
-      <Divider />
-      <Families />
-      <Divider />
-      <WeddingDay />
-      <Divider />
-      <DressCode />
-      <Divider />
-      <Venue />
-      <Divider />
-      <Gallery />
-      <Divider />
-      <Welcome />
+      <HoneymoonFund />
       <ThankYou />
 
       <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden>
@@ -118,6 +159,7 @@ export default function App() {
           </span>
         ))}
       </div>
+      {INTRO_TUNE && !skip && <audio ref={intro} src={INTRO_TUNE} preload="auto" />}
       {hasMusic && (
         <>
           <audio ref={audio} src={MUSIC} loop preload="auto" />

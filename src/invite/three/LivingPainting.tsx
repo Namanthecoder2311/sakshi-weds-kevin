@@ -2,7 +2,7 @@
 // fallback), then fades the animated WebGL version in on top once it is ready.
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { ART, COUPLE } from '../config';
+import { ART, NAMES } from '../config';
 import { webglAvailable } from './Opening3D';
 import type { Living } from './living';
 
@@ -34,7 +34,7 @@ export function LivingPainting({ className }: { className?: string }) {
 
   return (
     <div className={`relative ${className ?? ''}`}>
-      <img src={ART.cover} alt={`${COUPLE.bride} and ${COUPLE.groom} on the palace terrace`} className="absolute inset-0 h-full w-full object-cover object-[50%_72%]" />
+      <img src={ART.cover} alt={`${NAMES.first} and ${NAMES.second} on the palace terrace`} className="absolute inset-0 h-full w-full object-cover object-[50%_72%]" />
       <motion.canvas
         ref={canvas}
         className="absolute inset-0 h-full w-full"

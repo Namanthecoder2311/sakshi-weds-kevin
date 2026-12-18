@@ -5,8 +5,8 @@
 export const SK_VIEW = { w: 720, h: 670 } as const;
 /** centre and radius of the ring of leaves (to the middle of each leaf) */
 export const SK_WREATH = { cx: 348.7, cy: 303.6, r: 257.7 } as const;
-/** radius of the round seal's enamel (logo units): holds the wreath and the S's sweeping tail */
-export const SEAL_R = 330;
+/** radius of the round seal's enamel (logo units): just holds the wreath and the S's sweeping tail (reaches 306) */
+export const SEAL_R = 318;
 /** brand colours sampled from the artwork */
 export const SK_COLORS = { mono: '#a01f62', leaves: '#ffffff', skyTop: '#c2cce7', skyBottom: '#d5deed' } as const;
 

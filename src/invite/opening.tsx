@@ -1,8 +1,8 @@
-// Shared opening pieces: image loader, cover painting, “You are invited” frame and birds.
+// Shared opening pieces: image loader, cover painting, SK logo + names and birds.
 import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { ART, COUPLE } from './config';
-import { GUEST } from './guest';
+import { ART, NAMES } from './config';
+import { SkMedallion } from './SkEmblem';
 
 /** true once loaded, false if missing, null while checking */
 export function useImage(src?: string) {
@@ -85,47 +85,25 @@ export function CoverPainting({ className }: { className?: string }) {
   const ok = useImage(ART.cover);
   return (
     <div className={className}>
-      {ok ? <img src={ART.cover} alt={`${COUPLE.bride} and ${COUPLE.groom} on the palace terrace`} className="h-full w-full object-cover object-bottom" /> : <FallbackScene />}
+      {ok ? <img src={ART.cover} alt={`${NAMES.first} and ${NAMES.second} on the palace terrace`} className="h-full w-full object-cover object-bottom" /> : <FallbackScene />}
     </div>
   );
 }
 
-/* ───────── “You are invited” (frameless: a soft ivory glow behind the text, gold ornaments) ───────── */
-function GoldRule({ flip = false }: { flip?: boolean }) {
-  return (
-    <div className={`flex items-center justify-center gap-2.5 ${flip ? 'mt-2' : 'mb-2'}`} aria-hidden>
-      <span className="h-px w-[clamp(44px,14vw,80px)] bg-gradient-to-r from-transparent to-[#b8893a]" />
-      <svg viewBox="0 0 24 12" className="w-6 text-[#b8893a]">
-        <path d="M12 1 L15 6 L12 11 L9 6 Z" fill="currentColor" />
-        <circle cx="3" cy="6" r="1.4" fill="currentColor" />
-        <circle cx="21" cy="6" r="1.4" fill="currentColor" />
-      </svg>
-      <span className="h-px w-[clamp(44px,14vw,80px)] bg-gradient-to-l from-transparent to-[#b8893a]" />
-    </div>
-  );
-}
-
+/** Over the painting once the doors open: the couple's SK logo in a small medallion, and “Sakshi & Kevin” beneath it. */
 export function InvitedFrame() {
   return (
-    <div className="relative mx-auto w-[min(88vw,440px)] text-center">
-      {/* soft ivory haze so the words read over the painted sky — no hard outline */}
-      <div className="pointer-events-none absolute -inset-x-8 -inset-y-7 bg-[radial-gradient(closest-side,rgba(255,251,244,0.93),rgba(255,251,244,0.78)_55%,rgba(255,251,244,0)_100%)]" />
-      <div className="relative">
-        {GUEST && <p className="mb-2 font-display text-[clamp(1.15rem,5vw,1.5rem)] leading-tight font-bold text-[#8e1d3d] italic">Dear {GUEST},</p>}
-        <GoldRule />
-        <p className="bg-[linear-gradient(110deg,#6e4a18,#b8893a_45%,#7a5420)] bg-clip-text font-display text-[clamp(1.2rem,5.2vw,1.8rem)] leading-none font-bold tracking-[0.24em] text-transparent uppercase">
-          You are invited
-        </p>
-        <p className="mt-2.5 font-display text-[clamp(1rem,4.2vw,1.2rem)] font-semibold tracking-wide text-[#5a3940] italic">to celebrate the wedding of</p>
-        <p className="mt-1 flex items-center justify-center gap-[clamp(12px,3.6vw,22px)] font-script text-[clamp(2.6rem,11vw,3.7rem)] leading-[1.15] text-[#9c1f45] [text-shadow:0_2px_10px_rgba(255,255,255,0.8)]">
-          <span>{COUPLE.bride}</span>
-          <span className="translate-y-[0.06em] bg-[linear-gradient(160deg,#d9ad55,#9a6c22_55%,#c99a3c)] bg-clip-text font-display text-[0.76em] font-bold text-transparent italic [-webkit-text-stroke:0] [text-shadow:none]">
-            &amp;
-          </span>
-          <span>{COUPLE.groom}</span>
-        </p>
-        <GoldRule flip />
-      </div>
+    <div className="relative mx-auto flex w-[min(90vw,460px)] flex-col items-center text-center">
+      {/* soft light behind the names only, so they read over the sky */}
+      <div className="pointer-events-none absolute inset-x-[-6%] bottom-[-18%] h-[62%] bg-[radial-gradient(closest-side,rgba(255,250,244,0.85),rgba(255,250,244,0.55)_50%,rgba(255,250,244,0)_100%)]" />
+      <SkMedallion className="relative w-[clamp(112px,30vw,150px)] drop-shadow-[0_10px_22px_rgba(70,40,80,0.28)]" />
+      <p className="relative mt-[clamp(6px,1.4svh,14px)] flex items-center justify-center gap-[clamp(10px,3vw,18px)] font-script text-[clamp(2.4rem,10.5vw,3.4rem)] leading-[1.1] text-[#9c1f45] [text-shadow:0_1px_0_rgba(255,255,255,0.9),0_2px_12px_rgba(255,255,255,0.9)]">
+        <span>{NAMES.first}</span>
+        <span className="translate-y-[0.06em] bg-[linear-gradient(160deg,#d9ad55,#9a6c22_55%,#c99a3c)] bg-clip-text font-display text-[0.7em] font-bold text-transparent italic [-webkit-text-stroke:0] [text-shadow:none]">
+          &amp;
+        </span>
+        <span>{NAMES.second}</span>
+      </p>
     </div>
   );
 }

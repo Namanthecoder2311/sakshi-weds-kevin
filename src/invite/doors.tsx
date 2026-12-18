@@ -2,7 +2,7 @@
 // Tap → the wax seal cracks in two (each half stays on its own door) → the doors swing open in 3D,
 // golden light pours through the gap and gold dust bursts out.
 import { AnimatePresence, motion } from 'framer-motion';
-import { COUPLE } from './config';
+import { NAMES } from './config';
 import { Blessings, GuestPlaque } from './GuestPlaque';
 import { Mandala } from './ornaments';
 import { SkSeal } from './SkEmblem';
@@ -193,7 +193,7 @@ export function Doors({ open, onOpen, skip }: { open: boolean; onOpen: () => voi
                 Open the invitation
               </button>
               <p className="mt-3 font-display text-[0.7rem] tracking-[0.4em] text-[#f3d98e]/85 uppercase">
-                {COUPLE.bride} &amp; {COUPLE.groom}
+                {NAMES.first} &amp; {NAMES.second}
               </p>
             </div>
           </motion.div>

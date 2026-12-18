@@ -1,6 +1,6 @@
 // Private helper page (open the site with ?links) to create a personal link for every guest.
 import { useMemo, useState } from 'react';
-import { COUPLE } from './config';
+import { NAMES } from './config';
 import { guestLink } from './guest';
 
 const KEY = 'skw-guest-names';
@@ -32,7 +32,7 @@ export function LinksAdmin() {
   };
 
   const message = (name: string) =>
-    `Dear ${name},\n\nWith joy in our hearts, we invite you to celebrate the wedding of ${COUPLE.bride} & ${COUPLE.groom} 💌\n\nTap to open your invitation:\n${guestLink(base, name)}`;
+    `Dear ${name},\n\nWith joy in our hearts, we invite you to celebrate the wedding of ${NAMES.first} & ${NAMES.second} 💌\n\nTap to open your invitation:\n${guestLink(base, name)}`;
 
   const copy = async (key: string, value: string) => {
     try {

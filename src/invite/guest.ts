@@ -13,6 +13,11 @@ function readGuest(): string {
 
 export const GUEST = readGuest();
 
+/** Whole-family invitation: the link has `&family`, or the name itself says “Family” (e.g. “Sharma Family”).
+ *  Otherwise the invitation is for two guests. */
+export const FAMILY_INVITE =
+  typeof location !== 'undefined' && (new URLSearchParams(location.search).has('family') || /\bfamily\b/i.test(GUEST));
+
 /** Build a personal link for one guest. */
 export function guestLink(base: string, name: string) {
   const u = new URL(base);

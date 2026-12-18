@@ -2,7 +2,7 @@
 // and “The wedding of Sakshi with Kevin” writes itself in beneath it.
 import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ART, COUPLE } from './config';
+import { ART, NAMES } from './config';
 import { Birds, CoverPainting, InvitedFrame, useImage } from './opening';
 import { Doors } from './doors';
 import { Opening3D, webglAvailable } from './three/Opening3D';
@@ -100,6 +100,54 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     const t = window.setTimeout(() => openRef.current(), 2400);
     return () => clearTimeout(t);
   }, [autoOpen, mode]);
+  // Always begin at the top (the full painting), even after a refresh.
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  // Once the painting has settled, play the scroll effect by itself: from the full painting with the
+  // logo and names, the page glides down until the painting is framed in the arch with the names beneath.
+  // Only a real scroll by the guest (wheel, swipe, arrow/space keys) takes over; a tap or click does not.
+  useEffect(() => {
+    if (!settled) return;
+    let raf = 0;
+    let stopped = false;
+    const stop = () => {
+      stopped = true;
+      cancelAnimationFrame(raf);
+    };
+    const keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
+    const onKey = (e: KeyboardEvent) => keys.has(e.key) && stop();
+    window.addEventListener('wheel', stop, { passive: true });
+    window.addEventListener('touchmove', stop, { passive: true });
+    window.addEventListener('keydown', onKey);
+    const start = window.setTimeout(() => {
+      const el = ref.current;
+      if (!el || stopped) return;
+      const from = window.scrollY;
+      const to = el.offsetTop + el.offsetHeight - window.innerHeight;
+      if (to <= from + 4) return;
+      const dur = 5200;
+      const t0 = performance.now();
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const step = (now: number) => {
+        if (stopped) return;
+        const t = Math.min(1, (now - t0) / dur);
+        window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
+        if (t < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, skip ? 1500 : 2200);
+    return () => {
+      stop();
+      clearTimeout(start);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchmove', stop);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [settled]);
+
   const onRevealed = () => {
     setRevealed(true);
     setTimeout(() => setSettled(true), 1400);
@@ -143,7 +191,7 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
           {/* the 1.mp4 opening, which fades out as the painting is framed */}
           <motion.div className="absolute inset-0" style={{ opacity: openingO }}>
             <motion.div
-              className="absolute inset-x-0 top-[13svh] z-[1]"
+              className="absolute inset-x-0 top-[max(5.5svh,28px)] z-[1]"
               initial={false}
               animate={shown ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: -16, scale: 0.94 }}
               transition={{ duration: 1.2, delay: shown && !skip ? (mode === '3d' ? 0.2 : 2) : 0 }}
@@ -173,11 +221,11 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
             className="mt-1 flex items-center justify-center gap-[clamp(12px,3.6vw,22px)] font-script text-[clamp(2.8rem,11.5vw,4.3rem)] leading-[1.15] text-[#9c1f45]"
             {...line(0.1)}
           >
-            <span>{COUPLE.bride}</span>
+            <span>{NAMES.first}</span>
             <span className="translate-y-[0.05em] bg-[linear-gradient(160deg,#d9ad55,#9a6c22_55%,#c99a3c)] bg-clip-text font-display text-[0.5em] font-bold text-transparent italic [-webkit-text-stroke:0]">
               with
             </span>
-            <span>{COUPLE.groom}</span>
+            <span>{NAMES.second}</span>
           </motion.h1>
           <motion.div style={{ opacity: textIn }}>
             <Flourish className="mx-auto mt-2 w-40" />
