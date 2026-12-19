@@ -156,11 +156,6 @@ export function Families() {
             <span className="h-px w-5 bg-gradient-to-l from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
           </div>
         )}
-        {!FAMILY_INVITE && (
-          <p className="mx-auto mt-8 w-fit rounded-full border border-[#d6b46a] bg-[#fbf0dc]/80 px-4 py-2 font-display text-[clamp(0.82rem,3.75vw,0.98rem)] font-bold text-[#7a3a2a] italic sm:px-5 sm:tracking-wide">
-            ✦ {INVITE.twoGuestsNote} ✦
-          </p>
-        )}
       </PaperCard>
     </section>
   );
