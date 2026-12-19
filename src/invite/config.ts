@@ -71,21 +71,21 @@ export const WORDS = {
 /** The wedding day itself (shown in “Save the Date” and used for the countdown). */
 export const WEDDING_DATE = {
   /** the moment the countdown runs to (India time) */
-  iso: '2027-02-16T15:45:00+05:30',
+  iso: '2027-02-16T16:30:00+05:30',
   weekday: 'Tuesday',
   day: 16,
   suffix: 'th',
   month: 'February',
   year: 2027,
-  time: '3:45 pm onwards',
+  time: '4:30 pm onwards',
 };
 
 /** Wedding-day programme (times only — the date stays hidden). */
 export const WEDDING_DAY = [
-  { icon: '🎺', name: 'Jaan nu Swagat', meaning: 'Welcoming the groom’s procession', time: '3:45 pm' },
-  { icon: '💞', name: 'Hastmelap', meaning: 'The sacred joining of hands', time: '4:30 pm' },
+  { icon: '🎺', name: 'Jaan nu Swagat', meaning: 'Welcoming the groom’s procession', time: '4:30 pm' },
+  { icon: '💞', name: 'Hastmelap', meaning: 'The sacred joining of hands', time: '5:15 pm' },
   { icon: '🍽️', name: 'Dinner', meaning: 'Dinner with love', time: '5:30 pm' },
-  { icon: '✨', name: 'Reception', meaning: 'An evening of blessings', time: '7 – 10 pm' },
+  { icon: '✨', name: 'Reception', meaning: 'An evening of blessings', time: '8 – 10 pm' },
 ];
 
 /** The families who welcome the guests, in three groups. */
@@ -187,7 +187,7 @@ export const EVENTS: EventItem[] = [
     name: 'Wedding',
     hindi: 'विवाह',
     day: 'The Big Day',
-    time: '3:45 pm onwards',
+    time: '4:30 pm onwards',
     place: 'Celebration Lawn, Borivali (West)',
     mapsUrl: WEDDING_MAPS,
     line: 'The vow that begins our forever.',
@@ -221,9 +221,11 @@ export const HOME_VENUE = {
 
 /** Photos for the “Our Moments” gallery (public/photos). ✏️ captions are editable. */
 export const PHOTOS: { src: string; caption: string; pos: string }[] = [
-  { src: '/photos/1.webp', caption: 'Mountains & us', pos: '50% 55%' },
+  { src: '/photos/10.webp', caption: 'Mountains & us', pos: '82% 50%' },
   { src: '/photos/5.webp', caption: 'Forever starts here', pos: '50% 30%' },
+  { src: '/photos/11.webp', caption: 'My favourite stop', pos: '50% 58%' },
   { src: '/photos/6.webp', caption: 'On top of the world', pos: '50% 62%' },
+  { src: '/photos/12.webp', caption: 'Love in the snow', pos: '50% 88%' },
   { src: '/photos/7.webp', caption: 'Pizza, pasta & you', pos: '50% 32%' },
   { src: '/photos/8.webp', caption: 'My missing piece', pos: '50% 50%' },
   { src: '/photos/9.webp', caption: 'Lost in your eyes', pos: '50% 32%' },
@@ -233,7 +235,7 @@ export const PHOTOS: { src: string; caption: string; pos: string }[] = [
  *  If the file isn't there, the music button simply doesn't appear. */
 /** The starting tune under the trailer's title cards (fades out when the play button is pressed). */
 export const INTRO_TUNE = '/intro.mp3';
-export const MUSIC = '/vela-milan-ni.mp3';
+export const MUSIC = '/vela-milan-ni-2.mp3';
 export const MUSIC_TITLE = 'Vela Milan Ni';
 
 /** Paintings made with ChatGPT / Gemini (see ART_PROMPTS.md). Missing files fall back gracefully. */

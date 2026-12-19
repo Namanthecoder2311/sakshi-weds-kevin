@@ -54,7 +54,7 @@ function Tick({ value }: { value: number }) {
 const utc = (d: Date) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 function calendarLinks() {
   const start = new Date(WEDDING_DATE.iso);
-  const end = new Date(start.getTime() + 6.25 * 3_600_000);
+  const end = new Date(start.getTime() + 5.5 * 3_600_000);
   const title = `${NAMES.first} weds ${NAMES.second}`;
   const where = `${VENUE.name}, ${VENUE.address}`;
   const details = `Jaan Swagat at ${WEDDING_DATE.time.replace(' onwards', '')}. With love, the Satra & Gala families.`;

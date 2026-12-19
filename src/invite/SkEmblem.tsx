@@ -1,6 +1,6 @@
 // The couple's SK logo as vector art: the full emblem, and a round gold-rimmed seal for the doors.
 import { useId } from 'react';
-import { SEAL, SK_COLORS, SK_LEAVES, SK_MONO, SK_SWIRLS, SK_VIEW, SK_WREATH } from './skLogo';
+import { SEAL, SEAL_R, SK_COLORS, SK_LEAVES, SK_MONO, SK_SWIRLS, SK_VIEW, SK_WREATH } from './skLogo';
 
 /** The logo exactly as designed: magenta monogram, white leaf wreath and swirls (transparent background). */
 export function SkLogo({ className, swirls = true, sky = false }: { className?: string; swirls?: boolean; sky?: boolean }) {
@@ -92,24 +92,43 @@ export function SkSeal({ className, half }: { className?: string; half?: 'left' 
   );
 }
 
-/** The same jewelled emblem for over the painting, with a lighter pair of gold rings in place of the bezel. */
+/**
+ * A light medallion for over the painting: the SK logo on its own soft sky, framed by
+ * two fine gold rings (no heavy bezel), so it reads cleanly against clouds and palace.
+ */
 export function SkMedallion({ className }: { className?: string }) {
   const id = useId();
   const { cx, cy } = SK_WREATH;
-  const R = SEAL.r + 20;
+  const R = SEAL_R + 22;
   return (
     <svg viewBox={`${cx - R} ${cy - R} ${R * 2} ${R * 2}`} className={className} role="img" aria-label="Sakshi and Kevin monogram">
       <defs>
+        <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#b9c4e6" />
+          <stop offset="1" stopColor="#d3dcef" />
+        </linearGradient>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#f6dc8e" />
           <stop offset="0.45" stopColor="#b8862a" />
           <stop offset="0.7" stopColor="#f1d27e" />
           <stop offset="1" stopColor="#9a6c22" />
         </linearGradient>
+        <radialGradient id={`${id}v`} cx="50%" cy="50%" r="50%">
+          <stop offset="0.82" stopColor="#2a2350" stopOpacity="0" />
+          <stop offset="1" stopColor="#2a2350" stopOpacity="0.16" />
+        </radialGradient>
+        <clipPath id={`${id}c`}>
+          <circle cx={cx} cy={cy} r={SEAL_R} />
+        </clipPath>
       </defs>
       <circle cx={cx} cy={cy} r={R - 3} fill="none" stroke={`url(#${id}g)`} strokeWidth="5" />
-      <circle cx={cx} cy={cy} r={SEAL.r + 7} fill="none" stroke={`url(#${id}g)`} strokeWidth="10" />
-      <Enamel id={id} />
+      <circle cx={cx} cy={cy} r={SEAL_R + 8} fill="none" stroke={`url(#${id}g)`} strokeWidth="9" />
+      <circle cx={cx} cy={cy} r={SEAL_R} fill={`url(#${id}s)`} />
+      <g clipPath={`url(#${id}c)`}>
+        <path d={SK_LEAVES} fill={SK_COLORS.leaves} fillRule="evenodd" />
+        <path d={SK_MONO} fill={SK_COLORS.mono} fillRule="evenodd" />
+      </g>
+      <circle cx={cx} cy={cy} r={SEAL_R} fill={`url(#${id}v)`} />
     </svg>
   );
 }
