@@ -229,12 +229,12 @@ export const PHOTOS: { src: string; caption: string; pos: string }[] = [
   { src: '/photos/9.webp', caption: 'Lost in your eyes', pos: '50% 32%' },
 ];
 
-/** Background song: drop an mp3 at public/music.mp3 — it plays (fading in) as the doors open.
+/** Background song (an mp3 in public/) — it starts on the click of the trailer's play button.
  *  If the file isn't there, the music button simply doesn't appear. */
-/** The starting tune under the trailer's title cards (fades out when the doors begin). */
+/** The starting tune under the trailer's title cards (fades out when the play button is pressed). */
 export const INTRO_TUNE = '/intro.mp3';
-export const MUSIC = '/music.mp3';
-export const MUSIC_TITLE = 'Ishq Hai';
+export const MUSIC = '/vela-milan-ni.mp3';
+export const MUSIC_TITLE = 'Vela Milan Ni';
 
 /** Paintings made with ChatGPT / Gemini (see ART_PROMPTS.md). Missing files fall back gracefully. */
 export const ART = {

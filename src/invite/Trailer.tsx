@@ -1,6 +1,6 @@
 // Movie-trailer opening. A black “tap to begin” screen first (browsers only let sound play after a
-// tap: App starts the starting tune on it), then the title cards fade in and out, then a gold
-// “Play the trailer” button. Pressing it (or “Skip intro”) goes onto the doors.
+// tap: App starts the starting tune on it), then the title cards fade in and out, then a round
+// gold play button. Pressing it (or “Skip intro”) starts the song and goes on to the doors.
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { TRAILER } from './config';
@@ -100,14 +100,52 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
             <AnimatePresence>
               {step === TRAILER.length && (
                 <motion.button
+                  key="play"
                   onClick={play}
-                  className="absolute top-[calc(50%+1.5rem)] rounded-full bg-[#ecc372] px-[clamp(2rem,3.4vw,3.2rem)] py-[clamp(0.85rem,1.4vw,1.3rem)] font-mono2 text-[clamp(0.78rem,1.05vw,1rem)] font-bold tracking-[0.28em] text-[#1a0f0a] uppercase shadow-[0_0_40px_rgba(236,195,114,0.25)] transition-[filter,box-shadow] hover:shadow-[0_0_60px_rgba(236,195,114,0.45)] hover:brightness-105"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.7, ease: 'easeOut' }}
-                  whileTap={{ scale: 0.96 }}
+                  aria-label="Play the trailer"
+                  className="group absolute top-1/2 left-1/2 grid aspect-square w-[clamp(220px,60vw,290px)] place-items-center rounded-full"
+                  style={{ x: '-50%', y: '-50%' }}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.8, ease: [0.2, 0.9, 0.3, 1] }}
+                  whileTap={{ scale: 0.94 }}
                 >
-                  ▶&nbsp;&nbsp;Play the trailer
+                  {/* the words circle slowly around the button, like the rim of a film reel */}
+                  <motion.svg
+                    viewBox="0 0 200 200"
+                    className="absolute inset-0 h-full w-full"
+                    animate={{ rotate: 360 }}
+                    transition={{ repeat: Infinity, duration: 22, ease: 'linear' }}
+                    aria-hidden
+                  >
+                    <defs>
+                      <path id="play-rim" d="M100 100 m-82 0 a82 82 0 1 1 164 0 a82 82 0 1 1 -164 0" />
+                    </defs>
+                    <text className="font-mono2 font-bold" fontSize="11.5" fill="#ecc372">
+                      <textPath href="#play-rim" textLength="508" lengthAdjust="spacing">
+                        PLAY THE TRAILER ✦ PLAY THE TRAILER ✦
+                      </textPath>
+                    </text>
+                  </motion.svg>
+                  {/* light rippling outwards */}
+                  {[0, 1.2].map((delay) => (
+                    <motion.span
+                      key={delay}
+                      className="absolute h-[58%] w-[58%] rounded-full border border-[#ecc372]"
+                      animate={{ scale: [1, 1.32], opacity: [0.6, 0] }}
+                      transition={{ repeat: Infinity, duration: 2.4, delay, ease: 'easeOut' }}
+                      aria-hidden
+                    />
+                  ))}
+                  <span
+                    className="relative grid h-[58%] w-[58%] place-items-center rounded-full bg-[radial-gradient(circle_at_34%_26%,#fff0c4,#ecc372_42%,#b8862f_100%)] shadow-[0_0_55px_rgba(236,195,114,0.38),inset_0_-6px_14px_rgba(110,70,15,0.35),inset_0_3px_6px_rgba(255,255,255,0.55)] transition-[filter,transform] duration-300 group-hover:scale-[1.05] group-hover:brightness-110"
+                    aria-hidden
+                  >
+                    <span className="absolute inset-[7%] rounded-full border border-[#7d5414]/45" />
+                    <svg viewBox="0 0 24 24" className="relative w-[40%] translate-x-[9%] drop-shadow-[0_1px_0_rgba(255,240,200,0.6)]">
+                      <path d="M6 4.2 L19 12 L6 19.8 Z" fill="#3a0d1a" stroke="#3a0d1a" strokeWidth="2.4" strokeLinejoin="round" />
+                    </svg>
+                  </span>
                 </motion.button>
               )}
             </AnimatePresence>

@@ -30,7 +30,7 @@ All text lives in [`src/invite/config.ts`](src/invite/config.ts). Lines marked â
 - event times and places
 - venue name and map search text
 - optional photos: put them in `public/photos/` and list them in `PHOTOS`
-- optional music: put a file at `public/music.mp3` and set `MUSIC`
+- optional music: the song is `public/vela-milan-ni.mp3`, set in `MUSIC`
 
 Add `?open` to the URL to skip straight to the card.
 

@@ -16,12 +16,13 @@ const SECTIONS = {
   moments: <Gallery />,
 };
 
+const MUSIC_VOLUME = 0.72;
+
 export default function App() {
   // `?open` skips the curtains (handy for re-visits and previews)
   const skip = typeof location !== 'undefined' && new URLSearchParams(location.search).has('open');
-  const audio = useRef<HTMLAudioElement>(null); // song 2: plays from the moment the doors open
-  const intro = useRef<HTMLAudioElement>(null); // song 1: the starting tune, from “Tap to begin” until the doors open
-  const primed = useRef(false);
+  const audio = useRef<HTMLAudioElement>(null); // song 2: plays from the click on the play button
+  const intro = useRef<HTMLAudioElement>(null); // song 1: the starting tune, from “Tap to begin” until the play button
   const [playing, setPlaying] = useState(false);
   const [hasMusic, setHasMusic] = useState(false);
   const [nowPlaying, setNowPlaying] = useState(false);
@@ -36,7 +37,7 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  // soft fade-in so the music swells as the doors open
+  // soft fades between the two songs
   const fadeTo = (a: HTMLAudioElement, target: number, ms: number, done?: () => void) => {
     // a timer rather than animation frames, so the fade still finishes if the tab is in the background
     const start = a.volume;
@@ -50,28 +51,8 @@ export default function App() {
     }, 40);
   };
 
-  // Phones only let a sound start during a tap. Song 2 starts later (when the doors open), so it is
-  // started silently and paused during the guest's tap, which lets it play on cue afterwards.
-  const primeMusic = () => {
-    const a = audio.current;
-    if (primed.current || !a) return;
-    primed.current = true;
-    a.muted = true;
-    void a
-      .play()
-      .then(() => {
-        a.pause();
-        a.currentTime = 0;
-        a.muted = false;
-      })
-      .catch(() => {
-        a.muted = false;
-      });
-  };
-
   // “Tap to begin”: song 1 swells in
   const beginIntro = () => {
-    primeMusic();
     const t = intro.current;
     if (!t) return;
     t.volume = 0;
@@ -81,10 +62,10 @@ export default function App() {
       .catch(() => {});
   };
 
-  // the doors open: song 1 fades away as song 2 swells in
+  // “Play the trailer” (or “Skip intro”): song 1 fades away and song 2 starts right on the click
   const startMusic = () => {
     const t = intro.current;
-    if (t && !t.paused) fadeTo(t, 0, 1600, () => t.pause());
+    if (t && !t.paused) fadeTo(t, 0, 900, () => t.pause());
     const a = audio.current;
     if (!hasMusic || !a || !a.paused) return;
     a.volume = 0;
@@ -92,12 +73,17 @@ export default function App() {
       .play()
       .then(() => {
         setPlaying(true);
-        fadeTo(a, 0.55, 3500);
-        // a little “now playing” label slides in as the doors open
-        window.setTimeout(() => setNowPlaying(true), 1800);
-        window.setTimeout(() => setNowPlaying(false), 7000);
+        fadeTo(a, MUSIC_VOLUME, 900);
       })
       .catch(() => {});
+  };
+
+  // the doors open: the song is already playing, so just slide in a little “now playing” label
+  const onDoors = () => {
+    startMusic(); // only does anything if the song could not start on the click
+    if (!hasMusic) return;
+    window.setTimeout(() => setNowPlaying(true), 1800);
+    window.setTimeout(() => setNowPlaying(false), 7000);
   };
   const toggle = () => {
     const a = audio.current;
@@ -105,7 +91,7 @@ export default function App() {
     if (a.paused)
       void a.play().then(() => {
         setPlaying(true);
-        fadeTo(a, 0.55, 1200);
+        fadeTo(a, MUSIC_VOLUME, 1200);
       });
     else {
       a.pause();
@@ -119,13 +105,13 @@ export default function App() {
         <Trailer
           onBegin={beginIntro}
           onPlay={() => {
-            primeMusic();
-            // the doors open by themselves next; song 2 starts with them (Hero → onOpen)
+            startMusic();
+            // the doors open by themselves next
             setTrailerDone(true);
           }}
         />
       )}
-      <Hero skip={skip} onOpen={startMusic} autoOpen={trailerDone && !skip} />
+      <Hero skip={skip} onOpen={onDoors} autoOpen={trailerDone && !skip} />
       {/* rises into the space under the names (sits above the pinned hero stage) */}
       <div className="relative z-[1] pt-8">
         <Families />
