@@ -235,7 +235,7 @@ export const PHOTOS: { src: string; caption: string; pos: string }[] = [
  *  If the file isn't there, the music button simply doesn't appear. */
 /** The starting tune under the trailer's title cards (fades out when the play button is pressed). */
 export const INTRO_TUNE = '/intro.mp3';
-export const MUSIC = '/vela-milan-ni-2.mp3';
+export const MUSIC = '/vela-milan-ni-3.mp3';
 export const MUSIC_TITLE = 'Vela Milan Ni';
 
 /** Paintings made with ChatGPT / Gemini (see ART_PROMPTS.md). Missing files fall back gracefully. */
