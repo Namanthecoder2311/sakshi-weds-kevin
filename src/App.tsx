@@ -113,7 +113,7 @@ export default function App() {
       )}
       <Hero skip={skip} onOpen={onDoors} autoOpen={trailerDone && !skip} />
       {/* rises into the space under the names (sits above the pinned hero stage) */}
-      <div className="relative z-[1] pt-8">
+      <div id="invitation" className="relative z-[1] pt-8">
         <Families />
       </div>
       {LAYOUT.order.map((id) => (

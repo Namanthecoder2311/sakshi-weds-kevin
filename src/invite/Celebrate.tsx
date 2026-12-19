@@ -90,8 +90,7 @@ function downloadIcs(ics: string) {
 }
 
 /* ───────── save the date ───────── */
-const MONTH_START = 1; // 1 Feb 2027 is a Monday: the calendar's first column
-const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function burstHearts(el: HTMLElement) {
   const r = el.getBoundingClientRect();
@@ -286,57 +285,54 @@ function DateBlocks() {
   );
 }
 
+/** A printed wall-calendar page: month band, Sunday-first week, ruled boxes, the wedding day as a heart. */
 function CalendarPage() {
-  const days = Array.from({ length: 28 }, (_, i) => i + 1);
-  const offset = MONTH_START - 1;
+  const month = new Date(WEDDING_DATE.iso).getMonth();
+  const year = WEDDING_DATE.year;
+  const lead = new Date(year, month, 1).getDay(); // days of the previous month in the first row
+  const total = new Date(year, month + 1, 0).getDate();
+  const cells = Array.from({ length: Math.ceil((lead + total) / 7) * 7 }, (_, i) => {
+    const d = new Date(year, month, i - lead + 1);
+    return { day: d.getDate(), inMonth: d.getMonth() === month, sunday: i % 7 === 0 };
+  });
   return (
-    <div className="mx-auto w-[min(86vw,330px)] rounded-2xl bg-[#fffaf2] p-4 shadow-[0_20px_40px_-24px_rgba(90,40,30,0.7)] ring-1 ring-[#e3cfa6]">
-      <p className="font-display text-[1.05rem] font-bold tracking-[0.3em] text-[#7d1734] uppercase">
-        {WEDDING_DATE.month} {WEDDING_DATE.year}
-      </p>
-      <div className="mt-3 grid grid-cols-7 gap-y-1.5 font-sans text-[0.86rem]">
+    <div className="mx-auto w-[min(90vw,420px)] overflow-hidden rounded-2xl bg-[#fffaf2] text-center shadow-[0_20px_40px_-24px_rgba(90,40,30,0.7)] ring-1 ring-[#d9bd84]">
+      <div className="bg-[linear-gradient(180deg,#a3264c,#7d1734)] px-4 py-3.5">
+        <p className="font-display text-[1.45rem] leading-none font-bold tracking-[0.06em] text-[#fbe5a6]">
+          {WEDDING_DATE.month} {year}
+        </p>
+      </div>
+      <div className="grid grid-cols-7 border-b border-[#e3cfa6] bg-[#f6e8cd] font-sans text-[0.72rem] font-semibold tracking-wide uppercase">
         {WEEK.map((d, i) => (
-          <span key={i} className="grid h-7 place-items-center font-semibold text-[#a0701f]">
+          <span key={d} className={`py-2 ${i === 0 ? 'text-[#b3203f]' : 'text-[#7a5420]'}`}>
             {d}
           </span>
         ))}
-        {Array.from({ length: offset }, (_, i) => (
-          <span key={`e${i}`} />
-        ))}
-        {days.map((d) => {
-          const big = d === WEDDING_DATE.day;
+      </div>
+      <div className="grid grid-cols-7 font-sans text-[1rem] font-medium tabular-nums">
+        {cells.map((c, i) => {
+          const big = c.inMonth && c.day === WEDDING_DATE.day;
           return (
-            <span key={d} className={`relative grid h-8 place-items-center ${big ? 'z-[1] font-bold text-white' : 'text-[#5a3940]'}`}>
+            <span
+              key={i}
+              className={`relative grid h-[clamp(44px,12.6vw,54px)] place-items-center border-[#eddfc4] ${i % 7 < 6 ? 'border-r' : ''} ${i < cells.length - 7 ? 'border-b' : ''} ${
+                big ? 'font-bold text-white' : !c.inMonth ? 'text-[#c9b79c]' : c.sunday ? 'text-[#b3203f]' : 'text-[#4a2a30]'
+              }`}
+            >
               {big && (
-                <>
-                  <svg viewBox="-6 -6 212 186" className="absolute top-1/2 left-1/2 w-[46px] -translate-x-1/2 -translate-y-[46%] overflow-visible" aria-hidden>
-                    <motion.path
-                      d={HEART}
-                      fill={ROSE}
-                      initial={{ scale: 0, opacity: 0 }}
-                      whileInView={{ scale: 1, opacity: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ type: 'spring', stiffness: 200, damping: 10, delay: 1.6 }}
-                      style={{ transformOrigin: '100px 88px' }}
-                    />
-                  </svg>
-                  {/* the “hand-drawn” loop around the date */}
-                  <svg viewBox="0 0 60 50" className="absolute top-1/2 left-1/2 w-[64px] -translate-x-1/2 -translate-y-1/2 overflow-visible" aria-hidden>
-                    <motion.path
-                      d="M44 8 C 30 -2, 6 4, 5 22 C 4 40, 30 47, 46 38 C 58 30, 56 12, 40 7 C 34 5, 28 6, 24 9"
-                      fill="none"
-                      stroke="#c9a24a"
-                      strokeWidth="2.2"
-                      strokeLinecap="round"
-                      initial={{ pathLength: 0 }}
-                      whileInView={{ pathLength: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 1.1, delay: 0.5, ease: 'easeInOut' }}
-                    />
-                  </svg>
-                </>
+                <motion.svg
+                  viewBox="-2 -2 204 178"
+                  className="absolute inset-0 m-auto w-[86%]"
+                  aria-hidden
+                  initial={{ scale: 0, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: 'spring', stiffness: 200, damping: 12, delay: 0.5 }}
+                >
+                  <path d={HEART} fill={ROSE} />
+                </motion.svg>
               )}
-              <span className="relative">{d}</span>
+              <span className={`relative ${big ? '-translate-y-[2px] text-[1.05rem]' : ''}`}>{c.day}</span>
             </span>
           );
         })}
@@ -368,7 +364,7 @@ export function SaveTheDate() {
       </Reveal>
 
       <PaperCard className="mt-10">
-        <p className="caps-label text-[0.75rem]! text-[#9a6c22]">{done ? 'The day is here' : 'Counting every second until'}</p>
+        <p className="caps-label text-[clamp(0.62rem,2.75vw,0.75rem)]! tracking-[0.24em]! text-[#9a6c22] sm:tracking-[0.42em]!">{done ? 'The day is here' : 'Counting every second until'}</p>
         <p className="mt-1 font-script text-[clamp(2rem,8.5vw,2.8rem)] leading-tight text-[#9c1f45]">{done ? 'Just Married! 💍' : WORDS.countdownTo}</p>
         {!done && (
           <div className="mx-auto mt-5 grid max-w-md grid-cols-4 gap-2 sm:gap-3">

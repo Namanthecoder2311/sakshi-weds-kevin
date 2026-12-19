@@ -18,7 +18,7 @@ const DOOR_T = 0.1;
 const HOLE_W = 1.06;
 const HOLE_H = 1.75;
 /** height of the SK seal's centre on the doors */
-const SEAL_Y = -0.16;
+const SEAL_Y = -0.2;
 const PAINT_Z = -4;
 const PAINT_H = 3.6;
 const PAINT_W = 2.4;
@@ -193,9 +193,9 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   const doorGeo = new THREE.BoxGeometry(DOOR_W, DOOR_H, DOOR_T);
 
   const sealTex = sealTextures();
-  const R = 0.54;
+  const R = 0.57;
   const aniso = renderer.capabilities.getMaxAnisotropy();
-  for (const t of [sealTex.map, sealTex.bumpMap, sealTex.metalnessMap, sealTex.roughnessMap]) {
+  for (const t of [sealTex.map, sealTex.bumpMap, sealTex.metalnessMap, sealTex.roughnessMap, sealTex.emissiveMap]) {
     t.repeat.set(1 / (2 * R), 1 / (2 * R));
     t.offset.set(0.5, 0.5);
     t.anisotropy = aniso;
@@ -208,10 +208,10 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     roughnessMap: sealTex.roughnessMap,
     metalness: 1,
     roughness: 1,
-    // a little self-light so the logo keeps its true colours in the candle-lit hall
+    // the enamel is softly lit from within, so the logo reads clearly in the candle-lit hall
     emissive: '#ffffff',
-    emissiveMap: sealTex.map,
-    emissiveIntensity: 0.16,
+    emissiveMap: sealTex.emissiveMap,
+    emissiveIntensity: 0.34,
   });
   const sealSide = new THREE.MeshStandardMaterial({ color: '#b8861c', metalness: 0.9, roughness: 0.4 });
 
@@ -337,20 +337,6 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   fit();
   window.addEventListener('resize', fit);
 
-  /* -- parallax from mouse / phone tilt -- */
-  const look = { x: 0, y: 0, tx: 0, ty: 0 };
-  const onPointer = (e: PointerEvent) => {
-    look.tx = (e.clientX / window.innerWidth) * 2 - 1;
-    look.ty = (e.clientY / window.innerHeight) * 2 - 1;
-  };
-  const onTilt = (e: DeviceOrientationEvent) => {
-    if (e.gamma == null || e.beta == null) return;
-    look.tx = Math.max(-1, Math.min(1, e.gamma / 25));
-    look.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 25));
-  };
-  window.addEventListener('pointermove', onPointer);
-  window.addEventListener('deviceorientation', onTilt);
-
   /* ── animation ── */
   let openedAt = -1;
   let done = false;
@@ -365,8 +351,6 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     const o = openedAt < 0 ? -1 : t - openedAt;
     // opening shot: crane down and in towards the doors
     const intro = ease(clamp01(t / 3.4));
-    look.x += (look.tx - look.x) * 0.04;
-    look.y += (look.ty - look.y) * 0.04;
 
     // candle flicker
     candles.forEach((l, i) => (l.intensity = 2.2 + Math.sin(t * 9 + i * 2) * 0.3 + Math.sin(t * 23 + i) * 0.2));
@@ -382,15 +366,11 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     L.hinge.rotation.y = swing * 1.95;
     Rt.hinge.rotation.y = -swing * 1.95;
     const dolly = o < 0 ? 0 : ease(clamp01((o - 0.8) / 3.1));
-    const idle = 1 - dolly;
     const zPre = zStart + (1 - intro) * 2.8;
     const yPre = 0.32 + (1 - intro) * 1.25;
-    camera.position.set(
-      (Math.sin(t * 0.45) * 0.06 + look.x * 0.28) * idle,
-      yPre * (1 - dolly) + (Math.sin(t * 0.7) * 0.03 - look.y * 0.12) * idle,
-      THREE.MathUtils.lerp(zPre, zEnd, dolly),
-    );
-    tmp.set(look.x * 0.08 * idle, (0.3 + (1 - intro) * 0.35) * (1 - dolly), PAINT_Z);
+    // the camera only moves forward: no swaying, and nothing follows the mouse or the phone's tilt
+    camera.position.set(0, yPre * (1 - dolly), THREE.MathUtils.lerp(zPre, zEnd, dolly));
+    tmp.set(0, (0.3 + (1 - intro) * 0.35) * (1 - dolly), PAINT_Z);
     camera.lookAt(tmp);
     // knocker rings jolt and swing as the doors start moving
     const knockSwing = o < 0.35 ? Math.sin(t * 1.3) * 0.02 : Math.sin((o - 0.35) * 8) * Math.exp(-(o - 0.35) * 1.4) * 0.7;
@@ -449,8 +429,6 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     dispose: () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('deviceorientation', onTilt);
       composer.dispose();
       renderer.dispose();
       pmrem.dispose();

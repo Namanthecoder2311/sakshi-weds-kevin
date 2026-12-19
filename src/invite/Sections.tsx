@@ -27,7 +27,7 @@ export function Heading({ eyebrow, title, sub, rose = false }: { eyebrow: string
     <Reveal className="px-6 text-center">
       {eyebrow && <p className="caps-label text-[#8c6a3a]">{eyebrow}</p>}
       <h2 className={`mt-1 font-script text-[clamp(2.5rem,10.5vw,3.8rem)] leading-[1.12] ${rose ? 'title-rose text-[#9c1f45]' : 'text-[#4a2230]'}`}>{title}</h2>
-      {sub && <p className="mt-1 font-serif font-medium text-[1.02rem] text-[#5f4045] italic">{sub}</p>}
+      {sub && <p className="mt-1 font-serif font-medium text-[1.02rem] text-[#5f4045] italic [text-wrap:balance]">{sub}</p>}
     </Reveal>
   );
 }
@@ -103,7 +103,7 @@ function Highlighted({ text }: { text: string }) {
 
 /* ───────── the main invitation (from the hand-written draft) ───────── */
 function Parents({ children }: { children: string }) {
-  return <p className="mt-1 font-serif text-[0.98rem] font-semibold text-[#5a3940] italic sm:text-[1.05rem]">({children})</p>;
+  return <p className="mt-1 font-serif text-[0.98rem] font-semibold text-[#5a3940] italic [text-wrap:balance] sm:text-[1.05rem]">({children})</p>;
 }
 
 export function Families() {
@@ -160,17 +160,17 @@ export function Families() {
           <Parents>{NAMES.secondParents}</Parents>
         </div>
         {LAYOUT.dateOnCard && (
-          <div className="mx-auto mt-7 flex w-fit items-center gap-3 text-[#a0701f]">
-            <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
-            <p className="font-display text-[1.15rem] font-bold tracking-wide text-[#7d1734] sm:text-[1.35rem]">
+          <div className="mx-auto mt-7 flex w-fit items-center gap-2 text-[#a0701f] sm:gap-3">
+            <span className="h-px w-5 bg-gradient-to-r from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
+            <p className="font-display text-[clamp(1rem,4.6vw,1.15rem)] font-bold whitespace-nowrap text-[#7d1734] sm:text-[1.35rem] sm:tracking-wide">
               {WEDDING_DATE.weekday}, {WEDDING_DATE.day}
               <sup className="text-[0.6em]">{WEDDING_DATE.suffix}</sup> {WEDDING_DATE.month} {WEDDING_DATE.year}
             </p>
-            <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
+            <span className="h-px w-5 bg-gradient-to-l from-transparent to-[#c9a24a] sm:w-14" aria-hidden />
           </div>
         )}
         {!FAMILY_INVITE && (
-          <p className="mx-auto mt-8 w-fit rounded-full border border-[#d6b46a] bg-[#fbf0dc]/80 px-5 py-2 font-display text-[0.98rem] font-bold tracking-wide text-[#7a3a2a] italic">
+          <p className="mx-auto mt-8 w-fit rounded-full border border-[#d6b46a] bg-[#fbf0dc]/80 px-4 py-2 font-display text-[clamp(0.82rem,3.75vw,0.98rem)] font-bold text-[#7a3a2a] italic sm:px-5 sm:tracking-wide">
             ✦ {INVITE.twoGuestsNote} ✦
           </p>
         )}
@@ -354,9 +354,11 @@ export function ThankYou() {
   const zoom = useTransform(scrollYProgress, [0, 1], [1.2, 1]);
   const { launches, launch, launched } = useLanterns();
   return (
-    <section ref={ref} className="relative mt-24 min-h-[100svh] overflow-hidden">
+    <section ref={ref} className="relative mt-24 min-h-[max(100svh,900px)] overflow-hidden">
       <motion.div className="absolute inset-0" style={{ scale: zoom }}>
-        <CoverPainting className="h-full w-full" />
+        {/* wide screens: the painting keeps its upright shape in the middle, so the couple is never cropped */}
+        <CoverPainting className="absolute inset-0 hidden scale-110 blur-2xl brightness-95 sm:block" />
+        <CoverPainting className="relative mx-auto h-full w-full sm:w-[min(100%,max(72svh,650px))]" />
       </motion.div>
       <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#fbf7f1] via-[#fbf7f1]/70 to-transparent" />
       <WishLanterns launches={launches} />
@@ -366,10 +368,10 @@ export function ThankYou() {
           {GUEST && <p className="mt-1 font-serif font-medium text-[1.03rem] text-[#5a3940] italic">Dear {GUEST},</p>}
           <p className="mt-2 font-serif font-medium text-[0.98rem] leading-relaxed text-[#33242a]">{THANK_YOU}</p>
           <div className="mt-3 flex items-center justify-center gap-3">
-            <p className="font-script text-2xl text-[#9c1f45]">
+            <p className="font-script text-[1.7rem] leading-tight whitespace-nowrap text-[#9c1f45]">
               {NAMES.first} &amp; {NAMES.second}
             </p>
-            <WaxSeal className="w-10" />
+            <WaxSeal className="w-16 shrink-0 drop-shadow-[0_6px_8px_rgba(90,10,30,0.35)]" />
           </div>
         </Reveal>
         <LanternButton onLaunch={launch} launched={launched} />

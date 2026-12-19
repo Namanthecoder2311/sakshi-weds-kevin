@@ -141,6 +141,11 @@
     radial-gradient(circle at 1px 1px, rgba(120, 90, 60, 0.05) 1px, transparent 1.3px);
   background-size: auto, auto, 5px 5px;
 }
+/* short centred lines wrap evenly instead of leaving one word behind */
+main p {
+  text-wrap: balance;
+}
+
 .caps-label {
   font-family: var(--font-display);
   font-size: 0.78rem;

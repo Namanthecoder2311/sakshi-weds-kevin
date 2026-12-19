@@ -10,22 +10,30 @@ import { LivingPainting } from './three/LivingPainting';
 import { GoldSparkles, SkyBirds } from './ambient';
 import { Flourish } from './ornaments';
 
-function useViewport() {
-  const [vp, setVp] = useState({ w: 390, h: 844 });
+/**
+ * Size of the pinned stage. Measured from the stage itself (100svh) rather than the window, because a
+ * phone's address bar sliding away changes the window's height mid-scroll and made everything jump.
+ */
+function useStage(ref: React.RefObject<HTMLDivElement | null>) {
+  const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
   useLayoutEffect(() => {
-    const fit = () => setVp({ w: window.innerWidth, h: window.innerHeight });
+    const el = ref.current;
+    if (!el) return;
+    const fit = () => setSize((s) => (s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
     fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, []);
-  return vp;
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return size;
 }
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen: () => void; autoOpen?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const { w, h } = useViewport();
+  const stage = useRef<HTMLDivElement>(null);
+  const { w, h } = useStage(stage);
   const hasArt = useImage(ART.cover);
   const [opened, setOpened] = useState(skip);
   const [settled, setSettled] = useState(skip);
@@ -35,7 +43,9 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   const shown = mode === '3d' ? revealed : opened;
   const [scrolled, setScrolled] = useState(false);
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  // 0 → 1 over the stage's pinned distance (the section is 260svh tall, the stage 100svh)
+  const { scrollY } = useScroll();
+  const scrollYProgress = useTransform(scrollY, (y) => Math.min(1, Math.max(0, y / (h * 1.6))));
   // k: 0 = full-screen painting, 1 = painting framed in the arch
   const k = useTransform(scrollYProgress, [0, 0.55], [0, 1], { clamp: true });
   const textIn = useTransform(scrollYProgress, [0.45, 0.85], [0, 1], { clamp: true });
@@ -44,12 +54,14 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   // the frame the painting lives in: full stage (capped to a portrait column on wide screens) → arch window
   const stageW = Math.min(w, h * 0.68);
   const phone = w < 640;
-  const archW = phone ? Math.min(w * 0.86, 400, h * 0.46) : Math.min(w * 0.8, 400, h * 0.42);
+  const archW = phone ? Math.min(w * 0.84, 400, h * 0.43) : Math.min(w * 0.8, 400, h * 0.4);
   const archH = archW * 1.28;
+  // clear air between the arch and the names
+  const namesGap = Math.min(52, Math.max(30, h * 0.055));
   // phones: the arch + names sit centred in the screen instead of leaving a blank band at the bottom
   const [namesH, setNamesH] = useState(0);
   const archTop = phone && namesH
-    ? Math.max(h * 0.04, 24, (h - (archH + h * 0.025 + namesH)) / 2)
+    ? Math.max(h * 0.04, 24, (h - (archH + namesGap + namesH)) / 2)
     : Math.max(h * 0.06, 28);
   const box = (t: number) => ({
     left: lerp((w - stageW) / 2, (w - archW) / 2, t),
@@ -77,7 +89,7 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     if (!el) return;
     const fit = () => {
       setNamesH(el.offsetHeight);
-      setGap(Math.max(0, Math.round(h - (el.offsetTop + el.offsetHeight) - 8)));
+      setGap(Math.max(0, Math.round(h - (el.offsetTop + el.offsetHeight) - 28)));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -114,46 +126,67 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
-  // Once the painting has settled, play the scroll effect by itself: from the full painting with the
-  // logo and names, the page glides down until the painting is framed in the arch with the names beneath.
-  // Only a real scroll by the guest (wheel, swipe, arrow/space keys) takes over; a tap or click does not.
+  // Once the painting has settled, the page scrolls by itself: the painting glides into its arch with the
+  // names beneath, rests there, then carries on to the invitation card and reads slowly down to its end.
+  // Any real scroll by the guest (wheel, swipe, keys, scrollbar) takes over at once; a tap does not.
   useEffect(() => {
     if (!settled) return;
     let raf = 0;
+    let timer = 0;
     let stopped = false;
     const stop = () => {
       stopped = true;
       cancelAnimationFrame(raf);
+      clearTimeout(timer);
     };
     const keys = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End']);
     const onKey = (e: KeyboardEvent) => keys.has(e.key) && stop();
     window.addEventListener('wheel', stop, { passive: true });
     window.addEventListener('touchmove', stop, { passive: true });
     window.addEventListener('keydown', onKey);
-    const start = window.setTimeout(() => {
-      const el = ref.current;
-      if (!el || stopped) return;
+
+    const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    // steady reading speed, with a soft start and stop
+    const easeSteady = (t: number) => {
+      const r = 0.16;
+      const v = 1 / (1 - r);
+      return t < r ? (v * t * t) / (2 * r) : t > 1 - r ? 1 - (v * (1 - t) * (1 - t)) / (2 * r) : v * (t - r / 2);
+    };
+    const glide = (target: () => number, ms: (dist: number) => number, ease: (t: number) => number, rest: number, next?: () => void) => {
+      if (stopped) return;
       const from = window.scrollY;
-      const to = el.offsetTop + el.offsetHeight - window.innerHeight;
-      if (to <= from + 4) return;
-      const dur = 5200;
-      const t0 = performance.now();
-      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+      const to = Math.min(target(), document.documentElement.scrollHeight - window.innerHeight);
+      if (to <= from + 4) return next?.();
+      const dur = ms(to - from);
+      let t0 = 0;
+      let last = from;
       const step = (now: number) => {
         if (stopped) return;
+        // the page is somewhere we did not put it: the guest is dragging the scrollbar
+        if (Math.abs(window.scrollY - last) > 4) return stop();
+        t0 ||= now;
         const t = Math.min(1, (now - t0) / dur);
         window.scrollTo({ top: from + (to - from) * ease(t), behavior: 'instant' });
+        last = window.scrollY;
         if (t < 1) raf = requestAnimationFrame(step);
+        else if (next) timer = window.setTimeout(next, rest);
       };
       raf = requestAnimationFrame(step);
-    }, skip ? 1500 : 2200);
+    };
+    const card = () => document.getElementById('invitation')!.getBoundingClientRect();
+
+    const toCardEnd = () =>
+      glide(() => card().bottom + window.scrollY - window.innerHeight + 24, (d) => Math.max(1500, d / 0.075), easeSteady, 0);
+    const toCard = () => glide(() => card().top + window.scrollY + 8, () => 3000, easeInOut, 1800, toCardEnd);
+    const toNames = () => glide(() => h * 1.6, () => 5200, easeInOut, 1700, toCard);
+    timer = window.setTimeout(toNames, skip ? 1500 : 2200);
     return () => {
       stop();
-      clearTimeout(start);
       window.removeEventListener('wheel', stop);
       window.removeEventListener('touchmove', stop);
       window.removeEventListener('keydown', onKey);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled]);
 
   const onRevealed = () => {
@@ -166,7 +199,7 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   return (
     <div ref={ref} className="relative" style={{ height: '260svh', marginBottom: -gap }}>
       {mode === '3d' && !revealed && <Opening3D onOpen={open} onDone={onRevealed} onFail={() => setMode('css')} autoOpen={autoOpen} />}
-      <div className="paper sticky top-0 h-[100svh] overflow-hidden">
+      <div ref={stage} className="paper sticky top-0 h-[100svh] overflow-hidden">
         {/* wide screens: blurred painting fills the sides while it's full screen */}
         <motion.div className="absolute inset-0" style={{ opacity: bgBlurO }}>
           <CoverPainting className="absolute inset-0 scale-110 blur-2xl brightness-90" />
@@ -221,12 +254,12 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
 
 
         {/* names appear beneath the arch */}
-        <div ref={namesRef} className="absolute inset-x-0 px-6 text-center" style={{ top: archTop + archH + h * 0.025 }}>
+        <div ref={namesRef} className="absolute inset-x-0 px-6 text-center" style={{ top: archTop + archH + namesGap }}>
           <motion.p className="caps-label text-[0.82rem]! text-[#7a5a32]" {...line(0)}>
             The wedding of
           </motion.p>
           <motion.h1
-            className="mt-1 flex items-center justify-center gap-[clamp(12px,3.6vw,22px)] font-script text-[clamp(2.8rem,11.5vw,4.3rem)] leading-[1.15] text-[#9c1f45]"
+            className="mt-[clamp(12px,2svh,20px)] flex items-center justify-center gap-[clamp(16px,5vw,30px)] font-script text-[clamp(2.5rem,10.8vw,4.2rem)] leading-[1.15] text-[#9c1f45]"
             {...line(0.1)}
           >
             <span>{NAMES.first}</span>
@@ -236,7 +269,7 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
             <span>{NAMES.second}</span>
           </motion.h1>
           <motion.div style={{ opacity: textIn }}>
-            <Flourish className="mx-auto mt-2 w-40" />
+            <Flourish className="mx-auto mt-[clamp(16px,2.6svh,26px)] w-40" />
           </motion.div>
         </div>
 

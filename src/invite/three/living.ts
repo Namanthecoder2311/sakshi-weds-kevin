@@ -1,6 +1,6 @@
-// "Living painting": the couple painting rendered as a 3D photo. A hand-made depth map
-// gives it parallax (sky far, couple & pillars near); the lake ripples and sparkles,
-// clouds drift, the dupatta flutters and a warm sunbeam sweeps across.
+// "Living painting": the couple painting with a little life in it. The lake ripples and
+// sparkles, clouds drift, the dupatta flutters and a warm sunbeam sweeps across. The picture
+// itself stays perfectly still: it does not follow the mouse or the tilt of the phone.
 import * as THREE from 'three';
 
 export type Living = { dispose: () => void };
@@ -11,7 +11,6 @@ uniform sampler2D uImg;
 uniform sampler2D uDepth;
 uniform vec2 uBox;      // container size (px)
 uniform vec2 uImgSize;  // image size (px)
-uniform vec2 uLook;     // parallax direction
 uniform float uTime;
 varying vec2 vUv;
 
@@ -32,8 +31,7 @@ void main(){
   vec3 m = texture2D(uDepth, uv).rgb;   // r: depth, g: lake, b: veil
   float depth = m.r;
 
-  // parallax: near things move against far things
-  vec2 p = uv - uLook * (depth - 0.35) * vec2(0.034, 0.016);
+  vec2 p = uv;
 
   // drifting clouds in the sky
   float sky = smoothstep(0.37, 0.30, uv.y) * (1.0 - smoothstep(0.5, 0.9, depth));
@@ -47,7 +45,7 @@ void main(){
   // the dupatta flutters in the breeze
   float veil = m.b;
   float wave = sin(uv.y * 22.0 - uTime * 2.1 + uv.x * 6.0) * 0.5 + sin(uv.y * 41.0 - uTime * 3.3) * 0.25;
-  p += veil * vec2(wave * 0.0042, wave * 0.0016) * smoothstep(0.5, 0.75, uv.y + 0.1);
+  p += veil * vec2(wave * 0.0022, wave * 0.0008) * smoothstep(0.5, 0.75, uv.y + 0.1);
 
   vec3 c = texture2D(uImg, p).rgb;
 
@@ -99,7 +97,6 @@ export async function createLiving(canvas: HTMLCanvasElement, src: string, depth
     uDepth: { value: depTex },
     uBox: { value: new THREE.Vector2(1, 1) },
     uImgSize: { value: new THREE.Vector2(img.width, img.height) },
-    uLook: { value: new THREE.Vector2() },
     uTime: { value: 0 },
   };
   // raw sRGB in, raw out: keep the painting's colours exactly as painted
@@ -131,28 +128,11 @@ export async function createLiving(canvas: HTMLCanvasElement, src: string, depth
   ro.observe(canvas);
   fit();
 
-  const look = { x: 0, y: 0, tx: 0, ty: 0 };
-  const onPointer = (e: PointerEvent) => {
-    look.tx = (e.clientX / window.innerWidth) * 2 - 1;
-    look.ty = (e.clientY / window.innerHeight) * 2 - 1;
-  };
-  const onTilt = (e: DeviceOrientationEvent) => {
-    if (e.gamma == null || e.beta == null) return;
-    look.tx = Math.max(-1, Math.min(1, e.gamma / 20));
-    look.ty = Math.max(-1, Math.min(1, (e.beta - 45) / 20));
-  };
-  window.addEventListener('pointermove', onPointer);
-  window.addEventListener('deviceorientation', onTilt);
-
   const clock = new THREE.Clock();
   let raf = 0;
   const frame = () => {
     raf = requestAnimationFrame(frame);
     const t = clock.getElapsedTime();
-    look.x += (look.tx - look.x) * 0.05;
-    look.y += (look.ty - look.y) * 0.05;
-    // slow "camera breathing" orbit plus the viewer's own movement
-    uniforms.uLook.value.set(Math.sin(t * 0.32) * 0.75 + look.x * 0.9, Math.cos(t * 0.23) * 0.45 + look.y * 0.6);
     uniforms.uTime.value = t;
     // while the size is changing, fit() draws each frame at its final size; don't draw it twice
     if (drawn) drawn = false;
@@ -164,8 +144,6 @@ export async function createLiving(canvas: HTMLCanvasElement, src: string, depth
     dispose: () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
-      window.removeEventListener('pointermove', onPointer);
-      window.removeEventListener('deviceorientation', onTilt);
       mat.dispose();
       imgTex.dispose();
       depTex.dispose();
