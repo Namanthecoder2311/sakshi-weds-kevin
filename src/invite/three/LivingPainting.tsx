@@ -6,31 +6,45 @@ import { ART, NAMES } from '../config';
 import { webglAvailable } from './Opening3D';
 import type { Living } from './living';
 
-export function LivingPainting({ className }: { className?: string }) {
+/** `start`: the painting may be set up now. `live`: it is uncovered, so let it move. */
+export function LivingPainting({ className, start, live }: { className?: string; start: boolean; live: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
+  const [living, setLiving] = useState<Living | null>(null);
 
   useEffect(() => {
     // the motion here is slow and gentle, so it runs even when the system asks for reduced motion
-    if (!webglAvailable()) return;
-    let living: Living | null = null;
+    if (!start || !webglAvailable()) return;
+    let made: Living | null = null;
     let cancelled = false;
     (async () => {
       try {
         const { createLiving } = await import('./living');
         if (cancelled || !canvas.current) return;
-        living = await createLiving(canvas.current, ART.cover, '/art/cover-depth.png');
-        if (cancelled) living.dispose();
-        else setReady(true);
+        made = await createLiving(canvas.current, ART.cover, '/art/cover-depth.png');
+        if (cancelled) made.dispose();
+        else setLiving(made);
       } catch {
         /* keep the still painting */
       }
     })();
     return () => {
       cancelled = true;
-      living?.dispose();
+      made?.dispose();
+      setLiving(null);
     };
-  }, []);
+  }, [start]);
+
+  // it only draws while somebody can see it: not behind the doors, and not once it is scrolled away
+  useEffect(() => {
+    const el = canvas.current;
+    if (!living || !live || !el) return;
+    const io = new IntersectionObserver(([e]) => living.play(e.isIntersecting));
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      living.play(false);
+    };
+  }, [living, live]);
 
   return (
     <div className={`relative ${className ?? ''}`}>
@@ -39,7 +53,7 @@ export function LivingPainting({ className }: { className?: string }) {
         ref={canvas}
         className="absolute inset-0 h-full w-full"
         initial={{ opacity: 0 }}
-        animate={{ opacity: ready ? 1 : 0 }}
+        animate={{ opacity: living ? 1 : 0 }}
         transition={{ duration: 1.2 }}
         aria-hidden
       />

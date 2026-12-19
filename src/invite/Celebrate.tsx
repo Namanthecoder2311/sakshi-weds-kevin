@@ -1,23 +1,25 @@
 // “Save the Date” (names in a heart, date blocks, a calendar page with the 16th ringed by a hand-drawn
 // heart, a live countdown, add-to-calendar) and the Honeymoon Fund boarding pass, which trolls
 // would-be gifters: “Pay via UPI” → “આપની ઉપસ્થિતિ એજ સર્વશ્રેષ્ઠ ઉપહાર · Your blessings are enough!”
-import { AnimatePresence, motion, useInView, type Transition } from 'framer-motion';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useEffect, useRef, useState } from 'react';
 import { NAMES, VENUE, WEDDING_DATE, WORDS } from './config';
-import { Heading, PaperCard, Reveal } from './Sections';
+import { Heading, PaperCard } from './Sections';
+import { Loop, Reveal } from './smooth';
 
 const ROSE = '#9c1f45';
 const HEART = 'M100 172 C 42 128, 2 94, 2 52 C 2 22, 26 2, 54 2 C 76 2, 92 15, 100 32 C 108 15, 124 2, 146 2 C 174 2, 198 22, 198 52 C 198 94, 158 128, 100 172 Z';
 
 /* ───────── countdown ───────── */
-function useCountdown(iso: string) {
+function useCountdown(iso: string, on: boolean) {
   const target = new Date(iso).getTime();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
+    if (!on) return; // only ticks while it is on screen
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [on]);
   const left = Math.max(0, target - now);
   return {
     done: left === 0,
@@ -32,20 +34,18 @@ function useCountdown(iso: string) {
 
 function Tick({ value }: { value: number }) {
   const v = String(value).padStart(2, '0');
+  const [shown, setShown] = useState({ v, was: '' });
+  if (shown.v !== v) setShown({ v, was: shown.v });
   return (
     <span className="relative inline-block h-[1.15em] overflow-hidden align-top">
-      <AnimatePresence mode="popLayout" initial={false}>
-        <motion.span
-          key={v}
-          className="block"
-          initial={{ y: '-100%', opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: '100%', opacity: 0 }}
-          transition={{ duration: 0.45, ease: [0.3, 0.7, 0.2, 1] }}
-        >
-          {v}
-        </motion.span>
-      </AnimatePresence>
+      <span key={v} className={`block ${shown.was ? 'tick-in' : ''}`}>
+        {v}
+      </span>
+      {shown.was && (
+        <span key={`${shown.was}-out`} className="tick-out absolute inset-x-0 top-0 block" aria-hidden>
+          {shown.was}
+        </span>
+      )}
     </span>
   );
 }
@@ -109,7 +109,9 @@ const RISING = [
   { left: '30%', size: '0.7rem', delay: 3.1 },
   { left: '72%', size: '0.85rem', delay: 3.8 },
 ];
-const BEAT: Transition = { repeat: Infinity, duration: 2.4, times: [0, 0.12, 0.24, 0.36, 0.6], ease: 'easeInOut' };
+const BEAT = [1, 1.05, 1, 1.035, 1, 1].map((s, i) => ({ transform: `scale(${s})`, offset: [0, 0.12, 0.24, 0.36, 0.6, 1][i] }));
+/** The heart's shape as a mask, for the sheen that sweeps over it. */
+const HEART_MASK = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 216 190"><path d="${HEART}"/></svg>`)}")`;
 
 function NamesHeart() {
   const [taps, setTaps] = useState(0);
@@ -118,45 +120,59 @@ function NamesHeart() {
   return (
     <div ref={ref} className="relative mx-auto w-[min(80vw,340px)] pt-4 pb-2">
       {/* slow-turning golden sunburst and a rosy glow behind the heart */}
-      <motion.div
+      <Loop
         className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[min(118%,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60 [background:repeating-conic-gradient(from_0deg,rgba(201,162,74,0.55)_0deg_3deg,transparent_3deg_12deg)] [mask-image:radial-gradient(circle,#000_22%,transparent_68%)]"
-        animate={{ rotate: 360 }}
-        transition={{ repeat: Infinity, duration: 60, ease: 'linear' }}
+        frames={[{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }]}
+        ms={60000}
+        ease="linear"
         aria-hidden
       />
-      <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,93,130,0.35),transparent_65%)] blur-xl" aria-hidden />
+      <div className="pointer-events-none absolute top-1/2 left-1/2 aspect-square w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(232,93,130,0.35),transparent_65%)]" aria-hidden />
 
       {/* little hearts floating up */}
       {RISING.map((h, i) => (
-        <motion.span
+        <Loop
+          as="span"
           key={i}
           className="pointer-events-none absolute bottom-[18%] text-[#d8436e]"
           style={{ left: h.left, fontSize: h.size }}
-          animate={{ y: [0, -170], opacity: [0, 0.9, 0], x: [0, i % 2 ? 10 : -10, 0] }}
-          transition={{ repeat: Infinity, duration: 4.6, delay: h.delay, ease: 'easeOut' }}
+          frames={[0, 1, 2].map((k) => ({ transform: `translate(${k === 1 ? (i % 2 ? 10 : -10) : 0}px, ${-85 * k}px)`, opacity: k === 1 ? 0.9 : 0 }))}
+          ms={4600}
+          delay={h.delay * 1000}
+          ease="linear"
           aria-hidden
         >
           ♥
-        </motion.span>
+        </Loop>
       ))}
 
       {/* the heart: tap for a shower of hearts */}
-      <motion.button
+      <Loop frames={BEAT} ms={2400}>
+      <button
         type="button"
         onClick={(e) => {
           burstHearts(e.currentTarget);
           setTaps((t) => t + 1);
         }}
-        className="relative block w-full cursor-pointer [-webkit-tap-highlight-color:transparent]"
-        animate={{ scale: [1, 1.05, 1, 1.035, 1] }}
-        transition={BEAT}
-        whileTap={{ scale: 0.94 }}
+        className="relative block w-full cursor-pointer transition-transform active:scale-95 [-webkit-tap-highlight-color:transparent]"
         aria-label={`${NAMES.first} with ${NAMES.second}: tap for hearts`}
       >
         {/* a ripple leaves the heart on every beat */}
-        <motion.svg viewBox="-8 -8 216 190" className="pointer-events-none absolute inset-0 w-full overflow-visible" animate={{ scale: [1, 1.22], opacity: [0.55, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'easeOut' }} aria-hidden>
-          <path d={HEART} fill="none" stroke="#d8436e" strokeWidth="2" />
-        </motion.svg>
+        <Loop
+          as="span"
+          className="pointer-events-none absolute inset-0 block"
+          frames={[
+            { transform: 'scale(1)', opacity: 0.55 },
+            { transform: 'scale(1.22)', opacity: 0 },
+          ]}
+          ms={2400}
+          ease="out"
+          aria-hidden
+        >
+          <svg viewBox="-8 -8 216 190" className="w-full overflow-visible">
+            <path d={HEART} fill="none" stroke="#d8436e" strokeWidth="2" />
+          </svg>
+        </Loop>
 
         <svg viewBox="-8 -8 216 190" className="relative w-full drop-shadow-[0_22px_34px_rgba(120,16,48,0.45)]" aria-hidden>
           <defs>
@@ -176,14 +192,6 @@ function NamesHeart() {
               <stop offset="0.5" stopColor="#f3d27c" />
               <stop offset="1" stopColor="#d3a043" />
             </linearGradient>
-            <linearGradient id="nh-sheen" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#fff" stopOpacity="0.32" />
-              <stop offset="1" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-            <clipPath id="nh-clip">
-              <path d={HEART} />
-            </clipPath>
             <filter id="nh-shadow" x="-10%" y="-10%" width="120%" height="140%">
               <feDropShadow dx="0" dy="1.2" stdDeviation="0.9" floodColor="#3a0714" floodOpacity="0.75" />
             </filter>
@@ -196,10 +204,6 @@ function NamesHeart() {
           </defs>
 
           <path d={HEART} fill="url(#nh-fill)" />
-          {/* satin sheen sweeping across */}
-          <g clipPath="url(#nh-clip)">
-            <motion.rect y="-20" width="60" height="220" fill="url(#nh-sheen)" transform="skewX(-18)" initial={{ x: -120 }} animate={{ x: [-120, 280] }} transition={{ repeat: Infinity, duration: 3.2, repeatDelay: 2.4, ease: 'easeInOut' }} />
-          </g>
           {/* gold frame: drawn in, then a fine dotted inner line */}
           <motion.path
             d={HEART}
@@ -233,15 +237,27 @@ function NamesHeart() {
             ♥
           </text>
         </svg>
-      </motion.button>
+        {/* satin sheen sweeping across, on a layer of its own so the heart is never redrawn */}
+        <span className="pointer-events-none absolute inset-0 block overflow-hidden" style={{ maskImage: HEART_MASK, WebkitMaskImage: HEART_MASK, maskSize: '100% 100%', WebkitMaskSize: '100% 100%' }} aria-hidden>
+          <Loop
+            as="span"
+            className="block h-full w-[28%] bg-[linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.28),rgba(255,255,255,0))]"
+            frames={[{ transform: 'translateX(-200%)' }, { transform: 'translateX(480%)' }]}
+            ms={3200}
+            rest={2400}
+          />
+        </span>
+      </button>
+      </Loop>
 
-      <motion.p
+      <Loop
+        as="p"
         className="relative mt-3 text-center font-sans text-[0.8rem] font-semibold tracking-[0.18em] text-[#9c1f45]/80 uppercase"
-        animate={{ opacity: [0.45, 1, 0.45] }}
-        transition={{ repeat: Infinity, duration: 2.4 }}
+        frames={[0.45, 1, 0.45].map((opacity) => ({ opacity }))}
+        ms={2400}
       >
         {taps === 0 ? 'Tap the heart ♥' : taps < 4 ? 'Again! ♥' : 'So much love! 💞'}
-      </motion.p>
+      </Loop>
     </div>
   );
 }
@@ -341,9 +357,31 @@ function CalendarPage() {
   );
 }
 
+function Countdown() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { done, parts } = useCountdown(WEDDING_DATE.iso, useInView(ref));
+  return (
+    <div ref={ref}>
+      <p className="caps-label text-[clamp(0.62rem,2.75vw,0.75rem)]! tracking-[0.24em]! text-[#9a6c22] sm:tracking-[0.42em]!">{done ? 'The day is here' : 'Counting every second until'}</p>
+      <p className="mt-1 font-script text-[clamp(2rem,8.5vw,2.8rem)] leading-tight text-[#9c1f45]">{done ? 'Just Married! 💍' : WORDS.countdownTo}</p>
+      {!done && (
+        <div className="mx-auto mt-5 grid max-w-md grid-cols-4 gap-2 sm:gap-3">
+          {parts.map((p) => (
+            <div key={p.label} className="rounded-xl bg-[linear-gradient(180deg,#5a0d1e,#3a0714)] px-1 py-3 shadow-[0_12px_24px_-14px_rgba(60,8,20,0.9)] ring-1 ring-[#c9a24a]/60">
+              <p className="font-display text-[clamp(1.7rem,8vw,2.5rem)] leading-none font-bold text-[#f6dfa6] tabular-nums">
+                <Tick value={p.value} />
+              </p>
+              <p className="mt-1.5 font-sans text-[0.62rem] font-semibold tracking-[0.18em] text-[#e9c977]/85 uppercase sm:text-[0.7rem]">{p.label}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SaveTheDate() {
-  const { done, parts } = useCountdown(WEDDING_DATE.iso);
-  const { google, ics } = calendarLinks();
+  const [{ google, ics }] = useState(calendarLinks);
   return (
     <section>
       <Heading eyebrow="Mark your calendar" title="Save the Date" rose />
@@ -364,20 +402,7 @@ export function SaveTheDate() {
       </Reveal>
 
       <PaperCard className="mt-10">
-        <p className="caps-label text-[clamp(0.62rem,2.75vw,0.75rem)]! tracking-[0.24em]! text-[#9a6c22] sm:tracking-[0.42em]!">{done ? 'The day is here' : 'Counting every second until'}</p>
-        <p className="mt-1 font-script text-[clamp(2rem,8.5vw,2.8rem)] leading-tight text-[#9c1f45]">{done ? 'Just Married! 💍' : WORDS.countdownTo}</p>
-        {!done && (
-          <div className="mx-auto mt-5 grid max-w-md grid-cols-4 gap-2 sm:gap-3">
-            {parts.map((p) => (
-              <div key={p.label} className="rounded-xl bg-[linear-gradient(180deg,#5a0d1e,#3a0714)] px-1 py-3 shadow-[0_12px_24px_-14px_rgba(60,8,20,0.9)] ring-1 ring-[#c9a24a]/60">
-                <p className="font-display text-[clamp(1.7rem,8vw,2.5rem)] leading-none font-bold text-[#f6dfa6] tabular-nums">
-                  <Tick value={p.value} />
-                </p>
-                <p className="mt-1.5 font-sans text-[0.62rem] font-semibold tracking-[0.18em] text-[#e9c977]/85 uppercase sm:text-[0.7rem]">{p.label}</p>
-              </div>
-            ))}
-          </div>
-        )}
+        <Countdown />
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <a
             href={google}
@@ -514,10 +539,9 @@ export function HoneymoonFund() {
                 onClick={pay}
                 className="relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(110deg,#7d1734,#a3264c)] px-8 py-3.5 font-sans text-[0.95rem] font-bold tracking-[0.18em] text-[#f6dfa6] uppercase shadow-[0_14px_30px_-12px_rgba(125,23,52,0.9)]"
                 initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1, y: [0, -3, 0] }}
+                animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 whileTap={{ scale: 0.95 }}
-                transition={{ y: { repeat: Infinity, duration: 2.2, ease: 'easeInOut' } }}
               >
                 <span className="frame-shimmer pointer-events-none absolute inset-0" />
                 {stage === 'idle' ? (

@@ -4,6 +4,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { TRAILER } from './config';
+import { Loop } from './smooth';
 
 const ON = 1900; // how long each title stays up (ms), fades included
 const GAP = 450; // black between titles
@@ -62,22 +63,31 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
                   className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-[#f5ebde]"
                   exit={{ opacity: 0, transition: { duration: 0.5 } }}
                 >
-                  <motion.span
+                  <span
                     className="relative grid h-[clamp(84px,22vw,112px)] w-[clamp(84px,22vw,112px)] place-items-center rounded-full border border-[#ecc372]/70 text-[clamp(1.6rem,6vw,2.2rem)] text-[#ecc372]"
-                    animate={{ boxShadow: ['0 0 0 0 rgba(236,195,114,0.45)', '0 0 0 22px rgba(236,195,114,0)'] }}
-                    transition={{ repeat: Infinity, duration: 1.8, ease: 'easeOut' }}
                     aria-hidden
                   >
+                    <Loop
+                      as="span"
+                      className="absolute inset-0 rounded-full border-2 border-[#ecc372]"
+                      frames={[
+                        { transform: 'scale(1)', opacity: 0.6 },
+                        { transform: 'scale(1.42)', opacity: 0 },
+                      ]}
+                      ms={1800}
+                      ease="out"
+                    />
                     ▶
-                  </motion.span>
+                  </span>
                   <span className="font-trailer text-[clamp(1.7rem,6.5vw,3rem)] leading-none tracking-[0.12em] uppercase">Tap to begin</span>
-                  <motion.span
+                  <Loop
+                    as="span"
                     className="font-mono2 text-[0.72rem] font-bold tracking-[0.24em] text-[#f5ebde]/55 uppercase"
-                    animate={{ opacity: [0.4, 1, 0.4] }}
-                    transition={{ repeat: Infinity, duration: 2.4 }}
+                    frames={[0.4, 1, 0.4].map((opacity) => ({ opacity }))}
+                    ms={2400}
                   >
                     🔊 Sound on for the full show
-                  </motion.span>
+                  </Loop>
                 </motion.button>
               )}
             </AnimatePresence>
@@ -111,13 +121,8 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
                   whileTap={{ scale: 0.94 }}
                 >
                   {/* the words circle slowly around the button, like the rim of a film reel */}
-                  <motion.svg
-                    viewBox="0 0 200 200"
-                    className="absolute inset-0 h-full w-full"
-                    animate={{ rotate: 360 }}
-                    transition={{ repeat: Infinity, duration: 22, ease: 'linear' }}
-                    aria-hidden
-                  >
+                  <Loop as="span" className="absolute inset-0 block" frames={[{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }]} ms={22000} ease="linear" aria-hidden>
+                  <svg viewBox="0 0 200 200" className="h-full w-full">
                     <defs>
                       <path id="play-rim" d="M100 100 m-82 0 a82 82 0 1 1 164 0 a82 82 0 1 1 -164 0" />
                     </defs>
@@ -126,14 +131,21 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
                         PLAY THE TRAILER ✦ PLAY THE TRAILER ✦
                       </textPath>
                     </text>
-                  </motion.svg>
+                  </svg>
+                  </Loop>
                   {/* light rippling outwards */}
                   {[0, 1.2].map((delay) => (
-                    <motion.span
+                    <Loop
+                      as="span"
                       key={delay}
                       className="absolute h-[58%] w-[58%] rounded-full border border-[#ecc372]"
-                      animate={{ scale: [1, 1.32], opacity: [0.6, 0] }}
-                      transition={{ repeat: Infinity, duration: 2.4, delay, ease: 'easeOut' }}
+                      frames={[
+                        { transform: 'scale(1)', opacity: 0.6 },
+                        { transform: 'scale(1.32)', opacity: 0 },
+                      ]}
+                      ms={2400}
+                      delay={delay * 1000}
+                      ease="out"
                       aria-hidden
                     />
                   ))}

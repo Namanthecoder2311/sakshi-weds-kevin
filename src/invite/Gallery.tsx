@@ -1,8 +1,9 @@
 // "Our Moments": a cinematic 3D coverflow of the couple's photos — swipe / drag or let it glide,
 // slow Ken Burns zoom on the photo in front, glossy reflection, tap for a full-screen view.
-import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
+import { AnimatePresence, motion, useInView, type PanInfo } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { PHOTOS } from './config';
+import { Reveal } from './smooth';
 
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
@@ -12,13 +13,15 @@ export function Gallery() {
   const [open, setOpen] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const resume = useRef<number | undefined>(undefined);
+  const section = useRef<HTMLElement>(null);
+  const onScreen = useInView(section);
 
   // glide to the next photo on its own; pause briefly after the viewer interacts
   useEffect(() => {
-    if (paused || open !== null || n < 2) return;
+    if (!onScreen || paused || open !== null || n < 2) return;
     const t = window.setInterval(() => setIdx((i) => wrap(i + 1, n)), 4200);
     return () => window.clearInterval(t);
-  }, [paused, open, n]);
+  }, [onScreen, paused, open, n]);
 
   const nudge = (d: number) => {
     setIdx((i) => wrap(i + d, n));
@@ -35,18 +38,12 @@ export function Gallery() {
   if (!n) return null;
 
   return (
-    <section className="overflow-hidden pt-4 pb-10">
-      <motion.div
-        className="px-6 text-center"
-        initial={{ opacity: 0, y: 26, filter: 'blur(6px)' }}
-        whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        viewport={{ once: true, margin: '-70px' }}
-        transition={{ duration: 0.9 }}
-      >
+    <section ref={section} className="overflow-hidden pt-4 pb-10">
+      <Reveal className="px-6 text-center">
         <p className="caps-label text-[#8c6a3a]">Captured moments</p>
         <h2 className="mt-1 font-script text-[clamp(2.5rem,10.5vw,3.8rem)] leading-[1.12] text-[#4a2230]">Our Moments</h2>
         <p className="mt-1 font-serif font-medium text-[1.02rem] text-[#5f4045] italic [text-wrap:balance]">Swipe through our story · tap a photo to see it bigger</p>
-      </motion.div>
+      </Reveal>
 
       {/* 3D stage */}
       <motion.div
@@ -66,35 +63,29 @@ export function Gallery() {
           const a = Math.abs(off);
           const active = off === 0;
           return (
-            <motion.button
+            <button
               key={p.src}
-              className="absolute top-0 left-1/2 w-[min(64vw,330px)] -translate-x-1/2"
-              style={{ transformStyle: 'preserve-3d', zIndex: 10 - a }}
-              animate={{
-                x: `${off * 58}%`,
-                rotateY: off * -38,
-                scale: 1 - a * 0.16,
-                z: -a * 120,
+              className="photo-card absolute top-0 left-1/2 w-[min(64vw,330px)] -translate-x-1/2"
+              style={{
+                zIndex: 10 - a,
+                transform: `translate3d(${off * 58}%, 0, ${-a * 120}px) scale(${1 - a * 0.16}) rotateY(${off * -38}deg)`,
                 opacity: a > 2 ? 0 : 1,
-                filter: `brightness(${1 - a * 0.25}) saturate(${1 - a * 0.15})`,
+                visibility: a > 2 ? 'hidden' : 'visible',
               }}
-              transition={{ type: 'spring', stiffness: 110, damping: 20, mass: 0.9 }}
               onClick={() => (active ? setOpen(i) : nudge(off))}
               aria-label={active ? `View photo: ${p.caption}` : `Show photo: ${p.caption}`}
             >
-              <div className="photo-reflect rounded-[1.4rem] bg-gradient-to-b from-[#f3dfae] via-[#d6ad5c] to-[#b8893a] p-[5px] shadow-[0_40px_60px_-30px_rgba(60,20,10,0.7)]">
+              <div className="relative rounded-[1.4rem] bg-gradient-to-b from-[#f3dfae] via-[#d6ad5c] to-[#b8893a] p-[5px] shadow-[0_40px_60px_-30px_rgba(60,20,10,0.7)]">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-[#e9dcc6]">
-                  <motion.img
+                  <img
                     src={p.src}
                     alt={p.caption}
                     draggable={false}
+                    decoding="async"
                     className="h-full w-full object-cover"
-                    style={{ objectPosition: p.pos }}
-                    initial={false}
-                    animate={active ? { scale: [1.02, 1.14] } : { scale: 1.02 }}
-                    transition={active ? { duration: 7, ease: 'linear' } : { duration: 0.6 }}
+                    style={{ objectPosition: p.pos, transform: `scale(${active ? 1.14 : 1.02})`, transition: active ? 'transform 7s linear' : 'transform 0.6s ease' }}
                   />
-                  {active && <div className="photo-sweep pointer-events-none absolute inset-0" />}
+                  {active && onScreen && <div className="photo-sweep pointer-events-none absolute inset-0" />}
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
                   <AnimatePresence>
                     {active && (
@@ -110,8 +101,18 @@ export function Gallery() {
                     )}
                   </AnimatePresence>
                 </div>
+                {/* the further back, the darker */}
+                <div className="pointer-events-none absolute inset-0 rounded-[1.4rem] bg-black transition-opacity duration-700" style={{ opacity: Math.min(0.5, a * 0.25) }} />
               </div>
-            </motion.button>
+              {/* its reflection on the floor: a still picture, so the moving photo is never drawn twice */}
+              {a < 2 && (
+                <div className="photo-floor pointer-events-none absolute inset-x-0 top-[calc(100%+10px)] aspect-[3/1.1] overflow-hidden rounded-t-[1.4rem] bg-[#b8893a] px-[5px] pt-[5px]" aria-hidden>
+                  <div className="h-full overflow-hidden rounded-t-[1.1rem]">
+                    <img src={p.src} alt="" draggable={false} decoding="async" className="aspect-[3/4] w-full -scale-y-100 object-cover" style={{ objectPosition: p.pos }} />
+                  </div>
+                </div>
+              )}
+            </button>
           );
         })}
       </motion.div>
@@ -132,7 +133,7 @@ export function Gallery() {
       <AnimatePresence>
         {open !== null && (
           <motion.div
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#140306]/92 p-4 backdrop-blur-md"
+            className="fixed inset-0 z-[60] flex items-center justify-center bg-[#140306]/95 p-4"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -153,7 +154,7 @@ export function Gallery() {
             {n > 1 && (
               <>
                 <button
-                  className="absolute top-1/2 left-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur"
+                  className="absolute top-1/2 left-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-2xl text-white"
                   onClick={(e) => {
                     e.stopPropagation();
                     setOpen((o) => wrap((o ?? 0) - 1, n));
@@ -163,7 +164,7 @@ export function Gallery() {
                   ‹
                 </button>
                 <button
-                  className="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-2xl text-white backdrop-blur"
+                  className="absolute top-1/2 right-3 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-2xl text-white"
                   onClick={(e) => {
                     e.stopPropagation();
                     setOpen((o) => wrap((o ?? 0) + 1, n));

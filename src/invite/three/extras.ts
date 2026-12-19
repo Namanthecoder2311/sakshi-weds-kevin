@@ -220,7 +220,7 @@ export function createRays() {
   const group = new THREE.Group();
   const mats: THREE.MeshBasicMaterial[] = [];
   for (let i = 0; i < 7; i++) {
-    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, side: THREE.DoubleSide });
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, side: THREE.DoubleSide, forceSinglePass: true });
     const ray = new THREE.Mesh(new THREE.PlaneGeometry(0.35 + (i % 3) * 0.2, 6), mat);
     ray.geometry.translate(0, -3, 0);
     ray.rotation.x = -(Math.PI / 2 - 0.25); // reach out of the doorway towards the camera, dipping to the floor
@@ -230,6 +230,7 @@ export function createRays() {
     mats.push(mat);
   }
   const update = (t: number, strength: number) => {
+    group.visible = strength > 0;
     mats.forEach((m, i) => (m.opacity = strength * (0.11 + 0.07 * Math.sin(t * 1.7 + i * 1.9))));
   };
   return { group, update };

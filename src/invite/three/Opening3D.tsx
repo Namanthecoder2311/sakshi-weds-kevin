@@ -5,18 +5,25 @@ import { useEffect, useRef, useState } from 'react';
 import { ART, COUPLE } from '../config';
 import { SkSeal } from '../SkEmblem';
 import type { Palace } from './palace';
+import { Loop } from '../smooth';
 import { Blessings, GuestPlaque } from '../GuestPlaque';
 
+let webgl: boolean | undefined;
+/** Asked once: every test makes a graphics context, and phones only allow a few of them. */
 export function webglAvailable() {
+  if (webgl !== undefined) return webgl;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null;
+    webgl = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    webgl = false;
   }
+  return webgl;
 }
 
-export function Opening3D({ onOpen, onDone, onFail, autoOpen = false }: { onOpen: () => void; onDone: () => void; onFail: () => void; autoOpen?: boolean }) {
+export function Opening3D({ onReady, onOpen, onDone, onFail, autoOpen = false }: { onReady: () => void; onOpen: () => void; onDone: () => void; onFail: () => void; autoOpen?: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const palace = useRef<Palace | null>(null);
   const [ready, setReady] = useState(false);
@@ -25,6 +32,8 @@ export function Opening3D({ onOpen, onDone, onFail, autoOpen = false }: { onOpen
   // keep the latest callback without rebuilding the scene on every parent render
   const failRef = useRef(onFail);
   failRef.current = onFail;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
 
   useEffect(() => {
     let cancelled = false;
@@ -33,19 +42,26 @@ export function Opening3D({ onOpen, onDone, onFail, autoOpen = false }: { onOpen
         await document.fonts?.load?.('700 64px "Cormorant Garamond"');
         const { createPalace } = await import('./palace');
         if (cancelled || !canvas.current) return;
-        palace.current = await createPalace(canvas.current, {
+        const made = await createPalace(canvas.current, {
           cover: ART.cover,
           monogram: `${COUPLE.monogram[0]}${COUPLE.monogram[1]}`,
           onDone: () => setLeaving(true),
         });
-        if (!cancelled) setReady(true);
+        if (cancelled) return made.dispose();
+        palace.current = made;
+        setReady(true);
+        readyRef.current();
       } catch {
         if (!cancelled) failRef.current();
       }
     })();
     return () => {
       cancelled = true;
-      palace.current?.dispose();
+      // stop drawing at once, but tidy up in a quiet moment rather than in the middle of the reveal
+      const old = palace.current;
+      palace.current = null;
+      old?.stop();
+      window.setTimeout(() => old?.dispose(), 600);
     };
   }, []);
 
@@ -60,6 +76,7 @@ export function Opening3D({ onOpen, onDone, onFail, autoOpen = false }: { onOpen
   openRef.current = open;
   useEffect(() => {
     if (!autoOpen || !ready) return;
+    palace.current?.start();
     const t = window.setTimeout(() => openRef.current(), 2400);
     return () => clearTimeout(t);
   }, [autoOpen, ready]);
@@ -79,9 +96,9 @@ export function Opening3D({ onOpen, onDone, onFail, autoOpen = false }: { onOpen
       <AnimatePresence>
         {!ready && (
           <motion.div className="absolute inset-0 grid place-items-center bg-[#140306]" exit={{ opacity: 0, scale: 1.15 }} transition={{ duration: 0.35 }}>
-            <motion.div animate={{ scale: [1, 1.06, 1], opacity: [0.7, 1, 0.7] }} transition={{ repeat: Infinity, duration: 1.8 }}>
+            <Loop frames={[0.7, 1, 0.7].map((o) => ({ opacity: o, transform: `scale(${o === 1 ? 1.06 : 1})` }))} ms={1800}>
               <SkSeal className="w-28 drop-shadow-[0_10px_24px_rgba(0,0,0,0.6)]" />
-            </motion.div>
+            </Loop>
           </motion.div>
         )}
       </AnimatePresence>
@@ -95,15 +112,15 @@ export function Opening3D({ onOpen, onDone, onFail, autoOpen = false }: { onOpen
               <GuestPlaque />
             </div>
             <div className="absolute inset-x-0 bottom-[7svh] flex flex-col items-center">
-              <motion.button
-                aria-label="Open the invitation"
-                className="pointer-events-auto rounded-full bg-[#fffaf2]/95 px-7 py-2.5 font-script text-[clamp(1.5rem,6vw,2rem)] leading-none text-[#4a1a24] shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
-                animate={{ y: [0, -4, 0] }}
-                transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
-                onClick={open}
-              >
-                Open the invitation
-              </motion.button>
+              <Loop frames={[{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }]} ms={2200}>
+                <button
+                  aria-label="Open the invitation"
+                  className="pointer-events-auto rounded-full bg-[#fffaf2]/95 px-7 py-2.5 font-script text-[clamp(1.5rem,6vw,2rem)] leading-none text-[#4a1a24] shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
+                  onClick={open}
+                >
+                  Open the invitation
+                </button>
+              </Loop>
               <p className="mt-3 font-display text-[0.7rem] tracking-[0.4em] text-[#f3d98e]/85 uppercase">Tap the seal</p>
             </div>
           </motion.div>

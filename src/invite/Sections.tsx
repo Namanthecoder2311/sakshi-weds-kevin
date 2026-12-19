@@ -1,27 +1,14 @@
 // The scrolling invitation (reel-1 style), using the painted artwork.
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ART, HOME_VENUE, INVITE, INVOCATIONS, LAYOUT, WORDS, NAMES, THANK_YOU, VENUE, WEDDING_DATE, WEDDING_DAY, WELCOME } from './config';
 import { Flourish, WaxSeal } from './ornaments';
-import { CoverPainting } from './opening';
+import { CoverPainting, SoftPainting } from './opening';
+import { Reveal, whenNearAndStill } from './smooth';
 import { FAMILY_INVITE, GUEST } from './guest';
 import { LanternButton, WishLanterns, useLanterns } from './Lanterns';
 
 /* ───────── shared bits ───────── */
-export function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
-  return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 28, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '-70px' }}
-      transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1], delay }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 export function Heading({ eyebrow, title, sub, rose = false }: { eyebrow: string; title: string; sub?: string; rose?: boolean }) {
   return (
     <Reveal className="px-6 text-center">
@@ -328,7 +315,7 @@ export function Venue() {
       <Reveal className="mx-auto mt-6 w-[min(90vw,560px)]">
         <div className="rounded-[1.6rem] bg-[linear-gradient(160deg,#f3dfae,#c99c45_50%,#e9c977)] p-[5px] shadow-[0_30px_60px_-30px_rgba(80,40,20,0.7)]">
           <div className="relative overflow-hidden rounded-[1.3rem] bg-[#efe6d6]">
-            <iframe key={p.id} title={`Map to ${p.title}`} src={p.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="block aspect-[4/3.4] w-full border-0" />
+            <MapFrame key={p.id} title={`Map to ${p.title}`} src={p.embed} />
           </div>
         </div>
       </Reveal>
@@ -347,6 +334,19 @@ export function Venue() {
   );
 }
 
+/** Google Maps is heavy: it loads when the guest is close to it and has paused, never in the middle of a scroll. */
+function MapFrame({ title, src }: { title: string; src: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => whenNearAndStill(ref.current!, () => setOn(true)), []);
+  return (
+    <div ref={ref} className="relative grid aspect-[4/3.4] w-full place-items-center">
+      <span className="font-sans text-[0.9rem] text-[#8c6a3a]">📍 Loading the map…</span>
+      {on && <iframe title={title} src={src} referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 h-full w-full border-0" />}
+    </div>
+  );
+}
+
 /* ───────── thank you (bookend over the painting) ───────── */
 export function ThankYou() {
   const ref = useRef<HTMLDivElement>(null);
@@ -357,13 +357,13 @@ export function ThankYou() {
     <section ref={ref} className="relative mt-24 min-h-[max(100svh,900px)] overflow-hidden">
       <motion.div className="absolute inset-0" style={{ scale: zoom }}>
         {/* wide screens: the painting keeps its upright shape in the middle, so the couple is never cropped */}
-        <CoverPainting className="absolute inset-0 hidden scale-110 blur-2xl brightness-95 sm:block" />
+        <SoftPainting className="absolute inset-0 hidden scale-110 sm:block" />
         <CoverPainting className="relative mx-auto h-full w-full sm:w-[min(100%,max(72svh,650px))]" />
       </motion.div>
       <div className="absolute inset-x-0 top-0 h-[45%] bg-gradient-to-b from-[#fbf7f1] via-[#fbf7f1]/70 to-transparent" />
       <WishLanterns launches={launches} />
       <div className="relative flex min-h-[100svh] flex-col items-center px-6 pt-[4svh] text-center">
-        <Reveal className="w-full max-w-[300px] rounded-[1.6rem] bg-[#fffaf4]/88 px-6 py-5 shadow-[0_20px_50px_-25px_rgba(90,40,30,0.6)] ring-1 ring-[#e6d3b4] backdrop-blur-sm">
+        <Reveal className="w-full max-w-[300px] rounded-[1.6rem] bg-[#fffaf4]/92 px-6 py-5 shadow-[0_20px_50px_-25px_rgba(90,40,30,0.6)] ring-1 ring-[#e6d3b4]">
           <h2 className="font-script text-5xl text-[#9c1f45]">Thank You</h2>
           {GUEST && <p className="mt-1 font-serif font-medium text-[1.03rem] text-[#5a3940] italic">Dear {GUEST},</p>}
           <p className="mt-2 font-serif font-medium text-[0.98rem] leading-relaxed text-[#33242a]">{THANK_YOU}</p>

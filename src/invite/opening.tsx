@@ -81,6 +81,11 @@ function FallbackScene() {
   );
 }
 
+/** The painting as a soft wash of colour. It is blurred in advance: a live blur this size stutters on phones. */
+export function SoftPainting({ className = '' }: { className?: string }) {
+  return <img src="/art/cover-blur.webp" alt="" aria-hidden className={`h-full w-full object-cover object-bottom ${className}`} />;
+}
+
 export function CoverPainting({ className }: { className?: string }) {
   const ok = useImage(ART.cover);
   return (

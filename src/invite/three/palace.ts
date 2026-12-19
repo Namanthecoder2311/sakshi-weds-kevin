@@ -10,7 +10,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { blurredTexture, doorTextures, jaliTextures, marbleTexture, radialSprite, sealTextures } from './textures';
 import { createFilmPass, createGarlands, createKnocker, createLanterns, createPetals, createRays } from './extras';
 
-export type Palace = { open: () => void; dispose: () => void };
+export type Palace = { start: () => void; stop: () => void; open: () => void; dispose: () => void };
+
+/** Lets the browser draw and react between two heavy steps, so building the scene never freezes the page. */
+const breathe = () => new Promise<void>((r) => setTimeout(r));
 
 const DOOR_W = 1;
 const DOOR_H = 3.4;
@@ -48,19 +51,34 @@ function sealHalf(side: 'left' | 'right', r: number) {
 
 export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: string; monogram: string; onDone: () => void }): Promise<Palace> {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  let ratio = Math.min(window.devicePixelRatio || 1, 1.75);
+  renderer.setPixelRatio(ratio);
+  // asking for shader errors forces the browser to finish compiling on the spot
+  renderer.debug.checkShaderErrors = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.9;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // (PCFSoft is an alias three.js swaps for this on the first frame, which threw away every compiled shader)
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // refreshed every few frames in draw()
+  await breathe();
   const small = window.innerWidth < 700;
+  // asked here, while the graphics chip has nothing queued: later on the answer has to wait for it
+  const aniso = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#140306');
   scene.fog = new THREE.Fog('#140306', 9, 22);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const room = new RoomEnvironment();
+  const scratch = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+  renderer.setRenderTarget(scratch);
+  await renderer.compileAsync(room, new THREE.PerspectiveCamera());
+  renderer.setRenderTarget(null);
+  scene.environment = pmrem.fromScene(room, 0.04).texture;
+  scratch.dispose();
+  await breathe();
   scene.environmentIntensity = 0.22;
 
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.05, 60);
@@ -79,6 +97,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), new THREE.MeshBasicMaterial({ map: blurredTexture(coverImg), toneMapped: false }));
   backdrop.position.set(0, 0, PAINT_Z - 0.05);
   scene.add(backdrop);
+  await breathe();
 
   /* ── light pouring through the doorway ── */
   const glowMat = new THREE.MeshBasicMaterial({ map: radialSprite('rgba(255,236,190,1)', 'rgba(255,200,120,0)'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
@@ -93,6 +112,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   /* ── marble wall with arched doorway ── */
   const marble = marbleTexture();
   marble.repeat.set(0.25, 0.25);
+  await breathe();
   const wallShape = new THREE.Shape();
   wallShape.moveTo(-9, -HOLE_H - 0.05);
   wallShape.lineTo(9, -HOLE_H - 0.05);
@@ -140,7 +160,7 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   jaliShape.closePath();
   const jali = new THREE.Mesh(
     new THREE.ShapeGeometry(jaliShape, 48),
-    new THREE.MeshStandardMaterial({ map: jt.map, alphaMap: jt.alphaMap, transparent: true, alphaTest: 0.5, roughness: 0.8, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ map: jt.map, alphaMap: jt.alphaMap, transparent: true, alphaTest: 0.5, roughness: 0.8, side: THREE.DoubleSide, forceSinglePass: true }),
   );
   const jg = jali.geometry as THREE.BufferGeometry;
   const uv = jg.attributes.uv;
@@ -174,7 +194,9 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   scene.add(floor);
 
   /* ── the doors ── */
+  await breathe();
   const dt = doorTextures();
+  await breathe();
   const mirror = (t: THREE.Texture) => {
     const c = t.clone();
     c.wrapS = THREE.RepeatWrapping;
@@ -193,8 +215,8 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   const doorGeo = new THREE.BoxGeometry(DOOR_W, DOOR_H, DOOR_T);
 
   const sealTex = sealTextures();
+  await breathe();
   const R = 0.57;
-  const aniso = renderer.capabilities.getMaxAnisotropy();
   for (const t of [sealTex.map, sealTex.bumpMap, sealTex.metalnessMap, sealTex.roughnessMap, sealTex.emissiveMap]) {
     t.repeat.set(1 / (2 * R), 1 / (2 * R));
     t.offset.set(0.5, 0.5);
@@ -275,7 +297,11 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   spill.shadow.camera.far = 14;
   spill.shadow.bias = -0.0006;
   spill.shadow.normalBias = 0.02;
+  // no light comes through until the doors open, so its shadow is only needed once before that
+  spill.shadow.autoUpdate = false;
+  spill.shadow.needsUpdate = true;
   scene.add(spill, spill.target);
+  await breathe();
 
   /* -- life: petals, garlands, lanterns, rays -- */
   const petals = createPetals(small ? 110 : 170);
@@ -337,17 +363,52 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
   fit();
   window.addEventListener('resize', fit);
 
+  // most of the hall never moves: no need to work out its position again on every frame
+  const moves = new Set<THREE.Object3D>([L.hinge, Rt.hinge, garlands.group, lanterns.group, ...flames]);
+  scene.traverse((o) => {
+    for (let p: THREE.Object3D | null = o; p; p = p.parent) if (moves.has(p)) return;
+    o.updateMatrix();
+    o.matrixAutoUpdate = false;
+  });
+
+  /* ── warm-up: shaders compile in the background and textures go up one by one ── */
+  renderer.setRenderTarget(composer.readBuffer);
+  for (const part of scene.children) {
+    let lit = false;
+    part.traverse((o) => void (lit ||= (o as THREE.Light).isLight));
+    if (lit) continue; // compiled with the whole scene below
+    renderer.compile(part, camera, scene);
+    await breathe();
+  }
+  await renderer.compileAsync(scene, camera);
+  const quads = new THREE.Scene();
+  for (const m of [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial]) quads.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m));
+  await renderer.compileAsync(quads, camera);
+  renderer.setRenderTarget(null);
+  const textures = new Set<THREE.Texture>();
+  scene.traverse((o) => {
+    const m = (o as THREE.Mesh).material;
+    for (const mm of Array.isArray(m) ? m : m ? [m] : []) for (const v of Object.values(mm)) if (v instanceof THREE.Texture && v.image) textures.add(v);
+  });
+  for (const t of textures) {
+    renderer.initTexture(t);
+    await breathe();
+  }
+
   /* ── animation ── */
   let openedAt = -1;
   let done = false;
   let raf = 0;
-  const clock = new THREE.Clock();
+  let t = 3.4; // the camera has already arrived when the doors are first seen
+  let last = 0;
+  let count = 0;
+  let slow = 0;
+  let light = 1; // 2 on phones that still struggle: fewer petals, shadows refreshed half as often
   const tmp = new THREE.Vector3();
 
-  const frame = () => {
-    raf = requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const t = clock.elapsedTime;
+  const draw = (dt: number) => {
+    t += dt;
+    count++;
     const o = openedAt < 0 ? -1 : t - openedAt;
     // opening shot: crane down and in towards the doors
     const intro = ease(clamp01(t / 3.4));
@@ -387,6 +448,9 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
     // no bloom on the painting as the camera arrives, so it stays crisp
     bloom.threshold = 0.9 + 0.6 * dolly;
     dustMat.opacity = 0.35 + pour * 0.6;
+    // soft shadows do not need redrawing on every single frame
+    renderer.shadowMap.needsUpdate = count === 1 || count % ((o < 0 ? 4 : 2) * light) === 0;
+    if (o >= 0) spill.shadow.autoUpdate = true;
     spill.intensity = o < 0 ? 0 : 55 * clamp01((o - 0.35) / 1.2) * (1 - 0.4 * dolly);
 
     // petals, garlands and lanterns catch the gust from the doorway
@@ -420,16 +484,45 @@ export async function createPalace(canvas: HTMLCanvasElement, opts: { cover: str
       opts.onDone();
     }
   };
-  frame();
+  const frame = (now: number) => {
+    raf = requestAnimationFrame(frame);
+    const gap = last ? now - last : 16;
+    last = now;
+    // slower phones: draw a little less sharply rather than stutter (settled before the doors open)
+    if (openedAt < 0 && count > 8) {
+      slow += gap;
+      if ((count - 8) % 24 === 0) {
+        if (slow / 24 > 21) {
+          if (ratio > 0.9) {
+            ratio = Math.max(0.9, ratio * 0.75);
+            renderer.setPixelRatio(ratio);
+            composer.setPixelRatio(ratio);
+            fit();
+          }
+          light = 2;
+          petals.mesh.count = 60;
+        }
+        slow = 0;
+      }
+    }
+    draw(Math.min(gap / 1000, 0.1));
+  };
+  draw(0);
 
   return {
+    // only runs once the trailer has made way for it
+    start: () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    },
+    stop: () => cancelAnimationFrame(raf),
     open: () => {
-      if (openedAt < 0) openedAt = clock.elapsedTime;
+      if (openedAt < 0) openedAt = t;
     },
     dispose: () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', fit);
       composer.dispose();
+      room.dispose();
       renderer.dispose();
       pmrem.dispose();
       scene.traverse((obj) => {

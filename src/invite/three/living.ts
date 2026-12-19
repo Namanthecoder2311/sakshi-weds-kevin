@@ -3,7 +3,7 @@
 // itself stays perfectly still: it does not follow the mouse or the tilt of the phone.
 import * as THREE from 'three';
 
-export type Living = { dispose: () => void };
+export type Living = { play: (on: boolean) => void; dispose: () => void };
 
 const frag = /* glsl */ `
 precision highp float;
@@ -78,7 +78,7 @@ function load(src: string) {
 export async function createLiving(canvas: HTMLCanvasElement, src: string, depthSrc: string): Promise<Living> {
   const [img, dep] = await Promise.all([load(src), load(depthSrc)]);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -128,19 +128,28 @@ export async function createLiving(canvas: HTMLCanvasElement, src: string, depth
   ro.observe(canvas);
   fit();
 
-  const clock = new THREE.Clock();
   let raf = 0;
-  const frame = () => {
+  let last = 0;
+  let drawnAt = 0;
+  const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
-    const t = clock.getElapsedTime();
-    uniforms.uTime.value = t;
+    uniforms.uTime.value += Math.min(0.1, (now - (last || now)) / 1000);
+    last = now;
     // while the size is changing, fit() draws each frame at its final size; don't draw it twice
     if (drawn) drawn = false;
-    else renderer.render(scene, camera);
+    // ripples and clouds move slowly: 30 drawings a second look the same and leave the phone room to scroll
+    else if (now - drawnAt > 30) {
+      drawnAt = now;
+      renderer.render(scene, camera);
+    }
   };
-  frame();
 
   return {
+    play: (on) => {
+      cancelAnimationFrame(raf);
+      last = 0;
+      if (on) raf = requestAnimationFrame(frame);
+    },
     dispose: () => {
       cancelAnimationFrame(raf);
       ro.disconnect();

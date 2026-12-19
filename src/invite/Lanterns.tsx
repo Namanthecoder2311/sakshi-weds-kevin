@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useId, useState } from 'react';
 import { NAMES } from './config';
 import { GUEST } from './guest';
+import { Loop } from './smooth';
 
 function Lantern({ className = '', glow = true }: { className?: string; glow?: boolean }) {
   const id = useId();
@@ -111,19 +112,18 @@ export function WishLanterns({ launches }: { launches: number[] }) {
 export function LanternButton({ onLaunch, launched }: { onLaunch: () => void; launched: boolean }) {
   return (
     <div className="mt-5 flex flex-col items-center">
-      <motion.button
-        onClick={onLaunch}
-        className="rounded-full bg-[linear-gradient(110deg,#d9531f,#f39a3d_50%,#e46a2a)] px-6 py-3 font-sans text-[0.98rem] font-semibold text-white shadow-[0_12px_30px_-8px_rgba(226,87,43,0.85)] ring-2 ring-[#ffd28a]/60"
-        animate={{ scale: [1, 1.04, 1] }}
-        transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
-        whileTap={{ scale: 0.94 }}
-      >
-        🏮 {launched ? 'Release another lantern' : 'Release a wish lantern'}
-      </motion.button>
+      <Loop frames={[1, 1.04, 1].map((s) => ({ transform: `scale(${s})` }))} ms={2400}>
+        <button
+          onClick={onLaunch}
+          className="rounded-full bg-[linear-gradient(110deg,#d9531f,#f39a3d_50%,#e46a2a)] px-6 py-3 font-sans text-[0.98rem] font-semibold text-white shadow-[0_12px_30px_-8px_rgba(226,87,43,0.85)] ring-2 ring-[#ffd28a]/60 transition-transform active:scale-95"
+        >
+          🏮 {launched ? 'Release another lantern' : 'Release a wish lantern'}
+        </button>
+      </Loop>
       <AnimatePresence>
         {launched && (
           <motion.p
-            className="mt-3 max-w-[300px] rounded-2xl bg-[#fffaf4]/85 px-4 py-2 text-center font-display text-[1.05rem] leading-snug font-semibold text-[#9c1f45] italic shadow-sm backdrop-blur-sm"
+            className="mt-3 max-w-[300px] rounded-2xl bg-[#fffaf4]/92 px-4 py-2 text-center font-display text-[1.05rem] leading-snug font-semibold text-[#9c1f45] italic shadow-sm"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}

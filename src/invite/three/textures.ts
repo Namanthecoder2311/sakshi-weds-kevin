@@ -16,11 +16,16 @@ const tex = (c: HTMLCanvasElement, srgb = true) => {
   return t;
 };
 
+// a ready-made run of random numbers: calling Math.random() for every pixel froze slower phones
+const GRAIN = Float32Array.from({ length: 65521 }, () => Math.random() - 0.5);
+
 function noise(ctx: CanvasRenderingContext2D, w: number, h: number, amount: number) {
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
+  let g = Math.floor(Math.random() * GRAIN.length);
   for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * amount;
+    const n = GRAIN[g] * amount;
+    if (++g === GRAIN.length) g = 0;
     d[i] += n;
     d[i + 1] += n;
     d[i + 2] += n;
@@ -203,7 +208,7 @@ export function doorTextures() {
  * The canvas square spans the seal's diameter. (SkSeal draws the same design as an SVG.)
  */
 export function sealTextures() {
-  const S = 2048;
+  const S = 1024;
   const c = S / 2;
   const inner = S * 0.44; // radius of all the enamel
   const k = inner / SEAL.r; // logo units → canvas px
@@ -312,7 +317,7 @@ export function sealTextures() {
   bx.fillStyle = '#767676';
   ring(bx, heart);
   bx.fill();
-  bx.filter = 'blur(1.5px)';
+  bx.filter = 'blur(0.75px)';
   logo(bx, SEAL.leafScale, () => {
     bx.fillStyle = '#8e8e8e';
     bx.fill(leaves, 'evenodd');

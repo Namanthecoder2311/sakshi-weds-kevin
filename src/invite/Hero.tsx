@@ -1,9 +1,10 @@
 // Palace doors → painted couple → (on scroll) the painting shrinks into a palace-arch window
 // and “The wedding of Sakshi with Kevin” writes itself in beneath it.
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ART, NAMES } from './config';
-import { Birds, CoverPainting, InvitedFrame, useImage } from './opening';
+import { Birds, CoverPainting, InvitedFrame, SoftPainting, useImage } from './opening';
+import { Loop } from './smooth';
 import { Doors } from './doors';
 import { Opening3D, webglAvailable } from './three/Opening3D';
 import { LivingPainting } from './three/LivingPainting';
@@ -30,7 +31,7 @@ function useStage(ref: React.RefObject<HTMLDivElement | null>) {
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen: () => void; autoOpen?: boolean }) {
+export const Hero = memo(function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen: () => void; autoOpen?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const { w, h } = useStage(stage);
@@ -40,6 +41,8 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   // real-time 3D opening when the device supports it; the CSS doors are the fallback
   const [mode, setMode] = useState<'3d' | 'css'>(() => (!skip && webglAvailable() ? '3d' : 'css'));
   const [revealed, setRevealed] = useState(skip);
+  // the painting's own 3D waits until the doors are built, so the two never compete
+  const [doorsReady, setDoorsReady] = useState(false);
   const shown = mode === '3d' ? revealed : opened;
   const [scrolled, setScrolled] = useState(false);
   // after the auto-scroll ends: a sign that there is more below, until the guest scrolls on
@@ -200,35 +203,39 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
 
   return (
     <div ref={ref} className="relative" style={{ height: '260svh', marginBottom: -gap }}>
-      {mode === '3d' && !revealed && <Opening3D onOpen={open} onDone={onRevealed} onFail={() => setMode('css')} autoOpen={autoOpen} />}
+      {mode === '3d' && !revealed && <Opening3D onReady={() => setDoorsReady(true)} onOpen={open} onDone={onRevealed} onFail={() => setMode('css')} autoOpen={autoOpen} />}
       <div ref={stage} className="paper sticky top-0 h-[100svh] overflow-hidden">
         {/* wide screens: blurred painting fills the sides while it's full screen */}
         <motion.div className="absolute inset-0" style={{ opacity: bgBlurO }}>
-          <CoverPainting className="absolute inset-0 scale-110 blur-2xl brightness-90" />
+          <SoftPainting className="absolute inset-0 scale-110" />
         </motion.div>
 
         {/* the painting itself */}
         <motion.div
-          className="absolute overflow-hidden shadow-[0_24px_60px_-20px_rgba(90,40,30,0.55)]"
+          className="absolute overflow-hidden [contain:strict] shadow-[0_24px_60px_-20px_rgba(90,40,30,0.55)]"
           style={{ left, top, width, height, borderTopLeftRadius: radius, borderTopRightRadius: radius, borderRadius: radius }}
         >
           {/* camera push-in: the painting glides forward as the doors open */}
           <motion.div
             className="h-full w-full"
             initial={false}
-            animate={opened ? { scale: 1, filter: 'brightness(1) blur(0px)' } : { scale: 1.32, filter: 'brightness(0.55) blur(2px)' }}
+            animate={{ scale: opened ? 1 : 1.32 }}
             transition={{ duration: skip ? 0 : 3, ease: [0.25, 0.1, 0.2, 1], delay: opened && !skip ? 0.5 : 0 }}
           >
             {hasArt ? (
-              <LivingPainting className="h-full w-full" />
+              <LivingPainting className="h-full w-full" start={mode === 'css' || doorsReady} live={shown} />
             ) : (
               <CoverPainting className="h-full w-full" />
             )}
           </motion.div>
+          {/* dim until the doors open */}
+          {mode === 'css' && !skip && (
+            <motion.div className="pointer-events-none absolute inset-0 bg-black" initial={false} animate={{ opacity: opened ? 0 : 0.45 }} transition={{ duration: 3, delay: opened ? 0.5 : 0 }} />
+          )}
           {shown && (
             <>
               <SkyBirds />
-              <GoldSparkles />
+              <GoldSparkles count={phone ? 12 : 22} />
             </>
           )}
           {/* the 1.mp4 opening, which fades out as the painting is framed */}
@@ -239,9 +246,9 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
               animate={shown ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: -16, scale: 0.94 }}
               transition={{ duration: 1.2, delay: shown && !skip ? (mode === '3d' ? 0.2 : 2) : 0 }}
             >
-              <motion.div animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 4.5, ease: 'easeInOut' }}>
+              <Loop frames={[{ transform: 'none' }, { transform: 'translateY(-6px)' }, { transform: 'none' }]} ms={4500}>
                 <InvitedFrame />
-              </motion.div>
+              </Loop>
             </motion.div>
             {mode === 'css' && <Doors open={opened} onOpen={open} skip={skip} />}
             {shown && !skip && <Birds />}
@@ -281,10 +288,10 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
           initial={false}
           animate={{ opacity: settled && !scrolled ? 1 : 0, y: settled && !scrolled ? 0 : 14 }}
         >
-          <p className="rounded-full bg-[#5b0d1f]/60 px-4 py-1.5 font-display text-[0.72rem] tracking-[0.4em] uppercase backdrop-blur-sm">Scroll down</p>
-          <motion.span className="mt-1 text-2xl drop-shadow" animate={{ y: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}>
+          <p className="rounded-full bg-[#5b0d1f]/70 px-4 py-1.5 font-display text-[0.72rem] tracking-[0.4em] uppercase">Scroll down</p>
+          <Loop as="span" className="mt-1 block text-2xl drop-shadow" frames={[{ transform: 'none' }, { transform: 'translateY(8px)' }, { transform: 'none' }]} ms={1600}>
             ⌄
-          </motion.span>
+          </Loop>
         </motion.div>
       </div>
 
@@ -299,19 +306,20 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
             onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' })}
           >
             Scroll down for more
-            <motion.span
+            <Loop
+              as="span"
               className="grid h-7 w-7 place-items-center rounded-full bg-[#f3d98e] text-[#7d1734]"
-              animate={{ y: [0, 5, 0] }}
-              transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut' }}
+              frames={[{ transform: 'none' }, { transform: 'translateY(5px)' }, { transform: 'none' }]}
+              ms={1100}
               aria-hidden
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 4v15M5 12.5l7 7 7-7" />
               </svg>
-            </motion.span>
+            </Loop>
           </motion.button>
         )}
       </AnimatePresence>
     </div>
   );
-}
+});

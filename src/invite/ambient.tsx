@@ -1,20 +1,30 @@
 // Ambient life over the couple painting: birds crossing the sky and floating gold sparkles.
-import { motion } from 'framer-motion';
+import { Loop } from './smooth';
 
 function Bird({ color, delay, top, dur, scale = 1, reverse = false }: { color: string; delay: number; top: string; dur: number; scale?: number; reverse?: boolean }) {
   return (
-    <motion.div
+    <Loop
       className="absolute"
       style={{ top, left: 0, width: 26 * scale }}
-      initial={{ x: reverse ? '110vw' : '-12vw', opacity: 0 }}
-      animate={{ x: reverse ? ['110vw', '-12vw'] : ['-12vw', '110vw'], y: [0, -18, 6, -10, 0], opacity: [0, 1, 1, 1, 0] }}
-      transition={{ duration: dur, delay, repeat: Infinity, repeatDelay: 6 + delay, ease: 'linear' }}
+      frames={[0, -18, 6, -10, 0].map((y, i) => ({
+        transform: `translate(${reverse ? 110 - i * 30.5 : i * 30.5 - 12}vw, ${y}px)`,
+        opacity: i % 4 ? 1 : 0,
+      }))}
+      ms={dur * 1000}
+      delay={delay * 1000}
+      rest={(6 + delay) * 1000}
+      ease="linear"
     >
-      <svg viewBox="0 0 30 20" style={{ transform: reverse ? 'scaleX(-1)' : undefined }} aria-hidden>
-        <path className="bird-wing" d="M15 10 C10 0 4 2 0 6 C6 6 10 8 15 10 C20 8 24 6 30 6 C26 2 20 0 15 10Z" fill={color} />
-        <ellipse cx="15" cy="10.5" rx="3.2" ry="1.6" fill={color} />
-      </svg>
-    </motion.div>
+      <div className="relative" style={{ transform: reverse ? 'scaleX(-1)' : undefined }}>
+        {/* the wings are their own layer, so flapping them never redraws the page */}
+        <svg viewBox="0 0 30 20" className="bird-wing block" aria-hidden>
+          <path d="M15 10 C10 0 4 2 0 6 C6 6 10 8 15 10 C20 8 24 6 30 6 C26 2 20 0 15 10Z" fill={color} />
+        </svg>
+        <svg viewBox="0 0 30 20" className="absolute inset-0" aria-hidden>
+          <ellipse cx="15" cy="10.5" rx="3.2" ry="1.6" fill={color} />
+        </svg>
+      </div>
+    </Loop>
   );
 }
 
@@ -33,7 +43,8 @@ export function GoldSparkles({ count = 22 }: { count?: number }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden" aria-hidden>
       {Array.from({ length: count }, (_, i) => (
-        <motion.span
+        <Loop
+          as="span"
           key={i}
           className="absolute rounded-full"
           style={{
@@ -44,8 +55,12 @@ export function GoldSparkles({ count = 22 }: { count?: number }) {
             background: 'radial-gradient(circle, #fff8dc, #f3d98e 55%, transparent 70%)',
             boxShadow: '0 0 8px 2px rgba(255, 224, 150, 0.6)',
           }}
-          animate={{ y: [0, -60 - (i % 5) * 20], x: [0, (i % 2 ? 1 : -1) * (10 + (i % 3) * 8)], opacity: [0, 1, 0], scale: [0.6, 1.2, 0.6] }}
-          transition={{ duration: 5 + (i % 5), delay: (i * 0.7) % 6, repeat: Infinity, ease: 'easeInOut' }}
+          frames={[0, 0.5, 1].map((k) => ({
+            transform: `translate(${k * (i % 2 ? 1 : -1) * (10 + (i % 3) * 8)}px, ${k * (-60 - (i % 5) * 20)}px) scale(${k === 0.5 ? 1.2 : 0.6})`,
+            opacity: k === 0.5 ? 1 : 0,
+          }))}
+          ms={(5 + (i % 5)) * 1000}
+          delay={((i * 0.7) % 6) * 1000}
         />
       ))}
     </div>

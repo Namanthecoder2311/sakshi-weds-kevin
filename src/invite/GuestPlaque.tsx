@@ -25,7 +25,7 @@ export function GuestPlaque() {
 /** The three Gujarati blessings that crown the doors: Ambe Maa · Ganesh · Mahavir. */
 export function Blessings() {
   return (
-    <div className="flex max-w-[96vw] flex-wrap items-center justify-center gap-x-[clamp(6px,2.2vw,16px)] gap-y-1.5 rounded-[1.4rem] border border-[#d6ad5c]/65 bg-[#2a0610]/72 px-[clamp(10px,3.5vw,22px)] py-1.5 font-guj text-[clamp(0.8rem,3.35vw,1.15rem)] leading-snug font-semibold text-[#f3d98e] shadow-[0_6px_16px_rgba(0,0,0,0.5)] backdrop-blur-sm">
+    <div className="flex max-w-[96vw] flex-wrap items-center justify-center gap-x-[clamp(6px,2.2vw,16px)] gap-y-1.5 rounded-[1.4rem] border border-[#d6ad5c]/65 bg-[#2a0610]/80 px-[clamp(10px,3.5vw,22px)] py-1.5 font-guj text-[clamp(0.8rem,3.35vw,1.15rem)] leading-snug font-semibold text-[#f3d98e] shadow-[0_6px_16px_rgba(0,0,0,0.5)]">
       {BLESSINGS.map((b, i) => (
         <span key={b} className="flex items-center gap-x-[clamp(6px,2.2vw,16px)] whitespace-nowrap">
           {i > 0 && (
