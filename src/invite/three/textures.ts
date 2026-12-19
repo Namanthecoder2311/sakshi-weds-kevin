@@ -198,8 +198,8 @@ export function doorTextures() {
 }
 
 /**
- * The door seal, like a piece of meenakari jewellery: the couple's SK monogram in deep maroon on
- * ivory enamel, the logo's leaf wreath in gold on an emerald band, and a beaded gold bezel.
+ * The door seal, in the doors' own maroon and gold: the couple's SK monogram in deep maroon on
+ * light gold, the logo's leaf wreath in gold on a maroon band, and a beaded gold bezel.
  * The canvas square spans the seal's diameter. (SkSeal draws the same design as an SVG.)
  */
 export function sealTextures() {
@@ -207,7 +207,7 @@ export function sealTextures() {
   const c = S / 2;
   const inner = S * 0.44; // radius of all the enamel
   const k = inner / SEAL.r; // logo units → canvas px
-  const ivory = SEAL.ivory * k;
+  const heart = SEAL.heart * k;
   const ring = (x: CanvasRenderingContext2D, r: number) => {
     x.beginPath();
     x.arc(c, c, r, 0, Math.PI * 2);
@@ -255,29 +255,29 @@ export function sealTextures() {
     x.fill();
   });
   const enamel = (x: CanvasRenderingContext2D) => {
-    // the emerald band with the golden wreath
-    x.fillStyle = SEAL.colors.emerald;
+    // the maroon band with the golden wreath
+    x.fillStyle = SEAL.colors.band;
     ring(x, inner);
     x.fill();
     logo(x, SEAL.leafScale, () => {
       x.fillStyle = SEAL.colors.leaf;
       x.fill(leaves, 'evenodd');
     });
-    // a gold rim, then the ivory heart of the seal
+    // a darker gold rim, then the light-gold heart of the seal
     x.fillStyle = SEAL.colors.rim;
-    ring(x, ivory + 7 * k);
+    ring(x, heart + 7 * k);
     x.fill();
-    const iv = x.createRadialGradient(c, c - ivory * 0.25, 0, c, c, ivory);
-    iv.addColorStop(0, SEAL.colors.ivoryTop);
-    iv.addColorStop(1, SEAL.colors.ivoryBottom);
+    const iv = x.createRadialGradient(c, c - heart * 0.25, 0, c, c, heart);
+    iv.addColorStop(0, SEAL.colors.heartTop);
+    iv.addColorStop(1, SEAL.colors.heartBottom);
     x.fillStyle = iv;
-    ring(x, ivory);
+    ring(x, heart);
     x.fill();
     logo(x, SEAL.monoScale, () => {
-      // an ivory edge keeps the S's long tail clear where it crosses the band
+      // a light-gold edge keeps the S's long tail clear where it crosses the band
       x.lineJoin = 'round';
       x.lineWidth = 11;
-      x.strokeStyle = SEAL.colors.ivoryBottom;
+      x.strokeStyle = SEAL.colors.heartBottom;
       x.save();
       x.beginPath();
       x.rect(SK_WREATH.cx, SK_WREATH.cy, 400, 400);
@@ -307,10 +307,10 @@ export function sealTextures() {
   ring(bx, inner);
   bx.fill();
   bx.fillStyle = '#909090';
-  ring(bx, ivory + 7 * k);
+  ring(bx, heart + 7 * k);
   bx.fill();
   bx.fillStyle = '#767676';
-  ring(bx, ivory);
+  ring(bx, heart);
   bx.fill();
   bx.filter = 'blur(1.5px)';
   logo(bx, SEAL.leafScale, () => {

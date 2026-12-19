@@ -28,7 +28,7 @@ export function SkLogo({ className, swirls = true, sky = false }: { className?: 
 const BEZEL = 34;
 const about = (scale: number) => `translate(${SK_WREATH.cx} ${SK_WREATH.cy}) scale(${scale}) translate(${-SK_WREATH.cx} ${-SK_WREATH.cy})`;
 
-/** The enamel of the seal: maroon monogram on ivory, the logo's leaves in gold on an emerald band. */
+/** The enamel of the seal: maroon monogram on light gold, the logo's leaves in gold on a maroon band. */
 function Enamel({ id }: { id: string }) {
   const { cx, cy } = SK_WREATH;
   const C = SEAL.colors;
@@ -36,20 +36,20 @@ function Enamel({ id }: { id: string }) {
     <>
       <defs>
         <radialGradient id={`${id}iv`} cx="50%" cy="38%" r="62%">
-          <stop offset="0" stopColor={C.ivoryTop} />
-          <stop offset="1" stopColor={C.ivoryBottom} />
+          <stop offset="0" stopColor={C.heartTop} />
+          <stop offset="1" stopColor={C.heartBottom} />
         </radialGradient>
         <clipPath id={`${id}t`}>
           <rect x={cx} y={cy} width="400" height="400" />
         </clipPath>
       </defs>
-      <circle cx={cx} cy={cy} r={SEAL.r} fill={C.emerald} />
+      <circle cx={cx} cy={cy} r={SEAL.r} fill={C.band} />
       <path d={SK_LEAVES} fill={C.leaf} fillRule="evenodd" transform={about(SEAL.leafScale)} />
-      <circle cx={cx} cy={cy} r={SEAL.ivory + 7} fill={C.rim} />
-      <circle cx={cx} cy={cy} r={SEAL.ivory} fill={`url(#${id}iv)`} />
+      <circle cx={cx} cy={cy} r={SEAL.heart + 7} fill={C.rim} />
+      <circle cx={cx} cy={cy} r={SEAL.heart} fill={`url(#${id}iv)`} />
       <g transform={about(SEAL.monoScale)}>
-        {/* an ivory edge keeps the S's long tail clear where it crosses the band */}
-        <path d={SK_MONO} fill="none" stroke={C.ivoryBottom} strokeWidth="11" strokeLinejoin="round" clipPath={`url(#${id}t)`} />
+        {/* a light-gold edge keeps the S's long tail clear where it crosses the band */}
+        <path d={SK_MONO} fill="none" stroke={C.heartBottom} strokeWidth="11" strokeLinejoin="round" clipPath={`url(#${id}t)`} />
         <path d={SK_MONO} fill={C.mono} fillRule="evenodd" />
       </g>
     </>

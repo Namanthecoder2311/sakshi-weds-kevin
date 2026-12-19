@@ -127,7 +127,7 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   }, []);
 
   // Once the painting has settled, the page scrolls by itself: the painting glides into its arch with the
-  // names beneath, rests there, then carries on to the invitation card and reads slowly down to its end.
+  // names beneath, rests there a moment, then carries on down the invitation card to its end.
   // Any real scroll by the guest (wheel, swipe, keys, scrollbar) takes over at once; a tap does not.
   useEffect(() => {
     if (!settled) return;
@@ -145,19 +145,12 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     window.addEventListener('touchmove', stop, { passive: true });
     window.addEventListener('keydown', onKey);
 
-    const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-    // steady reading speed, with a soft start and stop
-    const easeSteady = (t: number) => {
-      const r = 0.16;
-      const v = 1 / (1 - r);
-      return t < r ? (v * t * t) / (2 * r) : t > 1 - r ? 1 - (v * (1 - t) * (1 - t)) / (2 * r) : v * (t - r / 2);
-    };
-    const glide = (target: () => number, ms: (dist: number) => number, ease: (t: number) => number, rest: number, next?: () => void) => {
+    const ease = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
+    const glide = (target: () => number, dur: number, rest = 0, next?: () => void) => {
       if (stopped) return;
       const from = window.scrollY;
       const to = Math.min(target(), document.documentElement.scrollHeight - window.innerHeight);
       if (to <= from + 4) return next?.();
-      const dur = ms(to - from);
       let t0 = 0;
       let last = from;
       const step = (now: number) => {
@@ -175,11 +168,10 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     };
     const card = () => document.getElementById('invitation')!.getBoundingClientRect();
 
-    const toCardEnd = () =>
-      glide(() => card().bottom + window.scrollY - window.innerHeight + 24, (d) => Math.max(1500, d / 0.075), easeSteady, 0);
-    const toCard = () => glide(() => card().top + window.scrollY + 8, () => 3000, easeInOut, 1800, toCardEnd);
-    const toNames = () => glide(() => h * 1.6, () => 5200, easeInOut, 1700, toCard);
-    timer = window.setTimeout(toNames, skip ? 1500 : 2200);
+    // two 3-second scrolls with a short rest at the names between them
+    const toCardEnd = () => glide(() => card().bottom + window.scrollY - window.innerHeight + 24, 3000);
+    const toNames = () => glide(() => h * 1.6, 3000, 600, toCardEnd);
+    timer = window.setTimeout(toNames, 1500);
     return () => {
       stop();
       window.removeEventListener('wheel', stop);

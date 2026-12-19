@@ -11,15 +11,15 @@ export const SEAL_R = 318;
 export const SK_COLORS = { mono: '#a01f62', leaves: '#ffffff', skyTop: '#c2cce7', skyBottom: '#d5deed' } as const;
 
 /**
- * The jewelled door seal (logo units): maroon monogram on ivory, golden leaves on an emerald band.
+ * The door seal (logo units), in the doors' own colours: maroon monogram on light gold, golden leaves on a maroon band.
  * Shared by the 3D doors (textures.ts) and the SVG seal (SkEmblem.tsx).
  */
 export const SEAL = {
   r: 326, // outer edge of the enamel
-  ivory: 246, // the ivory heart
+  heart: 246, // the light-gold heart
   leafScale: 1.125,
   monoScale: 1.04,
-  colors: { mono: '#86103a', leaf: '#f3d07a', rim: '#e0b24c', emerald: '#0c4f42', ivoryTop: '#fffdf6', ivoryBottom: '#f8ecd4' },
+  colors: { mono: '#5e0a1c', leaf: '#f0cb6e', rim: '#a8751a', band: '#5a0c1e', heartTop: '#fbeab4', heartBottom: '#e9c469' },
 } as const;
 
 export const SK_MONO =
