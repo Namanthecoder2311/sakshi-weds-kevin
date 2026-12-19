@@ -1,6 +1,6 @@
 // Palace doors → painted couple → (on scroll) the painting shrinks into a palace-arch window
 // and “The wedding of Sakshi with Kevin” writes itself in beneath it.
-import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ART, NAMES } from './config';
 import { Birds, CoverPainting, InvitedFrame, useImage } from './opening';
@@ -42,6 +42,8 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
   const [revealed, setRevealed] = useState(skip);
   const shown = mode === '3d' ? revealed : opened;
   const [scrolled, setScrolled] = useState(false);
+  // after the auto-scroll ends: a sign that there is more below, until the guest scrolls on
+  const [more, setMore] = useState(false);
 
   // 0 → 1 over the stage's pinned distance (the section is 260svh tall, the stage 100svh)
   const { scrollY } = useScroll();
@@ -169,7 +171,7 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     const card = () => document.getElementById('invitation')!.getBoundingClientRect();
 
     // two 3-second scrolls with a short rest at the names between them
-    const toCardEnd = () => glide(() => card().bottom + window.scrollY - window.innerHeight + 24, 3000);
+    const toCardEnd = () => glide(() => card().bottom + window.scrollY - window.innerHeight + 92, 3000, 250, () => setMore(true));
     const toNames = () => glide(() => h * 1.6, 3000, 600, toCardEnd);
     timer = window.setTimeout(toNames, 1500);
     return () => {
@@ -180,6 +182,14 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled]);
+
+  useEffect(() => {
+    if (!more) return;
+    const at = window.scrollY;
+    const onScroll = () => Math.abs(window.scrollY - at) > 30 && setMore(false);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [more]);
 
   const onRevealed = () => {
     setRevealed(true);
@@ -277,6 +287,31 @@ export function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen
           </motion.span>
         </motion.div>
       </div>
+
+      <AnimatePresence>
+        {more && (
+          <motion.button
+            className="fixed inset-x-0 bottom-[max(14px,env(safe-area-inset-bottom))] z-30 mx-auto flex w-fit items-center gap-2.5 rounded-full border border-[#e7c977] bg-[linear-gradient(180deg,#a3264c,#7d1734)] py-2.5 pr-3 pl-5 font-sans text-[0.95rem] font-semibold whitespace-nowrap text-[#fff1d0] shadow-[0_12px_28px_-8px_rgba(90,10,30,0.75)]"
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' })}
+          >
+            Scroll down for more
+            <motion.span
+              className="grid h-7 w-7 place-items-center rounded-full bg-[#f3d98e] text-[#7d1734]"
+              animate={{ y: [0, 5, 0] }}
+              transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut' }}
+              aria-hidden
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 4v15M5 12.5l7 7 7-7" />
+              </svg>
+            </motion.span>
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
