@@ -108,12 +108,24 @@ export async function createLiving(canvas: HTMLCanvasElement, src: string, depth
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   imgTex.colorSpace = THREE.NoColorSpace;
 
+  // Resizing a WebGL canvas wipes it, and this one changes size on every frame of the scroll into the
+  // arch, so the still image behind it used to flash through. The buffer therefore only ever grows;
+  // smaller sizes just reframe it (uBox), drawn here, before the browser paints the new size.
+  let bufW = 0,
+    bufH = 0,
+    drawn = false;
   const fit = () => {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setSize(w, h, false);
+    if (w > bufW || h > bufH) {
+      bufW = Math.max(bufW, w);
+      bufH = Math.max(bufH, h);
+      renderer.setSize(bufW, bufH, false);
+    }
     uniforms.uBox.value.set(w, h);
+    renderer.render(scene, camera);
+    drawn = true;
   };
   const ro = new ResizeObserver(fit);
   ro.observe(canvas);
@@ -142,7 +154,9 @@ export async function createLiving(canvas: HTMLCanvasElement, src: string, depth
     // slow "camera breathing" orbit plus the viewer's own movement
     uniforms.uLook.value.set(Math.sin(t * 0.32) * 0.75 + look.x * 0.9, Math.cos(t * 0.23) * 0.45 + look.y * 0.6);
     uniforms.uTime.value = t;
-    renderer.render(scene, camera);
+    // while the size is changing, fit() draws each frame at its final size; don't draw it twice
+    if (drawn) drawn = false;
+    else renderer.render(scene, camera);
   };
   frame();
 
