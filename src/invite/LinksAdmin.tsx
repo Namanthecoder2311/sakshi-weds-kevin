@@ -51,7 +51,7 @@ export function LinksAdmin() {
         <h1 className="mt-1 font-script text-5xl text-[#9c1f45]">Guest invitation links</h1>
         <p className="mt-3 font-serif text-[0.95rem] leading-relaxed text-[#5a4044]">
           Type one name per line, the way it should appear on the invitation (for example <i>Sharma Family</i> or <i>Riya &amp; Aman</i>). Each guest gets their own link: the invitation
-          opens with “For {'{'}their name{'}'}” on the doors and “Dear {'{'}their name{'}'},” inside.
+          opens with “Specially for {'{'}their name{'}'}” in the golden arch, and the name is already filled in on the reply.
         </p>
 
         <textarea

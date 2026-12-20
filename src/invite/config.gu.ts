@@ -3,18 +3,12 @@
 //  Changing anything here never changes the English (config.ts).
 //  Everything a guest can see has to be in Gujarati here.
 // ─────────────────────────────────────────────────────────────
-import { COUPLE as ENGLISH_COUPLE, HOME_VENUE as HOME, PHOTOS as PICTURES, SIDE, VENUE as PLACE } from './config';
+import { COUPLE as ENGLISH_COUPLE, HOME_VENUE as HOME, PHOTOS as PICTURES, RSVP as REPLY, SIDE, VENUE as PLACE } from './config';
 
 export const COUPLE = { ...ENGLISH_COUPLE, bride: 'સાક્ષી', groom: 'કેવિન' };
 
 /** The three blessings at the top of the main card. */
 export const INVOCATIONS = ['શ્રી અંબે મા', 'શ્રી ગણેશાય નમઃ', 'શ્રી મહાવીરાય નમઃ'];
-
-/** The blessings above the palace doors (left, centre, right). */
-export const BLESSINGS = INVOCATIONS;
-
-/** Movie-trailer title cards shown before the doors. */
-export const TRAILER = ['સાક્ષી પ્રોડક્શન', 'પ્રેમની એક નવી કહાની…', 'જેમાં હિરોઈન છે સાક્ષી… અને હીરો છે કેવિન!', 'ટૂંક સમયમાં… તમારા દિલના પડદા પર!'];
 
 /** The main invitation text. */
 export const INVITE = {
@@ -40,124 +34,61 @@ export const NAMES =
     ? { first: COUPLE.bride, second: COUPLE.groom, both: 'સાક્ષી અને કેવિન', signed: 'સાક્ષી ❤️ કેવિન', firstParents: INVITE.brideParents, secondParents: INVITE.groomParents }
     : { first: COUPLE.groom, second: COUPLE.bride, both: 'કેવિન અને સાક્ષી', signed: 'કેવિન ❤️ સાક્ષી', firstParents: INVITE.groomParents, secondParents: INVITE.brideParents };
 
-/** Small headings. */
-export const WORDS = {
-  /** small line above “The Venue” heading ('' = none) */
-  venueEyebrow: '',
-  venueTitle: 'શુભ લગ્ન સ્થળ',
-  /** above the countdown */
-  countdownTo: 'અમારા લગ્નના દિવસની…',
-  /** under it */
-  countdownAfter: 'હવે બસ દરેક પળની રાહ છે!',
-  /** heading above the family names */
-  familiesEyebrow: 'પ્રેમ અને આદર સાથે',
-  familiesTitle: 'આવકાર',
-  familiesSub: 'આપની રાહ જોતા પરિવારો',
-  /** the two maps: the hint above them, and the button for the home one */
-  venueSub: 'નકશો જોવા માટે પ્રસંગ પર ટૅપ કરો',
-  homeTab: 'હલદી · સમોટા · મહેંદી',
-};
-
 /** Buttons, labels and headings (what each one is for: see UI in config.ts). */
 export const UI = {
   lang: 'gu' as 'en' | 'gu',
   digits: '૦૧૨૩૪૫૬૭૮૯',
-  blessingMark: '',
+  blessingMark: '॥',
   quotes: ['', ''],
-  playTrailer: 'ટ્રેલર જુઓ!',
-  /** one round of the circle, letter by letter (each with its vowel signs): browsers break Gujarati apart on a curve */
-  playRim: Array<string[]>(4).fill(['ટ્રે', 'લ', 'ર', ' ', 'જુ', 'ઓ', '!', ' ', '✦', ' ']).flat() as string | string[],
-  openInvitation: 'આમંત્રણ ખોલવા માટે સીલ પર ટૅપ કરો!',
-  tapSeal: '',
-  and: 'અને',
-  weddingOf: 'શુભ લગ્ન',
-  withFrame: '❤️',
-  withCard: 'સાથે',
-  withHeart: 'અને',
-  scrollDown: 'નીચે સ્ક્રોલ કરો',
-  scrollMore: 'નીચે સ્ક્રોલ કરો',
-  saveEyebrow: '',
-  saveTitle: 'તારીખ યાદ રાખજો… અમારો ખાસ દિવસ આવી રહ્યો છે!',
-  heartTaps: ['દિલ પર ટૅપ કરો ♥', 'અજી એક વાર ♥', 'ખૂબ ખૂબ પ્રેમ! 💞'],
-  dateTiles: ['વાર', 'તારીખ', 'મહિનો', 'વર્ષ'],
-  week: ['રવિ', 'સોમ', 'મંગળ', 'બુધ', 'ગુરુ', 'શુક્ર', 'શનિ'],
+  enter: 'પ્રવેશ માટે ટૅપ કરો',
+  dateLabel: 'તારીખ :',
+  speciallyFor: 'ખાસ આપના માટે',
+  weds: 'સાથે',
+  with: 'સાથે',
   monthComma: ',',
-  counting: '',
-  countUnits: ['દિવસ', 'કલાક', 'મિનિટ', 'સેકન્ડ'],
-  googleCalendar: 'ગૂગલ કૅલેન્ડર',
-  appleCalendar: 'એપલ / આઉટલુક',
-  weddingDay: 'લગ્નના પ્રસંગો',
-  directions: 'રસ્તો જુઓ',
+  journeyTitle: 'ઉજવણીની સફર',
+  journeySub: 'તારીખ યાદ રાખજો… અમારો ખાસ દિવસ આવી રહ્યો છે!',
+  meet: ['મળો', 'વર-વધૂને'],
+  glimpse: 'અમારી યાદગાર પળો',
+  familiesTitle: ['પ્રેમ અને આદર સાથે', 'આવકાર', 'આપની રાહ જોતા પરિવારો'],
+  venueTitle: 'આપના આગમનની પ્રતીક્ષામાં',
+  openMap: 'રસ્તો જુઓ',
   loadingMap: 'નકશો ખૂલી રહ્યો છે…',
-  skipIntro: 'આગળ વધો',
+  countdownTitle: 'હવે બસ દરેક પળની રાહ છે!',
+  countUnits: ['દિવસ', 'કલાક', 'મિનિટ', 'સેકન્ડ'],
+  dayIsHere: 'એ શુભ દિવસ આવી ગયો',
   nowPlaying: 'હાલ વાગી રહ્યું છે',
   songTitle: 'વેળા મિલનની',
-  dayIsHere: 'એ શુભ દિવસ આવી ગયો',
-  justMarried: 'શુભ લગ્ન! 💍',
-  speciallyFor: 'ખાસ આપના માટે',
-  dear: (name: string) => `પ્રિય ${name},`,
-  /** no heading: the thanks are in the text itself */
-  thankYou: '',
-  calendarTitle: 'સાક્ષી અને કેવિનના શુભ લગ્ન',
-  calendarNote: 'જાનનું સ્વાગત ૪:૩૦ કલાકે. સતરા અને ગાલા પરિવાર તરફથી પ્રેમ સાથે.',
   tabTitle: 'સાક્ષી અને કેવિનના શુભ લગ્ન',
   aria: {
     ganesh: 'શ્રી ગણેશ',
-    heart: 'સાક્ષી અને કેવિન: દિલ પર ટૅપ કરો',
     map: 'નકશો:',
-    weddingMap: 'લગ્ન',
-    logo: 'સાક્ષી અને કેવિનનો લોગો',
-    seal: 'સાક્ષી અને કેવિનનું સીલ',
-    painting: 'મહેલની અગાશી પર સાક્ષી અને કેવિન',
+    divine: 'હિમાલયમાં શિવ અને પાર્વતી',
+    temple: 'પહાડોમાં દીવાથી ઝળહળતું મંદિર અને નંદી',
+    shivling: 'ધોધની ઉપર શિવલિંગ',
+    hands: 'એકબીજા તરફ લંબાતા બે હાથ',
+    feet: 'કન્યાના ચરણ પાસે ફૂલમાળા લઈને એક હાથ',
+    closing: 'પહાડી મંદિર તરફ જોતાં શિવ અને પાર્વતી',
     playMusic: 'સંગીત ચાલુ કરો',
     pauseMusic: 'સંગીત બંધ કરો',
     viewPhoto: 'ફોટો મોટો જુઓ',
-    showPhoto: 'ફોટો જુઓ',
-    goToPhoto: 'ફોટો',
-    previousPhoto: 'પાછલો ફોટો',
-    nextPhoto: 'આગળનો ફોટો',
     close: 'બંધ કરો',
   },
 };
 
-/** The photo section. */
-export const MOMENTS = {
-  eyebrow: '',
-  title: 'અમારી યાદગાર પળો',
-  sub: 'અમારી યાદો જુઓ, ફોટો જોવા માટે તેના પર સ્વાઇપ કરો',
-};
+/** The lines in the flower frame. */
+export const MEET: string = 'બે દિલ એકબીજાને મળી ગયાં, અને હવે શરૂ થઈ રહી છે એક સફર… અનંત સાથની! અમારી સાથે હસવા, નાચવા અને અમને આશીર્વાદ આપવા જરૂર પધારજો.';
 
-/** The honeymoon fund: heading, boarding pass, button and its little joke. */
-export const FUND = {
-  eyebrow: 'ભેટ અને આશીર્વાદ',
-  title: 'અમારા હનીમૂન માટે ભેટ',
-  sub: 'મિસ્ટર અને મિસિસ બનીને અમારી નવી સફરની શરૂઆતમાં સાથ આપજો!',
-  airline: 'એસકે એરવેઝ',
-  pass: 'બોર્ડિંગ પાસ',
-  from: 'મુંબઈ',
-  fromNote: 'અહીંથી',
-  toNote: 'સપનાંની દુનિયા 🌴',
-  passengers: 'મુસાફરો',
-  flight: ['ફ્લાઇટ', 'એસકે ૧૬૦૨'],
-  seat: ['સીટ', 'સાથે સાથે'],
-  gate: ['ગેટ', 'જીવનભર'],
-  travelClass: ['ક્લાસ', 'પહેલો પ્રેમ'],
-  stamp: ['માત્ર આશીર્વાદ', 'કોઈ ભેટ નહીં'],
-  pay: 'UPI દ્વારા પેમેન્ટ કરો',
-  again: 'ફરી પ્રયત્ન કરો 😏',
-  opening: 'તમારી UPI ઍપ ખૂલી રહી છે…',
-  declined: 'પેમેન્ટ નામંજૂર 😌',
-  popupTitle: 'આપની ઉપસ્થિતિ એજ સર્વશ્રેષ્ઠ ઉપહાર',
-  popupText: 'અમારી નવી સફરની શરૂઆતમાં તમારો પ્રેમ અને તમારી હાજરી એ જ અમારા માટે સાચી ભેટ છે. તમારો UPI પિન સાચવીને રાખજો 😉',
-  popupButton: 'સારું, ભલે ❤️',
-};
-
-/** The wish lanterns at the very end. */
-export const LANTERN = {
-  release: 'ઈચ્છાનો ફાનસ ઉડાડો',
-  releaseAgain: 'ઈચ્છાનો ફાનસ ઉડાડો',
-  onTheWay: 'તમારા આશીર્વાદ સાક્ષી અને કેવિન સુધી પહોંચી રહ્યા છે',
-  from: (guest: string) => (guest ? `${guest} તરફથી` : 'પ્રેમ સાથે'),
+/** The reply by WhatsApp. The number itself is in config.ts. */
+export const RSVP = {
+  whatsapp: REPLY.whatsapp,
+  title: 'કૃપા કરી આપની હાજરી જણાવશો',
+  name: 'પૂરું નામ',
+  celebration: 'કયો પ્રસંગ?',
+  all: 'બધા પ્રસંગ',
+  people: 'કેટલા જણ',
+  send: 'વૉટ્સઍપ પર મોકલો',
+  message: (name: string, celebration: string, people: string) => `જય જિનેન્દ્ર! સાક્ષી અને કેવિનના લગ્નમાં ${name} જરૂર પધારશે.\nપ્રસંગ: ${celebration}\nકેટલા જણ: ${people}`,
 };
 
 /** The wedding day (Save the Date, main card). */
@@ -172,12 +103,16 @@ export const WEDDING_DATE = {
   time: 'સાંજે ૪:૩૦ વાગ્યાથી',
 };
 
-/** Wedding-day programme. */
-export const WEDDING_DAY = [
-  { icon: '🎺', name: 'જાનનું સ્વાગત', meaning: 'વરરાજાની જાનને હરખથી આવકાર', time: 'બપોરે ૪:૩૦ કલાકે' },
-  { icon: '💞', name: 'હસ્તમેળાપ', meaning: 'બે હાથનું પવિત્ર મિલન', time: 'બપોરે ૫:૧૫ કલાકે' },
-  { icon: '🍽️', name: 'પ્રીતિ ભોજન', meaning: 'પ્રેમથી પીરસેલું ભોજન', time: 'સાંજે ૫:૩૦ કલાકે' },
-  { icon: '✨', name: 'આશિષ સંધ્યા', meaning: 'આશીર્વાદની એક સાંજ', time: 'સાંજે ૮:૦૦ થી ૧૦:૦૦ કલાકે' },
+/** The six golden cards. */
+const HOME_PLACE = 'ભરત કુંજ, વિલે પાર્લે (પૂર્વ)';
+const LAWN = 'સેલિબ્રેશન લૉન, બોરીવલી (પશ્ચિમ)';
+export const CELEBRATIONS = [
+  { id: 'haldi', name: 'હલદી', day: '૧૩ ફેબ્રુઆરી ૨૦૨૭, શનિવાર', place: HOME_PLACE, time: 'સાંજે' },
+  { id: 'samota', name: 'સમોટા', day: '૧૪ ફેબ્રુઆરી ૨૦૨૭, રવિવાર', place: HOME_PLACE, time: 'સવારે ૧૦:૦૦ વાગ્યાથી' },
+  { id: 'mehendi', name: 'મહેંદી', day: '૧૪ ફેબ્રુઆરી ૨૦૨૭, રવિવાર', place: HOME_PLACE, time: 'બપોરે ૩:૦૦ વાગ્યાથી' },
+  { id: 'swagat', name: 'જાનનું સ્વાગત', day: '૧૬ ફેબ્રુઆરી ૨૦૨૭, મંગળવાર', place: LAWN, time: 'બપોરે ૪:૩૦ કલાકે' },
+  { id: 'hastmelap', name: 'હસ્તમેળાપ', day: '૧૬ ફેબ્રુઆરી ૨૦૨૭, મંગળવાર', place: LAWN, time: 'બપોરે ૫:૧૫ કલાકે' },
+  { id: 'reception', name: 'પ્રીતિ ભોજન અને આશિષ સંધ્યા', day: '૧૬ ફેબ્રુઆરી ૨૦૨૭, મંગળવાર', place: LAWN, time: 'ભોજન ૫:૩૦ કલાકે\nઆશિષ સંધ્યા ૮:૦૦ થી ૧૦:૦૦' },
 ];
 
 /** The families who welcome the guests. */
@@ -199,8 +134,6 @@ export const WELCOME = {
     'અ.સૌ ભારતી દીપક વિસરિયા (મોખા)',
     'અ.સૌ હિરલ હર્ષ છેડા (નવાવાસ)',
   ],
-  /** a second column of elders; empty = one flowing list */
-  complimentsRight: [] as string[],
   complimentsClosing: 'અને સમગ્ર સતરા તથા ગાલા પરિવાર તરફથી જય જિનેન્દ્ર.',
   /** brothers & sisters */
   loveTitle: 'ખૂબ પ્રેમ સાથે',
@@ -216,6 +149,7 @@ export const WELCOME = {
 /** The wedding venue. The map itself is the same as in the English invitation. */
 export const VENUE = {
   ...PLACE,
+  tab: 'લગ્ન',
   embedUrl: PLACE.embedUrl.replace('hl=en', 'hl=gu'),
   name: 'સેલિબ્રેશન લૉન',
   address: 'લિંક રોડ, મંડપેશ્વર મેટ્રો સ્ટેશનની નીચે, ગણપત પાટીલ નગર, બોરીવલી (પશ્ચિમ), મુંબઈ – ૪૦૦૧૦૩.',

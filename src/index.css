@@ -5,27 +5,19 @@
   --font-serif: "Lora", Georgia, serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Jost", system-ui, sans-serif;
-  --font-deva: "Tiro Devanagari Hindi", "Cormorant Garamond", serif;
-  --font-guj: "Rasa", "Cormorant Garamond", serif;
-  --font-trailer: "Bebas Neue", "Oswald", Impact, sans-serif;
-  --font-mono2: "Space Mono", ui-monospace, monospace;
-}
-
-/* trailer titles: warm cream with a faint maroon bloom, like a projected title card */
-.trailer-title {
-  text-shadow:
-    0 0 18px rgba(120, 20, 45, 0.85),
-    0 0 46px rgba(90, 10, 30, 0.6);
-  text-wrap: balance;
+  /* the names in the sky, the small “weds”, and everything that is read */
+  --font-names: "Federo", Georgia, serif;
+  --font-weds: "Dancing Script", cursive;
+  --font-body: "Crimson Text", Georgia, serif;
 }
 
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
-    background: #fbf7f1;
+    background: #4f6fc4;
   }
   body {
-    background: #fbf7f1;
+    background: #d9c6ef;
     color: #3d2430;
     font-family: var(--font-serif);
     overflow-x: hidden;
@@ -68,20 +60,14 @@
   src: url('./fonts/rasa-latin-600.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F;
 }
-@font-face {
-  /* Anek Gujarati (OFL), cut down to the one tall, bold style that matches Bebas Neue */
-  font-family: 'Anek Gujarati Tall';
-  font-display: swap;
-  src: url('./fonts/anek-gujarati-tall.woff2') format('woff2');
-  unicode-range: U+0964-0965, U+0A80-0AFF, U+200C-200D, U+25CC;
-}
 [lang='gu'] {
   --font-script: "Rasa", cursive;
   --font-serif: "Rasa", Georgia, serif;
   --font-display: "Rasa", Georgia, serif;
   --font-sans: "Rasa", system-ui, sans-serif;
-  --font-trailer: "Bebas Neue", "Anek Gujarati Tall", sans-serif;
-  --font-mono2: "Rasa", monospace;
+  --font-names: "Rasa", Georgia, serif;
+  --font-weds: "Rasa", Georgia, serif;
+  --font-body: "Rasa", Georgia, serif;
 }
 main[lang='gu'] {
   font-synthesis-style: none;
@@ -92,88 +78,40 @@ main[lang='gu'] {
   line-height: 1.3;
   -webkit-text-stroke-width: 0;
 }
-/* names and headings lean like the English script (the last one is the pair of names in the heart) */
-[lang='gu'] .font-script,
-[lang='gu'] svg g[style*='--font-script'] {
+[lang='gu'] .font-script {
   font-style: italic;
   font-weight: 500;
 }
 /* each parents' line stays on one line: as large as the card allows */
 [lang='gu'] .gu-parents {
-  font-size: min(1.05rem, calc((94vw - 50px) / 26));
-  font-style: normal;
+  font-size: min(1.35rem, calc((94vw - 46px) / 25));
   font-weight: 500;
   white-space: nowrap;
 }
-[lang='gu'] .trailer-title {
-  line-height: 1.35;
-  letter-spacing: 0.02em;
+/* vowel signs sit above and below the letters */
+[lang='gu'] .font-names {
+  font-weight: 500;
+  line-height: 1.12;
 }
-/* small capitals labels: Gujarati has no capitals, and wide spacing pulls its letters apart */
-[lang='gu'] .gu-label {
-  font-size: clamp(0.76rem, 3.1vw, 0.9rem);
-  letter-spacing: 0.01em;
+[lang='gu'] .font-names.text-white {
+  font-size: clamp(3rem, 14vw, 5.6rem);
 }
-[lang='gu'] .gu-upright {
+[lang='gu'] .font-weds {
+  font-weight: 500;
+  line-height: 1.2;
+}
+[lang='gu'] h1 {
   font-style: normal;
 }
 [lang='gu'] .font-script:not(.whitespace-nowrap) {
   text-wrap: balance;
-}
-/* longer than the English in the same places */
-[lang='gu'] .gu-seal {
-  font-size: clamp(1rem, 4.7vw, 1.8rem);
-  padding-inline: clamp(0.9rem, 4.5vw, 1.75rem);
-}
-[lang='gu'] .gu-event {
-  font-size: clamp(1.15rem, 5.4vw, 1.5rem);
-}
-[lang='gu'] .gu-sign {
-  font-size: clamp(1.2rem, 6.2vw, 1.6rem);
-}
-[lang='gu'] .gu-viewer {
-  bottom: 1.5svh;
-}
-/* the three blessings always stay on one line, on the card and above the doors */
-[lang='gu'] .gu-blessings {
-  flex-direction: row;
-  justify-content: center;
-  gap: clamp(0.4rem, 2.6vw, 1.75rem);
-}
-[lang='gu'] .gu-blessings p {
-  font-size: clamp(0.6rem, 3.3vw, 1.12rem);
-}
-[lang='gu'] .gu-doorline {
-  flex-wrap: nowrap;
-  font-size: clamp(0.55rem, 3vw, 1.15rem);
-  column-gap: clamp(4px, 1.5vw, 16px);
-}
-[lang='gu'] .gu-doorline > span {
-  column-gap: clamp(4px, 1.5vw, 16px);
-}
-/* the two lines around the countdown: one line each */
-[lang='gu'] .gu-count {
-  font-size: clamp(1.3rem, 7.2vw, 2.8rem);
-}
-[lang='gu'] .gu-popup {
-  margin-top: 0.75rem;
-  font-size: clamp(1.7rem, 7.4vw, 2.2rem);
-}
-[lang='gu'] .gu-button {
-  letter-spacing: 0.02em;
-}
-/* four Gujarati digits are wider than “2027” */
-[lang='gu'] .gu-digits {
-  font-size: clamp(1.45rem, 7.4vw, 2.7rem);
 }
 /* no slanted Gujarati exists: the browser may lean the names and headings, but never the reading text */
 [lang='gu'] :where(*) {
   font-synthesis-style: none;
 }
 [lang='gu'] .font-script,
-[lang='gu'] .font-script *,
-[lang='gu'] svg g[style*='--font-script'],
-[lang='gu'] svg g[style*='--font-script'] * {
+[lang='gu'] .font-script * {
   font-synthesis-style: auto;
 }
 
@@ -187,99 +125,6 @@ main[lang='gu'] {
   -webkit-text-stroke: 0.45px currentColor;
 }
 
-/* ── candle-lit table ───────────────────────── */
-.table-bg {
-  background:
-    radial-gradient(60% 45% at 50% 55%, rgba(120, 30, 45, 0.55), transparent 70%),
-    radial-gradient(120% 80% at 50% 120%, #3a1410 0%, transparent 60%),
-    linear-gradient(180deg, #24090f 0%, #170609 100%);
-}
-.candle {
-  position: absolute;
-  border-radius: 9999px;
-  pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 196, 110, 0.55) 0%, rgba(255, 140, 60, 0.18) 35%, transparent 70%);
-  animation: candle 3.2s ease-in-out infinite;
-}
-.candle-a { width: 60vmax; height: 60vmax; left: -25vmax; bottom: -30vmax; }
-.candle-b { width: 45vmax; height: 45vmax; right: -20vmax; top: -18vmax; animation-delay: -1.4s; }
-.candle-c { width: 30vmax; height: 30vmax; right: -8vmax; bottom: -10vmax; animation-delay: -0.6s; opacity: 0.7; }
-@keyframes candle {
-  0%, 100% { transform: scale(1); opacity: 0.9; }
-  40% { transform: scale(1.05); opacity: 1; }
-  70% { transform: scale(0.97); opacity: 0.8; }
-}
-.bokeh {
-  background: radial-gradient(circle, rgba(255, 220, 150, 0.9), rgba(255, 200, 120, 0) 70%);
-  animation: bokeh ease-in-out infinite alternate;
-  pointer-events: none;
-}
-@keyframes bokeh {
-  from { transform: translate3d(0, 0, 0); opacity: 0.15; }
-  to { transform: translate3d(14px, -40px, 0); opacity: 0.7; }
-}
-.spin-slow { animation: spin 120s linear infinite; }
-@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-
-/* ── paper & envelope ───────────────────────── */
-.face-ivory {
-  container-type: inline-size;
-  background-color: #fbf6ee;
-  background-image:
-    radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.9), transparent 60%),
-    radial-gradient(circle at 1px 1px, rgba(120, 90, 60, 0.07) 1px, transparent 1.3px);
-  background-size: auto, 5px 5px;
-  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, 0.25), inset 0 0 60px rgba(201, 162, 74, 0.12);
-}
-.face-maroon {
-  container-type: inline-size;
-  background:
-    radial-gradient(90% 70% at 50% 35%, #8e1f36 0%, #5b0d1f 60%, #3c0715 100%);
-  box-shadow: inset 0 0 0 1px rgba(231, 201, 119, 0.35), inset 0 0 80px rgba(0, 0, 0, 0.35);
-}
-.env-paper {
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.35), transparent 40%),
-    linear-gradient(135deg, #f6eee1, #ece0cc);
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.6);
-}
-.env-paper-flap {
-  background: linear-gradient(180deg, #f3e9d9, #e8dac3);
-}
-.env-liner {
-  background-color: #6e1226;
-  background-image:
-    radial-gradient(circle at 10px 10px, rgba(231, 201, 119, 0.55) 1.6px, transparent 2px),
-    radial-gradient(circle at 0 0, rgba(231, 201, 119, 0.25) 6px, transparent 6.5px);
-  background-size: 20px 20px, 20px 20px;
-}
-
-.foil-text {
-  background: linear-gradient(110deg, #a77b2c 0%, #e7c977 28%, #fff1c4 45%, #d6ad5c 62%, #a77b2c 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: foil 5s ease-in-out infinite;
-}
-@keyframes foil {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-/* falling petals */
-.petal {
-  position: absolute;
-  top: -30px;
-  animation: petal linear infinite;
-}
-@keyframes petal {
-  0% { transform: translate3d(0, -30px, 0) rotate(0deg); opacity: 0; }
-  8% { opacity: 0.85; }
-  92% { opacity: 0.8; }
-  100% { transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--spin, 400deg)); opacity: 0; }
-}
-
 /* Animations always play, even when the device asks for reduced motion (owner's choice). */
 
 /* ── reel-style page ───────────────────────── */
@@ -291,11 +136,6 @@ main[lang='gu'] {
     radial-gradient(circle at 1px 1px, rgba(120, 90, 60, 0.05) 1px, transparent 1.3px);
   background-size: auto, auto, 5px 5px;
 }
-/* short centred lines wrap evenly instead of leaving one word behind */
-main p {
-  text-wrap: balance;
-}
-
 .caps-label {
   font-family: var(--font-display);
   font-size: 0.78rem;
@@ -303,29 +143,6 @@ main p {
   letter-spacing: 0.42em;
   text-transform: uppercase;
 }
-.title-rose {
-  text-shadow: 0 2px 0 rgba(156, 31, 69, 0.1), 0 8px 22px rgba(156, 31, 69, 0.16);
-}
-
-/* ── curtains ───────────────────────────────── */
-.curtain-sway {
-  animation: curtain-sway 6s ease-in-out infinite;
-}
-@keyframes curtain-sway {
-  0%, 100% { transform: skewX(0deg) scaleX(1); }
-  50% { transform: skewX(0.35deg) scaleX(1.006); }
-}
-.curtain-sheen {
-  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 48%, transparent 62%);
-  background-size: 260% 100%;
-  mix-blend-mode: soft-light;
-  animation: curtain-sheen 7s ease-in-out infinite;
-}
-@keyframes curtain-sheen {
-  0% { background-position: 130% 0; }
-  60%, 100% { background-position: -30% 0; }
-}
-
 /* rises into place the first time it is scrolled to (see Reveal) */
 .reveal {
   opacity: 0;
@@ -337,50 +154,6 @@ main p {
 .reveal[data-in] {
   opacity: 1;
   transform: none;
-}
-
-/* countdown digits roll over */
-.tick-in { animation: tick-in 0.45s cubic-bezier(0.3, 0.7, 0.2, 1); }
-.tick-out { animation: tick-out 0.45s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
-@keyframes tick-in { from { transform: translateY(-100%); opacity: 0; } }
-@keyframes tick-out { to { transform: translateY(100%); opacity: 0; } }
-
-/* ── living painting extras ─────────────────── */
-.bird-wing {
-  transform-origin: 50% 35%;
-  animation: bird-flap 0.42s ease-in-out infinite alternate;
-}
-@keyframes bird-flap {
-  from { transform: scaleY(1); }
-  to { transform: scaleY(-0.55); }
-}
-.frame-shimmer {
-  background: linear-gradient(110deg, transparent 25%, rgba(255, 244, 210, 0.26) 48%, rgba(233, 201, 119, 0.14) 54%, transparent 75%);
-  animation: frame-shimmer 5.5s ease-in-out infinite;
-}
-@keyframes frame-shimmer {
-  0% { transform: translateX(-100%); }
-  55%, 100% { transform: translateX(100%); }
-}
-
-/* ── gallery ───────────────────────────────── */
-.photo-card {
-  transition:
-    transform 0.8s cubic-bezier(0.22, 0.9, 0.3, 1),
-    opacity 0.5s ease,
-    visibility 0.8s;
-}
-.photo-floor {
-  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, 0.22), transparent);
-  mask-image: linear-gradient(rgba(0, 0, 0, 0.22), transparent);
-}
-.photo-sweep {
-  background: linear-gradient(115deg, transparent 30%, rgba(255, 250, 235, 0.32) 46%, transparent 60%);
-  animation: photo-sweep 4.2s ease-in-out infinite;
-}
-@keyframes photo-sweep {
-  0% { transform: translateX(-100%); }
-  60%, 100% { transform: translateX(100%); }
 }
 
 /* ── music button: equaliser bars + soft golden pulse while the song plays ── */
@@ -402,4 +175,146 @@ main p {
 @keyframes music-halo {
   from { transform: scale(1); opacity: 0.9; }
   to { transform: scale(1.6); opacity: 0; }
+}
+
+/* ── the mountain page ───────────────────────── */
+main p {
+  text-wrap: pretty;
+}
+.sky-dawn {
+  background: linear-gradient(180deg, #9aa5e6 0%, #cdb3ea 34%, #f3c9dc 62%, #fbe3d6 100%);
+}
+.sky-climb {
+  background: linear-gradient(180deg, #1f4b9e 0%, #3a67bd 26%, #7d90da 45%, #d9a5cf 60%, #f7bfb4 72%, #f6d6d6 100%);
+}
+.sky-night {
+  background: linear-gradient(180deg, #2457ad 0, #4370c5 50svh, #8793dc 90svh, #c0a3e2 max(92svh, 88%), #b79ae0 100%);
+}
+.stars {
+  background-image:
+    radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent),
+    radial-gradient(1px 1px at 88px 120px, #fff, transparent),
+    radial-gradient(1.8px 1.8px at 164px 62px, #ffe6cf, transparent),
+    radial-gradient(1px 1px at 210px 178px, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 126px 202px, #dfe9ff, transparent),
+    radial-gradient(1px 1px at 48px 232px, #fff, transparent);
+  background-size: 250px 260px;
+  mask-image: linear-gradient(#000 30%, transparent);
+}
+.moon {
+  border-radius: 50%;
+  box-shadow: inset -0.5rem -0.3rem 0 0 #fffdf2;
+  filter: drop-shadow(0 0 12px rgba(255, 250, 220, 0.9));
+}
+.puff {
+  background: radial-gradient(closest-side, rgba(255, 250, 255, 0.95), rgba(246, 226, 246, 0.6) 55%, transparent);
+}
+.card-body {
+  background: linear-gradient(180deg, rgba(154, 128, 212, 0.92), rgba(163, 139, 218, 0.75) 70%, rgba(163, 139, 218, 0));
+}
+.card-body::before,
+.card-body::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 0.875%;
+  min-width: 3px;
+  background: linear-gradient(90deg, #a86f1a, #fff0b4, #a86f1a);
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.card-body::before {
+  left: 0.31%;
+}
+.card-body::after {
+  right: 0.31%;
+}
+.fade-bottom {
+  mask-image: linear-gradient(#000 80%, transparent);
+}
+.fade-top {
+  mask-image: linear-gradient(transparent, #000 22%);
+}
+.fade-both {
+  mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent);
+}
+.fade-left {
+  mask-image: linear-gradient(90deg, transparent, #000 18%);
+}
+.fade-foot {
+  mask-image: linear-gradient(#000 78%, transparent 99%);
+}
+.touch-glow {
+  background: radial-gradient(closest-side, #fff, rgba(255, 232, 160, 0.85) 30%, rgba(255, 220, 150, 0.3) 60%, transparent);
+}
+.gold-frame {
+  border: 7px solid #d9a646;
+  outline: 1px solid #94600f;
+  box-shadow:
+    0 0 0 3px #f7e2a6,
+    0 30px 60px -24px rgba(60, 30, 90, 0.7);
+}
+.photo-wheel {
+  --pic: clamp(66px, 17vw, 118px);
+  --ring: min(38vw, 310px);
+  height: calc(var(--ring) * 2 + var(--pic) + 2rem);
+}
+.photo-wheel-item {
+  will-change: transform, opacity; /* turned by the graphics chip, not redrawn */
+  top: 50%;
+  left: 50%;
+  width: var(--pic);
+  height: var(--pic);
+  margin: calc(var(--pic) / -2) 0 0 calc(var(--pic) / -2);
+}
+.gate-arch {
+  container-type: inline-size;
+}
+/* a phone held sideways: the date on one line and the two buttons side by side */
+@media (max-height: 480px) {
+  .gate-date span {
+    display: inline;
+    margin-inline: 0.15em;
+    font-size: 1.1rem;
+  }
+  .gate-buttons {
+    flex-direction: row;
+    gap: 0.75rem;
+  }
+}
+[lang='en'] .count-digits {
+  font-family: 'Inter', sans-serif;
+}
+[lang='en'] .count-label {
+  font: 700 0.68rem 'Inter', sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.bell-swing {
+  transform-origin: 50% 0;
+  animation: bell-swing 3.6s ease-in-out infinite alternate;
+}
+.bell-swing:nth-child(even) {
+  animation-duration: 2.9s;
+}
+@keyframes bell-swing {
+  from { transform: rotate(-3.5deg); }
+  to { transform: rotate(3.5deg); }
+}
+.enter-button {
+  animation: enter-button 2.2s ease-in-out infinite;
+}
+@keyframes enter-button {
+  50% { transform: scale(1.045); }
+}
+.snow {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  animation: snow linear infinite;
+}
+@keyframes snow {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  10%, 85% { opacity: 0.8; }
+  100% { transform: translate3d(var(--drift), 104vh, 0); opacity: 0; }
 }

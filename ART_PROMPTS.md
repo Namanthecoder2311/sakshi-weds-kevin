@@ -1,64 +1,63 @@
-# Paintings for the invitation: prompts for ChatGPT or Gemini
+# Paintings for Sakshi's invitation
 
-Paste each prompt into **ChatGPT (image generation)** or **Gemini**, then download the result
-and save it in this project's **`public/art/`** folder with exactly the file name shown.
-The site picks each painting up automatically. Until a file is there, a simple stand-in appears in its place.
+Paste a prompt into **ChatGPT** or **Gemini**, then save the picture in this project's **`src/art/`** folder with exactly
+the name shown. PNG, JPG and WebP all work. The page uses each picture by itself as soon as it is there.
 
-Tips
-- Generate 2–3 versions of each one and keep the one you like best.
-- If the tool adds any text or a signature, ask it to "remove all text and the signature".
-- JPG or PNG both work, but the file name must match exactly (for example `cover.jpg`).
-  If you save a PNG, rename it to `.jpg` or tell me and I'll update the code.
+Do them in order and keep them **in the same chat**, so the faces, colours and style stay the same.
+If a picture comes with writing or a signature, ask: "remove all text and the signature".
+
+**1 to 7 need a full background. 8 to 12 need a transparent background** (ChatGPT can do this; ask for "transparent PNG").
 
 ---
 
-## 1. `cover.jpg`: the opening scene (portrait, 2:3, e.g. 1024 × 1536)
+## 1. `gate`: first screen on a laptop (landscape, 16:9)
 
-> Hand-painted watercolour and gouache Indian wedding invitation illustration, portrait 2:3 format.
-> A bride and groom seen from behind, standing hand in hand at the carved white-marble balustrade of a palace terrace,
-> looking out across a calm turquoise lake towards a grand golden Rajasthani palace with domes and chhatris on the far shore,
-> in the style of Lake Pichola, Udaipur.
-> The bride stands on the left in a blush-pink embroidered lehenga, with a long sheer pink dupatta veil trailing on the floor,
-> her hair in a low bun with small white flowers and mehendi on her hands.
-> The groom stands on the right in an ivory and cream embroidered sherwani with a matching cream safa (turban).
-> Ornate cream marble pillars with soft pink inlay frame the left and right edges. Pink roses and white flowers in planters on the balustrade.
-> A peacock perched on the railing at each side. Small hummingbirds and butterflies in a pastel sky with soft clouds,
-> and flowering branches hanging from the top edge.
-> Soft pastel palette of blush pink, ivory, gold and turquoise. Dreamy, luxurious, finely detailed storybook wedding art.
-> Keep the top quarter of the sky fairly open and uncluttered.
-> No text, no letters, no watermark, no signature, no border.
+> Luminous, highly detailed digital painting of the Himalayas at sunrise, landscape 16:9. Lavender, pink and pale gold sky, snow peaks on both sides, a thin crescent moon at the upper right, soft mist in the valleys. On the left, on mossy rocks: a small stone Shivling on its base with three white tilak lines, red and pink flowers and bilva leaves, a golden trishul with a red ribbon and rudraksha beads, and a small brass diya. Pink cherry blossom branches with two brass temple bells hang in the upper left corner, and more pink blossoms are in the lower corners. Keep the whole centre open and pale, with only mist. No people, no text, no border.
 
-## 2. `haldi.jpg`: Haldi (landscape, 16:10, e.g. 1536 × 960)
+## 2. `gate-tall`: first screen on a phone (portrait, 9:16)
 
-> Hand-painted watercolour and gouache Indian wedding illustration, landscape 16:10, same soft storybook style as a luxury wedding invitation.
-> A sun-drenched Haldi setting with no people: a turquoise courtyard pool with marigold flowers floating on the water, a stone fountain urn,
-> yellow-and-white chevron pillars, low wooden stools with mustard-yellow cushions, brass bowls of turmeric, piles of orange and yellow marigolds,
-> jasmine bushes and marigold garlands. Warm golden morning light. Palette of sunshine yellow, marigold orange, turquoise and cream.
-> No text, no watermark, no border.
+> The same scene as portrait 9:16. Blossom branches and two brass bells along the top, the crescent moon at the upper right, the Shivling, trishul and diya low in the bottom left corner. Keep the whole middle of the picture open and pale. No people, no text, no border.
 
-## 3. `mehendi.jpg`: Mehendi (landscape, 16:10)
+## 3. `peaks`: the flight up into the sky (portrait, 1:2 or 9:16)
 
-> Hand-painted watercolour and gouache Indian wedding illustration, landscape 16:10, same soft storybook style as a luxury wedding invitation.
-> A Rajasthani haveli courtyard set up for a Mehendi ceremony, with no people: an arched doorway with a green carved wooden door,
-> cream jharokha windows, a low seating area with colourful cushions in red, orange and pink, hanging tassels and a marigold toran,
-> brass trays with mehendi cones, potted green plants and a peacock in the corner. Warm afternoon light.
-> Palette of leaf green, terracotta, blush and cream. No text, no watermark, no border.
+> Same style, tall portrait. At the bottom, snow mountains above a sea of soft white and pink clouds. Going up, a glowing pink and orange sunrise sky, then lavender, then deep blue, and at the very top a clear deep-blue night sky full of small stars. The top third has only sky and stars. No people, no text, no border.
 
-## 4. `sangeet.jpg`: Sangeet (landscape, 16:10)
+## 4. `divine`: Shiv and Parvati (portrait, 4:5, **transparent sky**)
 
-> Hand-painted watercolour and gouache Indian wedding illustration, landscape 16:10, same soft storybook style as a luxury wedding invitation.
-> A glamorous Sangeet night: a royal-blue stage sparkling with tiny lights, giant glowing pale-blue flower installations,
-> crystal chandeliers, and glowing orbs along the floor. In the centre, a couple dances: the bride in a shimmering blue lehenga and the groom in a black sequinned bandhgala,
-> their faces softly turned away. Magical and celebratory, with a palette of royal blue, silver and soft gold.
-> No text, no watermark, no border.
+> Same style, portrait 4:5. Lord Shiv sits calmly on a snowy rock with his eyes closed, blue-toned skin, matted hair with a crescent moon, a cobra around his neck, rudraksha beads and a tiger skin. Goddess Parvati, in a red and cream silk saree with gold jewellery and flowers in her hair, rests her head on his shoulder. A golden trishul with a damru and red ribbon stands at the left. White Nandi lies at their feet on the right, and pink flowers and a small diya are at the lower left. A big snow mountain rises behind them, with its peak near the top centre. Respectful and serene, warm golden light. Keep all the figures inside the middle 60% of the width. The bottom melts into lavender mist. The sky above the mountain must be fully transparent. No text, no border.
 
-## 5. `wedding.jpg`: Wedding (landscape, 16:10)
+## 5. `temple`: the mountain temple (square, 1:1)
 
-> Hand-painted watercolour and gouache Indian wedding illustration, landscape 16:10, same soft storybook style as a luxury wedding invitation.
-> An open-air wedding mandap made of red roses and orange marigolds, with four carved pillars and hanging floral strands.
-> A small sacred fire kund in the centre, surrounded by rose petals on a lush green lawn, with misty blue mountains in the background. No people.
-> Palette of deep red, emerald green, ivory and gold. No text, no watermark, no border.
+> Same style, square. An old carved stone Shiv temple like Kedarnath, glowing with many lamps at dusk, with an orange flag on top, in front of violet snow mountains. A white Nandi statue with gold ornaments sits on a rock at the left among pink flowers. A clear stream runs over small rocks towards the viewer and becomes a calm lavender lake along the bottom, with golden reflections. The sky is plain soft purple. Keep the temple and Nandi inside the middle 65% of the width. No people, no text, no border.
+
+## 6. `shivling`: above the waterfall (portrait, 4:5)
+
+> Same style, portrait 4:5. A dark stone Shivling with three white tilak lines and a red dot stands on a carved round base in the exact centre, its top about one third down from the top edge. A golden snake's body is coiled around its foot, without showing the head. White flowers and green leaves around it. Below, a waterfall runs down mossy brown rocks in golden light, with a golden trishul, a red ribbon, a damru and rudraksha beads standing on a rock at the lower right. Snow mountains and a purple and gold sunrise sky behind. The bottom melts into white and pink mist. No people, no text, no border.
+
+## 7. `closing`: the last scene (portrait, 4:5)
+
+> Same style, portrait 4:5. Lord Shiv and Goddess Parvati seen from behind, sitting close together on a snowy rock, her head on his shoulder, looking towards a glowing stone temple like Kedarnath with steps and small lamps. His long dark hair has a crescent moon, with a tiger skin across his back. Her long hair has white and pink flowers, with a cream and red saree. A golden trishul with a damru and red ribbon stands at the left. Snow mountains behind, plain soft lavender sky along the top. Keep the figures and the temple inside the middle 70% of the width. No text, no border.
+
+## 8. `cobra`: the hood that rises behind the Shivling (about 2:3, transparent)
+
+> Same style. Only the raised golden cobra hood and neck of Lord Shiv's snake, seen straight from the front, calm, patterned gold scales, cut off flat at the bottom of the neck. Fills the picture. Transparent background, no text.
+
+## 9. `hand-left`: his hand (landscape, 3:2, transparent)
+
+> Same style. A blue-toned forearm and open hand reaching from the left edge towards the right, palm slightly down, with several strands of rudraksha beads and a tiny golden trishul charm at the wrist, and a cream and gold shawl at the far left. The fingertips nearly touch the right edge, at about 40% of the height. Transparent background, no text.
+
+## 10. `hand-right`: her hand (landscape, 3:2, transparent)
+
+> Same style. A bride's forearm and hand reaching from the right edge towards the left, red mehendi on the hand, gold bangles with small hanging bells, and the flowing end of a red, cream and gold saree falling at the far right. The fingertips nearly touch the left edge, at about 40% of the height. Transparent background, no text.
+
+## 11. `lehenga`: the bride's foot (portrait, 2:3, transparent)
+
+> Same style. The lower part of a red bridal lehenga with gold paisley embroidery, a scalloped gold border and a garland of white and pink flowers along the hem, coming in from the top right. Below it one foot pointing down to the left, with red mehendi, a toe ring and a wide gold anklet with small bells. Transparent background, no text.
+
+## 12. `garland`: the offering hand (landscape, 3:2, transparent)
+
+> Same style. A blue-toned forearm and open upturned palm reaching from the left edge to the right, with rudraksha beads at the wrist and three white tilak lines with a red dot on the back of the hand. A garland of white and pink flowers hangs from the hand. Transparent background, no text.
 
 ---
 
-Optional: send me 3–6 real photos of Sakshi & Kevin, put in `public/photos/`, and I'll add a gallery page.
+The earlier palace version of the page is kept under the git tag `sakshi-palace`.
