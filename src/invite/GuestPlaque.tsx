@@ -1,9 +1,10 @@
 // The guest's name on the closed doors: a maroon & gold plaque that matches the palace doors.
 import { motion } from 'framer-motion';
 import { GUEST } from './guest';
-import { BLESSINGS } from './config';
+import { useText } from './language';
 
 export function GuestPlaque() {
+  const { UI } = useText();
   if (!GUEST) return null;
   return (
     <motion.div
@@ -14,20 +15,21 @@ export function GuestPlaque() {
     >
       {/* soft gold glint sweeping across */}
       <div className="frame-shimmer pointer-events-none absolute inset-0" />
-      <p className="flex items-center justify-center gap-2 font-display text-[0.72rem] font-bold tracking-[0.32em] text-[#e9c977] uppercase">
-        <span aria-hidden>✦</span>Specially for<span aria-hidden>✦</span>
+      <p className="flex items-center justify-center gu-label gap-2 font-display text-[0.72rem] font-bold tracking-[0.32em] text-[#e9c977] uppercase">
+        <span aria-hidden>✦</span>{UI.speciallyFor}<span aria-hidden>✦</span>
       </p>
       <p className="mt-0.5 font-display text-[clamp(1.45rem,6.4vw,2rem)] leading-tight font-bold text-[#fff1d0] [text-shadow:0_2px_6px_rgba(0,0,0,0.5)]">{GUEST}</p>
     </motion.div>
   );
 }
 
-/** The three Gujarati blessings that crown the doors: Ambe Maa · Ganesh · Mahavir. */
+/** The three blessings that crown the doors: Ambe Maa · Ganesh · Mahavir. */
 export function Blessings() {
+  const { BLESSINGS, UI } = useText();
   return (
-    <div className="flex max-w-[96vw] flex-wrap items-center justify-center gap-x-[clamp(6px,2.2vw,16px)] gap-y-1.5 rounded-[1.4rem] border border-[#d6ad5c]/65 bg-[#2a0610]/80 px-[clamp(10px,3.5vw,22px)] py-1.5 font-guj text-[clamp(0.8rem,3.35vw,1.15rem)] leading-snug font-semibold text-[#f3d98e] shadow-[0_6px_16px_rgba(0,0,0,0.5)]">
+    <div className={`${UI.lang === 'gu' ? 'gu-doorline font-guj' : 'font-display text-[clamp(0.58rem,2.95vw,1.15rem)]'} flex max-w-[96vw] flex-nowrap items-center justify-center gap-x-[clamp(4px,1.5vw,16px)] gap-y-1.5 rounded-[1.4rem] border border-[#d6ad5c]/65 bg-[#2a0610]/80 px-[clamp(10px,3.5vw,22px)] py-1.5 leading-snug font-semibold text-[#f3d98e] shadow-[0_6px_16px_rgba(0,0,0,0.5)]`}>
       {BLESSINGS.map((b, i) => (
-        <span key={b} className="flex items-center gap-x-[clamp(6px,2.2vw,16px)] whitespace-nowrap">
+        <span key={b} className="flex items-center gap-x-[clamp(4px,1.5vw,16px)] whitespace-nowrap">
           {i > 0 && (
             <span className="text-[0.6em] text-[#d6ad5c]" aria-hidden>
               ✦

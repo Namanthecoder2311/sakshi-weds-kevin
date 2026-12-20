@@ -25,7 +25,9 @@ Copy the prompts from [`ART_PROMPTS.md`](ART_PROMPTS.md) and save the results in
 
 ## Edit the details
 
-All text lives in [`src/invite/config.ts`](src/invite/config.ts). Lines marked ✏️ are placeholders:
+The first screen asks for English or Gujarati. English text lives in [`src/invite/config.ts`](src/invite/config.ts) and Gujarati in
+[`src/invite/config.gu.ts`](src/invite/config.gu.ts); new text goes in both. One site serves three invitations: `/one`, `/two` (same as the
+plain link) and `/family`. Lines marked ✏️ are placeholders:
 - parents' names
 - event times and places
 - venue name and map search text

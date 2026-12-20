@@ -1,14 +1,68 @@
-// Movie-trailer opening. A black “tap to begin” screen first (browsers only let sound play after a
-// tap: App starts the starting tune on it), then the title cards fade in and out, then a round
+// Movie-trailer opening. A black screen with two buttons first, English on the upper half and Gujarati
+// on the lower (browsers only let sound play after a tap: App starts the starting tune on it), then the title cards fade in and out, then a round
 // gold play button. Pressing it (or “Skip intro”) starts the song and goes on to the doors.
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
-import { TRAILER } from './config';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useText, type Lang } from './language';
 import { Loop } from './smooth';
 
 const ON = 1900; // how long each title stays up (ms), fades included
+const ON_GU = [2600, 2600, 3600, 3600]; // the same for each Gujarati title: longer to read, the last two most of all
 const GAP = 450; // black between titles
-export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () => void }) {
+
+/** One half of the first screen: the whole half can be pressed. */
+function StartButton({ label, lang, onClick }: { label: string; lang: Lang; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(0.6rem,2.2svh,1.25rem)] px-5 transition-colors hover:bg-white/[0.03] active:bg-white/[0.06]">
+      <span className="relative grid aspect-square w-[clamp(52px,min(21vw,13svh),104px)] place-items-center rounded-full border border-[#ecc372]/70 text-[clamp(1.3rem,min(6vw,4svh),2.1rem)] text-[#ecc372]" aria-hidden>
+        <Loop
+          as="span"
+          className="absolute inset-0 rounded-full border-2 border-[#ecc372]"
+          frames={[
+            { transform: 'scale(1)', opacity: 0.6 },
+            { transform: 'scale(1.42)', opacity: 0 },
+          ]}
+          ms={1800}
+          ease="out"
+        />
+        ▶
+      </span>
+      <span lang={lang} className="text-center font-trailer text-[clamp(1.4rem,6.4vw,2.7rem)] leading-[1.1] tracking-[0.08em] uppercase [text-wrap:balance]">{label}</span>
+    </button>
+  );
+}
+
+/** Words set around the play button one whole letter at a time, evenly spaced (see playRim in config.gu.ts). */
+function RimLetters({ letters }: { letters: string[] }) {
+  const ref = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const els = [...(ref.current?.children ?? [])] as SVGTextElement[];
+      const widths = els.map((e) => (e.textContent!.trim() ? e.getComputedTextLength() : 5));
+      const round = 2 * Math.PI * 82;
+      const gap = (round - widths.reduce((a, b) => a + b, 0)) / els.length;
+      let at = 0;
+      els.forEach((e, i) => {
+        e.setAttribute('transform', `rotate(${(((at + widths[i] / 2) / round) * 360).toFixed(2)} 100 100)`);
+        at += widths[i] + gap;
+      });
+    };
+    place();
+    void document.fonts.ready.then(place);
+  }, [letters]);
+  return (
+    <g ref={ref} className="font-mono2 font-bold" fontSize="15.5" fill="#ecc372" textAnchor="middle">
+      {letters.map((l, i) => (
+        <text key={i} x="100" y="18">
+          {l}
+        </text>
+      ))}
+    </g>
+  );
+}
+
+export function Trailer({ onBegin, onPlay }: { onBegin: (lang: Lang) => void; onPlay: () => void }) {
+  const { TRAILER, UI } = useText();
   const [started, setStarted] = useState(false);
   // index of the title on screen; -1 = black gap; TRAILER.length = the play button
   const [step, setStep] = useState(-1);
@@ -19,18 +73,19 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
     let t = 300;
     const timers: number[] = [];
     TRAILER.forEach((_, i) => {
+      const on = UI.lang === 'gu' ? ON_GU[i] : ON;
       timers.push(window.setTimeout(() => setStep(i), t + GAP));
-      timers.push(window.setTimeout(() => setStep(-1), t + GAP + ON));
-      t += GAP + ON;
+      timers.push(window.setTimeout(() => setStep(-1), t + GAP + on));
+      t += GAP + on;
     });
     timers.push(window.setTimeout(() => setStep(TRAILER.length), t + GAP));
     return () => timers.forEach(clearTimeout);
-  }, [started]);
+  }, [started, TRAILER, UI]);
 
-  const begin = () => {
+  const begin = (lang: Lang) => {
     if (started) return;
     setStarted(true);
-    onBegin();
+    onBegin(lang);
   };
 
   const play = () => {
@@ -57,38 +112,23 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
             {/* the house lights are down: tap to start the show (and its sound) */}
             <AnimatePresence>
               {!started && (
-                <motion.button
-                  key="begin"
-                  onClick={begin}
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-5 text-[#f5ebde]"
-                  exit={{ opacity: 0, transition: { duration: 0.5 } }}
-                >
-                  <span
-                    className="relative grid h-[clamp(84px,22vw,112px)] w-[clamp(84px,22vw,112px)] place-items-center rounded-full border border-[#ecc372]/70 text-[clamp(1.6rem,6vw,2.2rem)] text-[#ecc372]"
-                    aria-hidden
-                  >
+                <motion.div key="begin" className="absolute inset-0 flex flex-col text-[#f5ebde]" exit={{ opacity: 0, transition: { duration: 0.5 } }}>
+                  <StartButton onClick={() => begin('en')} lang="en" label="Click here for English" />
+                  {/* a gold line between the two halves */}
+                  <div className="pointer-events-none flex items-center gap-3 px-5" aria-hidden>
+                    <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#ecc372]/60" />
                     <Loop
                       as="span"
-                      className="absolute inset-0 rounded-full border-2 border-[#ecc372]"
-                      frames={[
-                        { transform: 'scale(1)', opacity: 0.6 },
-                        { transform: 'scale(1.42)', opacity: 0 },
-                      ]}
-                      ms={1800}
-                      ease="out"
-                    />
-                    ▶
-                  </span>
-                  <span className="font-trailer text-[clamp(1.7rem,6.5vw,3rem)] leading-none tracking-[0.12em] uppercase">Tap to begin</span>
-                  <Loop
-                    as="span"
-                    className="font-mono2 text-[0.72rem] font-bold tracking-[0.24em] text-[#f5ebde]/55 uppercase"
-                    frames={[0.4, 1, 0.4].map((opacity) => ({ opacity }))}
-                    ms={2400}
-                  >
-                    🔊 Sound on for the full show
-                  </Loop>
-                </motion.button>
+                      className="text-center font-mono2 text-[clamp(0.56rem,2.5vw,0.72rem)] font-bold tracking-[0.16em] text-[#f5ebde]/70 uppercase"
+                      frames={[0.5, 1, 0.5].map((opacity) => ({ opacity }))}
+                      ms={2400}
+                    >
+                      🔊 Sound on for the full show
+                    </Loop>
+                    <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#ecc372]/60" />
+                  </div>
+                  <StartButton onClick={() => begin('gu')} lang="gu" label="ગુજરાતી માટે અહીંયા પ્રેસ કરો" />
+                </motion.div>
               )}
             </AnimatePresence>
 
@@ -112,7 +152,7 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
                 <motion.button
                   key="play"
                   onClick={play}
-                  aria-label="Play the trailer"
+                  aria-label={UI.playTrailer}
                   className="group absolute top-1/2 left-1/2 grid aspect-square w-[clamp(220px,60vw,290px)] place-items-center rounded-full"
                   style={{ x: '-50%', y: '-50%' }}
                   initial={{ opacity: 0, scale: 0.8 }}
@@ -123,14 +163,20 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
                   {/* the words circle slowly around the button, like the rim of a film reel */}
                   <Loop as="span" className="absolute inset-0 block" frames={[{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }]} ms={22000} ease="linear" aria-hidden>
                   <svg viewBox="0 0 200 200" className="h-full w-full">
-                    <defs>
-                      <path id="play-rim" d="M100 100 m-82 0 a82 82 0 1 1 164 0 a82 82 0 1 1 -164 0" />
-                    </defs>
-                    <text className="font-mono2 font-bold" fontSize="11.5" fill="#ecc372">
-                      <textPath href="#play-rim" textLength="508" lengthAdjust="spacing">
-                        PLAY THE TRAILER ✦ PLAY THE TRAILER ✦
-                      </textPath>
-                    </text>
+                    {typeof UI.playRim === 'string' ? (
+                      <>
+                        <defs>
+                          <path id="play-rim" d="M100 100 m-82 0 a82 82 0 1 1 164 0 a82 82 0 1 1 -164 0" />
+                        </defs>
+                        <text className="font-mono2 font-bold" fontSize="11.5" fill="#ecc372">
+                          <textPath href="#play-rim" textLength="508" lengthAdjust="spacing">
+                            {UI.playRim}
+                          </textPath>
+                        </text>
+                      </>
+                    ) : (
+                      <RimLetters letters={UI.playRim} />
+                    )}
                   </svg>
                   </Loop>
                   {/* light rippling outwards */}
@@ -164,9 +210,9 @@ export function Trailer({ onBegin, onPlay }: { onBegin: () => void; onPlay: () =
 
             <button
               onClick={play}
-              className="absolute right-[clamp(1rem,2vw,1.6rem)] bottom-[clamp(1rem,3svh,2rem)] z-[1] font-mono2 text-[0.7rem] font-bold tracking-[0.22em] text-[#f5ebde]/35 uppercase transition-colors hover:text-[#f5ebde]/70"
+              className="gu-label absolute right-[clamp(1rem,2vw,1.6rem)] bottom-[clamp(1rem,3svh,2rem)] z-[1] font-mono2 text-[0.7rem] font-bold tracking-[0.22em] text-[#f5ebde]/35 uppercase transition-colors hover:text-[#f5ebde]/70"
             >
-              Skip intro
+              {UI.skipIntro}
             </button>
           </motion.div>
         )}

@@ -2,8 +2,8 @@
 // smaller lanterns drift up around it and gold fireworks burst when it reaches the sky.
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useId, useState } from 'react';
-import { NAMES } from './config';
+import { useId, useState, type RefObject } from 'react';
+import { useText } from './language';
 import { GUEST } from './guest';
 import { Loop } from './smooth';
 
@@ -40,8 +40,8 @@ function Lantern({ className = '', glow = true }: { className?: string; glow?: b
 const BACKGROUND = Array.from({ length: 9 }, (_, i) => ({
   left: 6 + ((i * 37) % 88),
   size: 20 + ((i * 7) % 16),
-  delay: 0.2 + (i % 5) * 0.45,
-  dur: 7.5 + (i % 4) * 1.3,
+  delay: (i % 5) * 0.2,
+  dur: 4.6 + (i % 4) * 0.8,
   sway: (i % 2 ? 1 : -1) * (10 + (i % 3) * 8),
 }));
 
@@ -61,25 +61,28 @@ function fireworks() {
         colors,
         disableForReducedMotion: false,
       });
-    }, k * 380);
+    }, k * 260);
   });
 }
 
-/** Lanterns rising inside a positioned parent (the Thank-You section). */
-export function WishLanterns({ launches }: { launches: number[] }) {
-  const label = GUEST ? `From ${GUEST}` : 'With love';
+/** One tap: `from` is how far the bottom of the screen was above the bottom of the section (px). */
+type Launch = { id: number; from: number };
+
+/** Lanterns rising inside a positioned parent (the Thank-You section), from the bottom edge of the screen. */
+export function WishLanterns({ launches }: { launches: Launch[] }) {
+  const label = useText().LANTERN.from(GUEST);
   // rise distance in pixels (viewport units don't interpolate in the animation library)
   const H = typeof window === 'undefined' ? 800 : window.innerHeight;
   return (
     <div className="pointer-events-none absolute inset-0 z-20 overflow-hidden" aria-hidden>
-      {launches.map((n) => (
-        <div key={n} className="absolute inset-0">
+      {launches.map(({ id, from }) => (
+        <div key={id} className="absolute inset-x-0 top-0" style={{ bottom: from }}>
           {/* the guest's own lantern */}
           <motion.div
-            className="absolute bottom-[6%] left-1/2 flex -translate-x-1/2 flex-col items-center"
+            className="absolute bottom-4 left-1/2 flex -translate-x-1/2 flex-col items-center"
             initial={{ y: 0, opacity: 0, scale: 1 }}
-            animate={{ y: -H * 0.74, opacity: [0, 1, 1, 1, 0.85], scale: [0.9, 1, 0.85, 0.7, 0.55], x: [0, 14, -10, 8, 0] }}
-            transition={{ duration: 8, ease: [0.42, 0, 0.3, 1] }}
+            animate={{ y: -H * 0.78, opacity: [0, 1, 1, 0.85], scale: [0.9, 1, 0.85, 0.7, 0.55], x: [0, 14, -10, 8, 0] }}
+            transition={{ duration: 4.4, ease: [0.25, 0.45, 0.45, 1], opacity: { duration: 4.4, times: [0, 0.05, 0.75, 1] } }}
             onAnimationComplete={fireworks}
           >
             <Lantern className="w-[clamp(64px,18vw,86px)]" />
@@ -93,9 +96,9 @@ export function WishLanterns({ launches }: { launches: number[] }) {
               key={k}
               className="absolute bottom-0"
               style={{ left: `${b.left}%` }}
-              initial={{ y: 40, opacity: 0 }}
+              initial={{ y: 20, opacity: 0 }}
               animate={{ y: -H * 1.02, opacity: [0, 0.9, 0.9, 0], x: [0, b.sway, -b.sway / 2, b.sway / 3] }}
-              transition={{ duration: b.dur, delay: b.delay, ease: 'easeOut' }}
+              transition={{ duration: b.dur, delay: b.delay, ease: 'easeOut', opacity: { duration: b.dur, delay: b.delay, times: [0, 0.07, 0.7, 1] } }}
             >
               <div style={{ width: b.size }}>
                 <Lantern className="w-full opacity-90" glow={k % 2 === 0} />
@@ -110,6 +113,7 @@ export function WishLanterns({ launches }: { launches: number[] }) {
 
 /** Button + thank-you line; the lanterns themselves render through WishLanterns. */
 export function LanternButton({ onLaunch, launched }: { onLaunch: () => void; launched: boolean }) {
+  const { LANTERN } = useText();
   return (
     <div className="mt-5 flex flex-col items-center">
       <Loop frames={[1, 1.04, 1].map((s) => ({ transform: `scale(${s})` }))} ms={2400}>
@@ -117,7 +121,7 @@ export function LanternButton({ onLaunch, launched }: { onLaunch: () => void; la
           onClick={onLaunch}
           className="rounded-full bg-[linear-gradient(110deg,#d9531f,#f39a3d_50%,#e46a2a)] px-6 py-3 font-sans text-[0.98rem] font-semibold text-white shadow-[0_12px_30px_-8px_rgba(226,87,43,0.85)] ring-2 ring-[#ffd28a]/60 transition-transform active:scale-95"
         >
-          🏮 {launched ? 'Release another lantern' : 'Release a wish lantern'}
+          🏮 {launched ? LANTERN.releaseAgain : LANTERN.release}
         </button>
       </Loop>
       <AnimatePresence>
@@ -127,9 +131,9 @@ export function LanternButton({ onLaunch, launched }: { onLaunch: () => void; la
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ delay: 7.6, duration: 0.8 }}
+            transition={{ delay: 1, duration: 0.5 }}
           >
-            ✨ Your blessings are on their way to {NAMES.first} &amp; {NAMES.second}
+            ✨ {LANTERN.onTheWay}
           </motion.p>
         )}
       </AnimatePresence>
@@ -138,12 +142,14 @@ export function LanternButton({ onLaunch, launched }: { onLaunch: () => void; la
 }
 
 /** Small hook so the section can own the state. */
-export function useLanterns() {
-  const [launches, setLaunches] = useState<number[]>([]);
+export function useLanterns(section: RefObject<HTMLElement | null>) {
+  const [launches, setLaunches] = useState<Launch[]>([]);
   const launch = () => {
-    const n = Date.now();
-    setLaunches((l) => [...l.slice(-2), n]);
-    window.setTimeout(() => setLaunches((l) => l.filter((x) => x !== n)), 14000);
+    const id = Date.now();
+    // the section is taller than the screen: start where the guest is looking, not below it
+    const from = Math.max(0, (section.current?.getBoundingClientRect().bottom ?? 0) - window.innerHeight);
+    setLaunches((l) => [...l.slice(-2), { id, from }]);
+    window.setTimeout(() => setLaunches((l) => l.filter((x) => x.id !== id)), 12000);
   };
   return { launches, launch, launched: launches.length > 0 };
 }

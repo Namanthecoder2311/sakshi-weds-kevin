@@ -2,12 +2,13 @@
 // slow Ken Burns zoom on the photo in front, glossy reflection, tap for a full-screen view.
 import { AnimatePresence, motion, useInView, type PanInfo } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { PHOTOS } from './config';
+import { digits, useText } from './language';
 import { Reveal } from './smooth';
 
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
 export function Gallery() {
+  const { MOMENTS, PHOTOS, UI } = useText();
   const n = PHOTOS.length;
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
@@ -40,9 +41,9 @@ export function Gallery() {
   return (
     <section ref={section} className="overflow-hidden pt-4 pb-10">
       <Reveal className="px-6 text-center">
-        <p className="caps-label text-[#8c6a3a]">Captured moments</p>
-        <h2 className="mt-1 font-script text-[clamp(2.5rem,10.5vw,3.8rem)] leading-[1.12] text-[#4a2230]">Our Moments</h2>
-        <p className="mt-1 font-serif font-medium text-[1.02rem] text-[#5f4045] italic [text-wrap:balance]">Swipe through our story · tap a photo to see it bigger</p>
+        {MOMENTS.eyebrow && <p className="caps-label text-[#8c6a3a]">{MOMENTS.eyebrow}</p>}
+        <h2 className="mt-1 font-script text-[clamp(2.5rem,10.5vw,3.8rem)] leading-[1.12] text-[#4a2230]">{MOMENTS.title}</h2>
+        <p className="mt-1 font-serif font-medium text-[1.02rem] text-[#5f4045] italic [text-wrap:balance]">{MOMENTS.sub}</p>
       </Reveal>
 
       {/* 3D stage */}
@@ -73,7 +74,7 @@ export function Gallery() {
                 visibility: a > 2 ? 'hidden' : 'visible',
               }}
               onClick={() => (active ? setOpen(i) : nudge(off))}
-              aria-label={active ? `View photo: ${p.caption}` : `Show photo: ${p.caption}`}
+              aria-label={`${active ? UI.aria.viewPhoto : UI.aria.showPhoto}: ${p.caption}`}
             >
               <div className="relative rounded-[1.4rem] bg-gradient-to-b from-[#f3dfae] via-[#d6ad5c] to-[#b8893a] p-[5px] shadow-[0_40px_60px_-30px_rgba(60,20,10,0.7)]">
                 <div className="relative aspect-[3/4] overflow-hidden rounded-[1.1rem] bg-[#e9dcc6]">
@@ -123,7 +124,7 @@ export function Gallery() {
           <button
             key={p.src}
             onClick={() => nudge(i - idx)}
-            aria-label={`Go to photo ${i + 1}`}
+            aria-label={`${UI.aria.goToPhoto} ${digits(i + 1, UI)}`}
             className={`h-2 rounded-full transition-all duration-500 ${i === idx ? 'w-7 bg-[#9c1f45]' : 'w-2 bg-[#d9c4b8]'}`}
           />
         ))}
@@ -150,7 +151,7 @@ export function Gallery() {
               transition={{ type: 'spring', stiffness: 140, damping: 18 }}
               onClick={(e) => e.stopPropagation()}
             />
-            <p className="absolute bottom-[5svh] font-script text-3xl text-[#f3d98e]">{PHOTOS[open].caption}</p>
+            <p className="gu-viewer absolute bottom-[5svh] font-script text-3xl text-[#f3d98e]">{PHOTOS[open].caption}</p>
             {n > 1 && (
               <>
                 <button
@@ -159,7 +160,7 @@ export function Gallery() {
                     e.stopPropagation();
                     setOpen((o) => wrap((o ?? 0) - 1, n));
                   }}
-                  aria-label="Previous photo"
+                  aria-label={UI.aria.previousPhoto}
                 >
                   ‹
                 </button>
@@ -169,13 +170,13 @@ export function Gallery() {
                     e.stopPropagation();
                     setOpen((o) => wrap((o ?? 0) + 1, n));
                   }}
-                  aria-label="Next photo"
+                  aria-label={UI.aria.nextPhoto}
                 >
                   ›
                 </button>
               </>
             )}
-            <button className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-xl text-white" aria-label="Close" onClick={() => setOpen(null)}>
+            <button className="absolute top-4 right-4 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-xl text-white" aria-label={UI.aria.close} onClick={() => setOpen(null)}>
               ✕
             </button>
           </motion.div>

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { ART, COUPLE } from '../config';
+import { useText } from '../language';
 import { SkSeal } from '../SkEmblem';
 import type { Palace } from './palace';
 import { Loop } from '../smooth';
@@ -24,6 +25,7 @@ export function webglAvailable() {
 }
 
 export function Opening3D({ onReady, onOpen, onDone, onFail, autoOpen = false }: { onReady: () => void; onOpen: () => void; onDone: () => void; onFail: () => void; autoOpen?: boolean }) {
+  const { UI } = useText();
   const canvas = useRef<HTMLCanvasElement>(null);
   const palace = useRef<Palace | null>(null);
   const [ready, setReady] = useState(false);
@@ -114,14 +116,14 @@ export function Opening3D({ onReady, onOpen, onDone, onFail, autoOpen = false }:
             <div className="absolute inset-x-0 bottom-[7svh] flex flex-col items-center">
               <Loop frames={[{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }]} ms={2200}>
                 <button
-                  aria-label="Open the invitation"
-                  className="pointer-events-auto rounded-full bg-[#fffaf2]/95 px-7 py-2.5 font-script text-[clamp(1.5rem,6vw,2rem)] leading-none text-[#4a1a24] shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
+                  aria-label={UI.openInvitation}
+                  className="pointer-events-auto rounded-full bg-[#fffaf2]/95 px-7 py-2.5 gu-seal font-script text-[clamp(1.5rem,6vw,2rem)] leading-none text-[#4a1a24] shadow-[0_10px_30px_rgba(0,0,0,0.55)]"
                   onClick={open}
                 >
-                  Open the invitation
+                  {UI.openInvitation}
                 </button>
               </Loop>
-              <p className="mt-3 font-display text-[0.7rem] tracking-[0.4em] text-[#f3d98e]/85 uppercase">Tap the seal</p>
+              {UI.tapSeal && <p className="mt-3 font-display text-[0.7rem] tracking-[0.4em] text-[#f3d98e]/85 uppercase">{UI.tapSeal}</p>}
             </div>
           </motion.div>
         )}

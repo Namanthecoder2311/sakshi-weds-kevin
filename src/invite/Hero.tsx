@@ -2,7 +2,8 @@
 // and “The wedding of Sakshi with Kevin” writes itself in beneath it.
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ART, NAMES } from './config';
+import { ART } from './config';
+import { useText } from './language';
 import { Birds, CoverPainting, InvitedFrame, SoftPainting, useImage } from './opening';
 import { Loop } from './smooth';
 import { Doors } from './doors';
@@ -32,6 +33,7 @@ function useStage(ref: React.RefObject<HTMLDivElement | null>) {
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 export const Hero = memo(function Hero({ skip, onOpen, autoOpen = false }: { skip: boolean; onOpen: () => void; autoOpen?: boolean }) {
+  const { NAMES, UI } = useText();
   const ref = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const { w, h } = useStage(stage);
@@ -173,9 +175,9 @@ export const Hero = memo(function Hero({ skip, onOpen, autoOpen = false }: { ski
     };
     const card = () => document.getElementById('invitation')!.getBoundingClientRect();
 
-    // two 3-second scrolls with a short rest at the names between them
-    const toCardEnd = () => glide(() => card().bottom + window.scrollY - window.innerHeight + 92, 3000, 250, () => setMore(true));
-    const toNames = () => glide(() => h * 1.6, 3000, 600, toCardEnd);
+    // two 4-second scrolls with a short rest at the names between them
+    const toCardEnd = () => glide(() => card().bottom + window.scrollY - window.innerHeight + 92, 4000, 250, () => setMore(true));
+    const toNames = () => glide(() => h * 1.6, 4000, 600, toCardEnd);
     timer = window.setTimeout(toNames, 1500);
     return () => {
       stop();
@@ -264,17 +266,21 @@ export const Hero = memo(function Hero({ skip, onOpen, autoOpen = false }: { ski
 
         {/* names appear beneath the arch */}
         <div ref={namesRef} className="absolute inset-x-0 px-6 text-center" style={{ top: archTop + archH + namesGap }}>
-          <motion.p className="caps-label text-[0.82rem]! text-[#7a5a32]" {...line(0)}>
-            The wedding of
+          <motion.p className={UI.lang === 'gu' ? 'font-display text-[clamp(1.25rem,5.4vw,1.6rem)] leading-snug font-bold text-[#7a5a32]' : 'caps-label text-[0.82rem]! text-[#7a5a32]'} {...line(0)}>
+            {UI.weddingOf}
           </motion.p>
           <motion.h1
             className="mt-[clamp(12px,2svh,20px)] flex items-center justify-center gap-[clamp(16px,5vw,30px)] font-script text-[clamp(2.5rem,10.8vw,4.2rem)] leading-[1.15] text-[#9c1f45]"
             {...line(0.1)}
           >
             <span>{NAMES.first}</span>
-            <span className="translate-y-[0.05em] bg-[linear-gradient(160deg,#d9ad55,#9a6c22_55%,#c99a3c)] bg-clip-text font-display text-[0.5em] font-bold text-transparent italic [-webkit-text-stroke:0]">
-              with
-            </span>
+            {UI.lang === 'gu' ? (
+              <span className="text-[0.62em] [-webkit-text-stroke:0]">{UI.withFrame}</span>
+            ) : (
+              <span className="translate-y-[0.05em] bg-[linear-gradient(160deg,#d9ad55,#9a6c22_55%,#c99a3c)] bg-clip-text font-display text-[0.5em] font-bold text-transparent italic [-webkit-text-stroke:0]">
+                {UI.withFrame}
+              </span>
+            )}
             <span>{NAMES.second}</span>
           </motion.h1>
           <motion.div style={{ opacity: textIn }}>
@@ -288,7 +294,7 @@ export const Hero = memo(function Hero({ skip, onOpen, autoOpen = false }: { ski
           initial={false}
           animate={{ opacity: settled && !scrolled ? 1 : 0, y: settled && !scrolled ? 0 : 14 }}
         >
-          <p className="rounded-full bg-[#5b0d1f]/70 px-4 py-1.5 font-display text-[0.72rem] tracking-[0.4em] uppercase">Scroll down</p>
+          <p className="gu-label rounded-full bg-[#5b0d1f]/70 px-4 py-1.5 font-display text-[0.72rem] tracking-[0.4em] uppercase">{UI.scrollDown}</p>
           <Loop as="span" className="mt-1 block text-2xl drop-shadow" frames={[{ transform: 'none' }, { transform: 'translateY(8px)' }, { transform: 'none' }]} ms={1600}>
             ⌄
           </Loop>
@@ -305,7 +311,7 @@ export const Hero = memo(function Hero({ skip, onOpen, autoOpen = false }: { ski
             transition={{ duration: 0.45, ease: 'easeOut' }}
             onClick={() => window.scrollBy({ top: window.innerHeight * 0.85, behavior: 'smooth' })}
           >
-            Scroll down for more
+            {UI.scrollMore}
             <Loop
               as="span"
               className="grid h-7 w-7 place-items-center rounded-full bg-[#f3d98e] text-[#7d1734]"

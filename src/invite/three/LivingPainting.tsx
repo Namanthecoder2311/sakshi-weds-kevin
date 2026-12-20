@@ -2,12 +2,14 @@
 // fallback), then fades the animated WebGL version in on top once it is ready.
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { ART, NAMES } from '../config';
+import { ART } from '../config';
+import { useText } from '../language';
 import { webglAvailable } from './Opening3D';
 import type { Living } from './living';
 
 /** `start`: the painting may be set up now. `live`: it is uncovered, so let it move. */
 export function LivingPainting({ className, start, live }: { className?: string; start: boolean; live: boolean }) {
+  const { UI } = useText();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [living, setLiving] = useState<Living | null>(null);
 
@@ -48,7 +50,7 @@ export function LivingPainting({ className, start, live }: { className?: string;
 
   return (
     <div className={`relative ${className ?? ''}`}>
-      <img src={ART.cover} alt={`${NAMES.first} and ${NAMES.second} on the palace terrace`} className="absolute inset-0 h-full w-full object-cover object-[50%_72%]" />
+      <img src={ART.cover} alt={UI.aria.painting} className="absolute inset-0 h-full w-full object-cover object-[50%_72%]" />
       <motion.canvas
         ref={canvas}
         className="absolute inset-0 h-full w-full"

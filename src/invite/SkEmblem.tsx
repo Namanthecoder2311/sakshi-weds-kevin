@@ -1,12 +1,14 @@
 // The couple's SK logo as vector art: the full emblem, and a round gold-rimmed seal for the doors.
 import { useId } from 'react';
+import { useText } from './language';
 import { SEAL, SEAL_R, SK_COLORS, SK_LEAVES, SK_MONO, SK_SWIRLS, SK_VIEW, SK_WREATH } from './skLogo';
 
 /** The logo exactly as designed: magenta monogram, white leaf wreath and swirls (transparent background). */
 export function SkLogo({ className, swirls = true, sky = false }: { className?: string; swirls?: boolean; sky?: boolean }) {
+  const { UI } = useText();
   const id = useId();
   return (
-    <svg viewBox={`0 0 ${SK_VIEW.w} ${SK_VIEW.h}`} className={className} role="img" aria-label="Sakshi and Kevin monogram">
+    <svg viewBox={`0 0 ${SK_VIEW.w} ${SK_VIEW.h}`} className={className} role="img" aria-label={UI.aria.logo}>
       {sky && (
         <>
           <defs>
@@ -61,12 +63,13 @@ function Enamel({ id }: { id: string }) {
  * `half` shows just the left or right half (each half rides on its own door).
  */
 export function SkSeal({ className, half }: { className?: string; half?: 'left' | 'right' }) {
+  const { UI } = useText();
   const id = useId();
   const { cx, cy } = SK_WREATH;
   const R = SEAL.r + BEZEL;
   const beads = 60;
   return (
-    <svg viewBox={`${cx - R} ${cy - R} ${R * 2} ${R * 2}`} className={className} role="img" aria-label="Sakshi and Kevin seal">
+    <svg viewBox={`${cx - R} ${cy - R} ${R * 2} ${R * 2}`} className={className} role="img" aria-label={UI.aria.seal}>
       <defs>
         <radialGradient id={`${id}g`} cx="34%" cy="28%" r="85%">
           <stop offset="0" stopColor="#fff4c8" />
@@ -97,11 +100,12 @@ export function SkSeal({ className, half }: { className?: string; half?: 'left' 
  * two fine gold rings (no heavy bezel), so it reads cleanly against clouds and palace.
  */
 export function SkMedallion({ className }: { className?: string }) {
+  const { UI } = useText();
   const id = useId();
   const { cx, cy } = SK_WREATH;
   const R = SEAL_R + 22;
   return (
-    <svg viewBox={`${cx - R} ${cy - R} ${R * 2} ${R * 2}`} className={className} role="img" aria-label="Sakshi and Kevin monogram">
+    <svg viewBox={`${cx - R} ${cy - R} ${R * 2} ${R * 2}`} className={className} role="img" aria-label={UI.aria.logo}>
       <defs>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#b9c4e6" />

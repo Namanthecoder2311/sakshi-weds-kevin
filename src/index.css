@@ -6,7 +6,7 @@
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Jost", system-ui, sans-serif;
   --font-deva: "Tiro Devanagari Hindi", "Cormorant Garamond", serif;
-  --font-guj: "Noto Serif Gujarati", "Cormorant Garamond", serif;
+  --font-guj: "Rasa", "Cormorant Garamond", serif;
   --font-trailer: "Bebas Neue", "Oswald", Impact, sans-serif;
   --font-mono2: "Space Mono", ui-monospace, monospace;
 }
@@ -30,6 +30,156 @@
     font-family: var(--font-serif);
     overflow-x: hidden;
   }
+}
+
+/* ── Gujarati ───────────────────────────────
+   Only inside lang="gu", so nothing here can touch the English invitation. */
+/* Rasa (OFL), a slim book face, for everything: slanted for the names and headings, upright for reading.
+   Only two weights, 500 and 600, so nothing looks heavy. */
+@font-face {
+  font-family: 'Rasa';
+  font-weight: 100 500;
+  font-display: swap;
+  size-adjust: 116%;
+  src: url('./fonts/rasa-gujarati-500.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: 'Rasa';
+  font-weight: 100 500;
+  font-display: swap;
+  size-adjust: 116%;
+  src: url('./fonts/rasa-latin-500.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F;
+}
+@font-face {
+  font-family: 'Rasa';
+  font-weight: 600 900;
+  font-display: swap;
+  size-adjust: 116%;
+  src: url('./fonts/rasa-gujarati-600.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC;
+}
+@font-face {
+  font-family: 'Rasa';
+  font-weight: 600 900;
+  font-display: swap;
+  size-adjust: 116%;
+  src: url('./fonts/rasa-latin-600.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F;
+}
+@font-face {
+  /* Anek Gujarati (OFL), cut down to the one tall, bold style that matches Bebas Neue */
+  font-family: 'Anek Gujarati Tall';
+  font-display: swap;
+  src: url('./fonts/anek-gujarati-tall.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0A80-0AFF, U+200C-200D, U+25CC;
+}
+[lang='gu'] {
+  --font-script: "Rasa", cursive;
+  --font-serif: "Rasa", Georgia, serif;
+  --font-display: "Rasa", Georgia, serif;
+  --font-sans: "Rasa", system-ui, sans-serif;
+  --font-trailer: "Bebas Neue", "Anek Gujarati Tall", sans-serif;
+  --font-mono2: "Rasa", monospace;
+}
+main[lang='gu'] {
+  font-synthesis-style: none;
+  font-family: var(--font-serif);
+}
+/* vowel signs sit above and below the letters: they need taller lines and closer spacing */
+[lang='gu'] .font-script {
+  line-height: 1.3;
+  -webkit-text-stroke-width: 0;
+}
+/* names and headings lean like the English script (the last one is the pair of names in the heart) */
+[lang='gu'] .font-script,
+[lang='gu'] svg g[style*='--font-script'] {
+  font-style: italic;
+  font-weight: 500;
+}
+/* each parents' line stays on one line: as large as the card allows */
+[lang='gu'] .gu-parents {
+  font-size: min(1.05rem, calc((94vw - 50px) / 26));
+  font-style: normal;
+  font-weight: 500;
+  white-space: nowrap;
+}
+[lang='gu'] .trailer-title {
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+/* small capitals labels: Gujarati has no capitals, and wide spacing pulls its letters apart */
+[lang='gu'] .gu-label {
+  font-size: clamp(0.76rem, 3.1vw, 0.9rem);
+  letter-spacing: 0.01em;
+}
+[lang='gu'] .gu-upright {
+  font-style: normal;
+}
+[lang='gu'] .font-script:not(.whitespace-nowrap) {
+  text-wrap: balance;
+}
+/* longer than the English in the same places */
+[lang='gu'] .gu-seal {
+  font-size: clamp(1rem, 4.7vw, 1.8rem);
+  padding-inline: clamp(0.9rem, 4.5vw, 1.75rem);
+}
+[lang='gu'] .gu-event {
+  font-size: clamp(1.15rem, 5.4vw, 1.5rem);
+}
+[lang='gu'] .gu-sign {
+  font-size: clamp(1.2rem, 6.2vw, 1.6rem);
+}
+[lang='gu'] .gu-viewer {
+  bottom: 1.5svh;
+}
+/* the three blessings always stay on one line, on the card and above the doors */
+[lang='gu'] .gu-blessings {
+  flex-direction: row;
+  justify-content: center;
+  gap: clamp(0.4rem, 2.6vw, 1.75rem);
+}
+[lang='gu'] .gu-blessings p {
+  font-size: clamp(0.6rem, 3.3vw, 1.12rem);
+}
+[lang='gu'] .gu-doorline {
+  flex-wrap: nowrap;
+  font-size: clamp(0.55rem, 3vw, 1.15rem);
+  column-gap: clamp(4px, 1.5vw, 16px);
+}
+[lang='gu'] .gu-doorline > span {
+  column-gap: clamp(4px, 1.5vw, 16px);
+}
+/* the two lines around the countdown: one line each */
+[lang='gu'] .gu-count {
+  font-size: clamp(1.3rem, 7.2vw, 2.8rem);
+}
+[lang='gu'] .gu-popup {
+  margin-top: 0.75rem;
+  font-size: clamp(1.7rem, 7.4vw, 2.2rem);
+}
+[lang='gu'] .gu-button {
+  letter-spacing: 0.02em;
+}
+/* four Gujarati digits are wider than “2027” */
+[lang='gu'] .gu-digits {
+  font-size: clamp(1.45rem, 7.4vw, 2.7rem);
+}
+/* no slanted Gujarati exists: the browser may lean the names and headings, but never the reading text */
+[lang='gu'] :where(*) {
+  font-synthesis-style: none;
+}
+[lang='gu'] .font-script,
+[lang='gu'] .font-script *,
+[lang='gu'] svg g[style*='--font-script'],
+[lang='gu'] svg g[style*='--font-script'] * {
+  font-synthesis-style: auto;
+}
+
+[lang='gu'] .caps-label {
+  font-size: 1rem;
+  letter-spacing: 0.02em;
 }
 
 /* A hint of outline keeps the script crisp on phones. */
