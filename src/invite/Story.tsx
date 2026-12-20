@@ -62,7 +62,7 @@ export function Sky({ rise }: { rise: boolean }) {
           <p className={big}>{NAMES.second}</p>
         </motion.div>
       </motion.div>
-      <div className="relative z-[2] mt-[54svh]">
+      <div className="relative z-[2] mt-[47svh] sm:mt-[44svh]">
         <Scene name="divine" label={UI.aria.divine} seed={1} className="fade-bottom" drawn={StandingTrishul} />
       </div>
     </section>
@@ -189,14 +189,14 @@ export function Shivling() {
   const { UI } = useText();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0.28, 0.42], ['102%', '0%']);
+  const y = useTransform(scrollYProgress, [0.18, 0.36], ['102%', '0%']);
   const cobra = art('shivling') && art('cobra');
   return (
     <section ref={ref} className="relative">
       <Scene name="shivling" label={UI.aria.shivling} seed={9} drawn={SHIVLING} className="fade-both">
         {cobra && (
-          // cut off along the top of the stone, so it seems to come from behind it
-          <div className="absolute bottom-[68%] left-[41%] w-[18%] overflow-hidden">
+          // cut off along the top curve of the stone, so it rises from behind the Shivling
+          <div className="absolute bottom-[70.2%] left-[41.5%] w-[17%] overflow-hidden rounded-b-[50%]">
             <motion.img src={cobra} alt="" className="block w-full" style={{ y }} />
           </div>
         )}
@@ -240,10 +240,10 @@ function Reaching({ l, r }: { l: string; r: string }) {
   const glow = useTransform(scrollYProgress, [0.44, 0.54, 0.8], [0, 1, 0.45]);
   const size = useTransform(scrollYProgress, [0.44, 0.6], [0.3, 1]);
   return (
-    <section ref={ref} className="relative h-[50vw] overflow-hidden" role="img" aria-label={UI.aria.hands}>
-      <motion.span className="touch-glow absolute top-[6%] left-[28%] aspect-square w-[44%]" style={{ opacity: glow, scale: size }} aria-hidden />
-      <motion.img src={l} alt="" className="absolute top-[22%] left-0 w-[53%]" style={{ x: left }} />
-      <motion.img src={r} alt="" className="absolute top-[22%] right-0 w-[53%]" style={{ x: right }} />
+    <section ref={ref} className="fade-bottom relative h-[56vw] overflow-hidden" role="img" aria-label={UI.aria.hands}>
+      <motion.span className="touch-glow absolute top-[4%] left-[28%] aspect-square w-[44%]" style={{ opacity: glow, scale: size }} aria-hidden />
+      <motion.img src={l} alt="" className="absolute top-[18%] left-0 w-[53%]" style={{ x: left }} />
+      <motion.img src={r} alt="" className="absolute top-[18%] right-0 w-[53%]" style={{ x: right }} />
     </section>
   );
 }
@@ -263,7 +263,7 @@ function WheelPhoto({ i, n, turn, src, pos, label, onOpen }: { i: number; n: num
       className="photo-wheel-item absolute overflow-hidden rounded-lg border-[3px] border-white shadow-[0_12px_24px_-10px_rgba(50,30,90,0.6)]"
       style={{ transform, opacity, visibility }}
     >
-      <img src={src} alt="" decoding="async" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: pos }} />
+      <img src={src} alt="" className="h-full w-full object-cover" style={{ objectPosition: pos }} />
     </motion.button>
   );
 }
@@ -445,8 +445,8 @@ function Offering({ skirt, hand }: { skirt: string; hand: string }) {
   const x = useTransform(scrollYProgress, [0.5, 1], ['-10%', '0%']);
   return (
     <section ref={ref} className="relative aspect-[4/5] overflow-hidden" role="img" aria-label={UI.aria.feet}>
-      <motion.img src={hand} alt="" className="fade-left absolute bottom-0 left-0 w-[88%]" style={{ x, y }} />
-      <img src={skirt} alt="" loading="lazy" className="absolute top-0 right-0 w-[74%]" />
+      <motion.img src={hand} alt="" className="fade-left absolute bottom-0 left-0 w-[86%]" style={{ x, y }} />
+      <img src={skirt} alt="" loading="lazy" className="fade-top absolute -top-[4%] right-0 w-[72%]" />
     </section>
   );
 }
