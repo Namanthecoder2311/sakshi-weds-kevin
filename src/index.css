@@ -318,3 +318,87 @@ main p {
   10%, 85% { opacity: 0.8; }
   100% { transform: translate3d(var(--drift), 104vh, 0); opacity: 0; }
 }
+
+/* ── 3D & sacred light effects ───────────────────────── */
+.sacred-halo {
+  background: radial-gradient(closest-side, rgba(255, 232, 165, 0.52), rgba(240, 185, 110, 0.22) 45%, rgba(168, 130, 232, 0.08) 70%, transparent);
+  animation: sacred-breathe 4.4s ease-in-out infinite;
+}
+@keyframes sacred-breathe {
+  0%, 100% { transform: scale(0.95); opacity: 0.72; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+.sacred-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 238, 178, 0.22) 0deg 8deg, transparent 8deg 24deg);
+  mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.55) 55%, transparent 96%);
+  animation: rays-spin 28s linear infinite;
+}
+@keyframes rays-spin {
+  to { transform: rotate(360deg); }
+}
+
+.diya-flicker {
+  background: radial-gradient(closest-side, rgba(255, 248, 200, 0.92), rgba(255, 182, 68, 0.52) 42%, transparent 78%);
+  mix-blend-mode: screen;
+  animation: diya 2.1s ease-in-out infinite alternate;
+}
+@keyframes diya {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  35% { transform: scale(1.08); opacity: 0.95; }
+  70% { transform: scale(0.97); opacity: 0.78; }
+  100% { transform: scale(1.12); opacity: 1; }
+}
+
+.shooting-star {
+  position: absolute;
+  height: 1.5px;
+  width: 90px;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 225, 0.95));
+  border-radius: 999px;
+  filter: drop-shadow(0 0 6px #fff);
+  opacity: 0;
+  animation: shoot 7.5s ease-out infinite;
+}
+@keyframes shoot {
+  0%, 72% { transform: translate3d(0, 0, 0) rotate(-22deg) scaleX(0.4); opacity: 0; }
+  76% { opacity: 0.95; }
+  88% { transform: translate3d(260px, 105px, 0) rotate(-22deg) scaleX(1.15); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.gold-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.gold-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 248, 210, 0.42) 50%, transparent 62%);
+  transform: translateX(-120%);
+  animation: shimmer-sweep 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shimmer-sweep {
+  0%, 60% { transform: translateX(-120%); }
+  85%, 100% { transform: translateX(120%); }
+}
+
+.count-digits {
+  text-shadow: 0 2px 14px rgba(210, 150, 35, 0.25);
+  animation: count-glow 3.2s ease-in-out infinite;
+}
+@keyframes count-glow {
+  0%, 100% { text-shadow: 0 2px 12px rgba(210, 150, 35, 0.22); }
+  50% { text-shadow: 0 4px 22px rgba(235, 175, 55, 0.48); }
+}
+
+.petal-float {
+  animation: petal-fall var(--dur, 7s) ease-in-out infinite;
+  animation-delay: var(--del, 0s);
+}
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -18px, 0) rotate3d(1, 1, 0, 0deg); opacity: 0; }
+  15%, 85% { opacity: 0.9; }
+  100% { transform: translate3d(var(--dx, 36px), 160px, 0) rotate3d(1, 0.8, 0.4, 340deg); opacity: 0; }
+}

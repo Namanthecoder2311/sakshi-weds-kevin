@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { art } from './art';
 import { Bell, Damru, GateArch, Mountains } from './drawn';
+import { celebrateGateEnter, DiyaGlow, Tilt3D } from './effects';
 import { GUEST } from './guest';
 import { digits, useText, type Lang } from './language';
 
@@ -12,22 +13,26 @@ const EASE = [0.45, 0, 0.3, 1] as const;
 /** Seconds after the tap. */
 const FLIGHT = { gate: 1.9, climb: 2, climbFor: 3, gone: 4.5, end: 5.6 };
 
-const PETALS = Array.from({ length: 16 }, (_, i) => ({
-  left: 18 + ((i * 41) % 64),
-  top: 30 + ((i * 29) % 45),
-  x: (i % 2 ? 1 : -1) * (120 + ((i * 67) % 260)),
-  y: -160 + ((i * 83) % 420),
-  turn: (i % 2 ? 1 : -1) * (240 + i * 25),
-  color: ['#d8315f', '#e86a92', '#93a843', '#f0a3bd'][i % 4],
+const PETALS = Array.from({ length: 24 }, (_, i) => ({
+  left: 14 + ((i * 37) % 72),
+  top: 24 + ((i * 23) % 52),
+  x: (i % 2 ? 1 : -1) * (140 + ((i * 61) % 300)),
+  y: -200 + ((i * 79) % 480),
+  turn: (i % 2 ? 1 : -1) * (260 + i * 28),
+  rx: 180 + (i % 4) * 90,
+  ry: 140 + (i % 5) * 80,
+  color: ['#d8315f', '#e86a92', '#f7b2c9', '#fff4f8'][i % 4],
 }));
 
 const PUFFS = [
-  { x: -22, y: 6, s: 62 },
-  { x: 20, y: -8, s: 58 },
-  { x: -4, y: 20, s: 70 },
-  { x: 30, y: 22, s: 54 },
-  { x: -34, y: 26, s: 56 },
-  { x: 4, y: -20, s: 50 },
+  { x: -24, y: 6, s: 66 },
+  { x: 22, y: -8, s: 60 },
+  { x: -4, y: 20, s: 74 },
+  { x: 32, y: 24, s: 58 },
+  { x: -36, y: 28, s: 58 },
+  { x: 4, y: -22, s: 54 },
+  { x: -16, y: -16, s: 50 },
+  { x: 18, y: 12, s: 64 },
 ];
 
 function Gate() {
@@ -53,7 +58,9 @@ export function Opening({ lang, onLang, onEnter, onSky, onArrive }: { lang: Lang
   const [away, setAway] = useState(false);
   const [gone, setGone] = useState(false);
   const steps = useRef({ onSky, onArrive });
-  steps.current = { onSky, onArrive };
+  useEffect(() => {
+    steps.current = { onSky, onArrive };
+  }, [onSky, onArrive]);
   const peaks = art('peaks');
 
   useLayoutEffect(() => {
@@ -81,6 +88,7 @@ export function Opening({ lang, onLang, onEnter, onSky, onArrive }: { lang: Lang
   const enter = () => {
     if (away) return;
     navigator.vibrate?.(24);
+    celebrateGateEnter();
     setAway(true);
     onEnter();
   };
@@ -102,10 +110,11 @@ export function Opening({ lang, onLang, onEnter, onSky, onArrive }: { lang: Lang
       {/* the gate */}
       <motion.div
         className="sky-dawn absolute inset-0"
-        animate={away ? { opacity: 0, scale: 1.3 } : undefined}
-        transition={{ opacity: { duration: 1.1, delay: FLIGHT.gate - 1.1 }, scale: { duration: FLIGHT.gate + 0.2, ease: 'easeIn' } }}
+        animate={away ? { opacity: 0, scale: 1.35 } : undefined}
+        transition={{ opacity: { duration: 1.1, delay: FLIGHT.gate - 1.1 }, scale: { duration: FLIGHT.gate + 0.3, ease: 'easeIn' } }}
       >
         <Gate />
+        <DiyaGlow className="bottom-[16%] left-[21%] h-14 w-14 sm:bottom-[17%] sm:left-[37%] sm:h-16 sm:w-16" />
       </motion.div>
 
       {/* the clouds that part */}
@@ -126,22 +135,23 @@ export function Opening({ lang, onLang, onEnter, onSky, onArrive }: { lang: Lang
             key={i}
             viewBox="0 0 12 16"
             className="pointer-events-none absolute w-3 sm:w-4"
-            style={{ left: `${p.left}%`, top: `${p.top}%` }}
+            style={{ left: `${p.left}%`, top: `${p.top}%`, transformPerspective: 600 }}
             initial={{ opacity: 0, scale: 0.4 }}
-            animate={{ opacity: [0, 1, 1, 0], scale: 1.3, x: p.x, y: p.y, rotate: p.turn }}
-            transition={{ duration: 2.8, delay: 0.35 + (i % 5) * 0.08, ease: 'easeOut' }}
+            animate={{ opacity: [0, 1, 1, 0], scale: 1.35, x: p.x, y: p.y, rotate: p.turn, rotateX: p.rx, rotateY: p.ry }}
+            transition={{ duration: 2.9, delay: 0.25 + (i % 6) * 0.07, ease: 'easeOut' }}
           >
             <path d="M6 0 C12 5 11 12 6 16 C1 12 0 5 6 0Z" fill={p.color} />
           </motion.svg>
         ))}
 
-      {/* the arch with the names */}
+      {/* the arch with the names (3D interactive tilt + portal fly-through on tap) */}
       <motion.div
         className="absolute inset-0 flex items-center justify-center"
-        animate={away ? { opacity: 0, scale: 1.18 } : undefined}
-        transition={{ duration: 1.1, delay: 0.45, ease: 'easeIn' }}
+        style={{ transformPerspective: 1200 }}
+        animate={away ? { opacity: 0, scale: 1.42, rotateX: 12 } : undefined}
+        transition={{ duration: 1.15, delay: 0.4, ease: 'easeIn' }}
       >
-        <div className="gate-arch relative h-[min(92svh,700px)] w-[min(92vw,430px)]">
+        <Tilt3D maxTilt={5} glare={false} className="gate-arch relative h-[min(92svh,700px)] w-[min(92vw,430px)]">
           <GateArch className="absolute inset-0 h-full w-full" />
           <Bell className="bell-swing absolute top-[43cqw] left-[4.5%] w-5 sm:w-6" string={58} />
           <Bell className="bell-swing absolute top-[39.5cqw] left-[12.5%] w-4 sm:w-5" string={34} />
@@ -188,7 +198,7 @@ export function Opening({ lang, onLang, onEnter, onSky, onArrive }: { lang: Lang
               </div>
               <button
                 onClick={enter}
-                className="enter-button min-h-12 rounded-full bg-[linear-gradient(180deg,#c8202f,#8d0f20)] px-8 font-body text-[1.15rem] font-semibold whitespace-nowrap text-[#fff4da] shadow-[0_12px_24px_-10px_rgba(120,10,30,0.85)] ring-2 ring-[#e8c470]"
+                className="enter-button gold-shimmer min-h-12 rounded-full bg-[linear-gradient(180deg,#c8202f,#8d0f20)] px-8 font-body text-[1.15rem] font-semibold whitespace-nowrap text-[#fff4da] shadow-[0_12px_24px_-10px_rgba(120,10,30,0.85)] ring-2 ring-[#e8c470]"
               >
                 <span className="mr-2 text-[0.7em] text-[#f3d488]" aria-hidden>
                   ✦
@@ -200,7 +210,7 @@ export function Opening({ lang, onLang, onEnter, onSky, onArrive }: { lang: Lang
               </button>
             </div>
           </motion.div>
-        </div>
+        </Tilt3D>
       </motion.div>
     </motion.div>
   );

@@ -6,6 +6,7 @@ import { Gold } from './invite/drawn';
 import { Language, TEXT, type Lang } from './invite/language';
 import { Opening } from './invite/Opening';
 import { Card, Celebrations, Closing, Countdown, Families, Feet, Glimpse, Hands, Meet, Reply, Shivling, Sky, Temple, Venue } from './invite/Story';
+import { ThreeAtmosphere } from './invite/ThreeAtmosphere';
 
 const MUSIC_VOLUME = 0.72;
 
@@ -40,18 +41,8 @@ const PAGE = (
   </>
 );
 
-/** A little drifting snow over the whole page. */
-const SNOW = (
-  <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden" aria-hidden>
-    {Array.from({ length: 16 }, (_, i) => (
-      <span
-        key={i}
-        className="snow"
-        style={{ left: `${(i * 6.4 + 3) % 100}%`, width: 3 + (i % 3) * 1.5, height: 3 + (i % 3) * 1.5, animationDuration: `${14 + (i % 6) * 3}s`, animationDelay: `${-i * 2.3}s`, ['--drift' as string]: `${(i % 2 ? 1 : -1) * (24 + (i % 5) * 16)}px` }}
-      />
-    ))}
-  </div>
-);
+/** Live 3D WebGL atmosphere (depth snow, golden embers, 3D tumbling petals). */
+const ATMOSPHERE = <ThreeAtmosphere />;
 
 export default function App() {
   // `?open` skips the first screen (handy for re-visits and previews); `&gu` opens the Gujarati one
@@ -129,7 +120,7 @@ export default function App() {
         {!skip && <Opening lang={lang} onLang={setLang} onEnter={() => play(1500)} onSky={() => setRise(true)} onArrive={arrive} />}
         <Sky rise={rise} />
         {PAGE}
-        {SNOW}
+        {ATMOSPHERE}
         {hasMusic && (
           <>
             <audio ref={audio} src={MUSIC} loop preload="auto" />
