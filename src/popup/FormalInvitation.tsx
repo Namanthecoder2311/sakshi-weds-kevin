@@ -8,10 +8,10 @@ export function FormalInvitation({ palaceSrc }: { palaceSrc: string }) {
   const name = 'font-caps text-[2.05rem] leading-tight tracking-[0.05em] text-[#8c1350]';
   const parents = 'mt-1.5 font-serif text-[1.02rem] leading-[1.45] whitespace-pre-line italic text-[#5b4650]';
   return (
-    <section id="invitation" className="relative overflow-clip pt-28 pb-14">
-      <div className="pointer-events-none absolute inset-x-0 top-0 bottom-24 bg-gradient-to-b from-[#f7f4fc] via-[#f3effb] to-[#efe7f6]" aria-hidden>
+    <section id="invitation" className="relative overflow-clip pt-20 pb-12">
+      <div className="pointer-events-none absolute inset-x-0 top-0 bottom-20 bg-gradient-to-b from-[#f7f4fc] via-[#f3effb] to-[#efe7f6]" aria-hidden>
         <div
-          className="absolute inset-x-0 bottom-0 h-72 bg-cover bg-bottom opacity-30"
+          className="absolute inset-x-0 bottom-0 h-72 bg-cover bg-bottom opacity-35"
           style={{
             backgroundImage: `url(${palaceSrc})`,
             maskImage: 'linear-gradient(180deg, transparent, #000 55%)',
@@ -20,8 +20,8 @@ export function FormalInvitation({ palaceSrc }: { palaceSrc: string }) {
       </div>
 
       <div className="relative mx-auto max-w-[460px]">
-        <MustardField className="absolute bottom-10 -left-10 w-36" />
-        <MustardField className="absolute -right-10 bottom-10 w-36 -scale-x-100" />
+        <MustardField className="absolute bottom-6 -left-6 w-32 opacity-90" />
+        <MustardField className="absolute -right-6 bottom-6 w-32 -scale-x-100 opacity-90" />
 
         <div className="relative mx-auto w-[82%] max-w-[380px]">
           <MehrabFrame>

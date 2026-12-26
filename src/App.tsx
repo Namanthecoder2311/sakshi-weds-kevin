@@ -16,7 +16,9 @@ import sunsetHorizon from './assets/popup-book/sunset-horizon.webp';
 import momentHair from './assets/tara-veer/moment-hair.webp';
 import momentKnot from './assets/tara-veer/moment-knot.webp';
 import momentMehndi from './assets/tara-veer/moment-mehndi.webp';
+import garlandReveal from './assets/tara-veer/garland-reveal.webp';
 import swingHero from './assets/tara-veer/swing-hero.webp';
+import udaipurPalace from './assets/tara-veer/udaipur-palace.webp';
 import venueUdaipur from './assets/tara-veer/venue-udaipur.webp';
 
 const MUSIC_SRC = '/vela-milan-ni-5.mp3';
@@ -74,13 +76,13 @@ export default function App() {
         introCoupleSrc={coupleIntro}
         chapterArt={{
           mehndi: momentMehndi,
-          haldi: coupleIntro,
+          haldi: garlandReveal,
           sangeet: swingHero,
           wedding: momentKnot,
         }}
       />
 
-      <PaintedMoments photos={[coupleIntro, venueUdaipur, momentHair, momentKnot]} />
+      <PaintedMoments photos={[udaipurPalace, venueUdaipur, momentHair, momentKnot]} />
 
       <RsvpStorybook />
 

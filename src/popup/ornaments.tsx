@@ -274,22 +274,23 @@ export function JharokhaCountdownFrame({
         <path d={JHAROKHA} fill="#fbfaff" />
         <InlaidBand d={JHAROKHA} width={12} gap={12} petal={0.62} />
       </svg>
-      <div className="absolute inset-x-0 top-[37%] flex flex-col items-center">
-        <span className="relative block h-7 w-full overflow-hidden">
-          <AnimatePresence initial={false}>
+      <div className="absolute inset-x-0 top-[35%] flex flex-col items-center">
+        <span className="relative block h-7 w-full overflow-hidden" style={{ perspective: '240px' }}>
+          <AnimatePresence mode="popLayout" initial={false}>
             <motion.span
               key={text}
-              initial={{ y: '-90%', opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: '90%', opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.22, 0.8, 0.28, 1] }}
-              className="absolute inset-0 text-center font-serif text-[1.45rem] leading-7 font-semibold text-[#5a1738] lining-nums"
+              initial={{ rotateX: -70, y: '-100%', opacity: 0 }}
+              animate={{ rotateX: 0, y: 0, opacity: 1 }}
+              exit={{ rotateX: 70, y: '100%', opacity: 0 }}
+              transition={{ duration: 0.26, ease: [0.22, 0.8, 0.28, 1] }}
+              className="absolute inset-0 text-center font-serif text-[1.6rem] leading-7 font-semibold text-[#5a1738] lining-nums"
+              style={{ backfaceVisibility: 'hidden', transformOrigin: '50% 50%' }}
             >
               {text}
             </motion.span>
           </AnimatePresence>
         </span>
-        <span className="font-caps text-[0.44rem] tracking-[0.1em] text-[#7a636d]">{label}</span>
+        <span className="font-caps text-[0.46rem] tracking-[0.11em] text-[#7a636d]">{label}</span>
       </div>
     </div>
   );
@@ -575,27 +576,52 @@ export function MustardField({ className = '' }: { className?: string }) {
   );
 }
 
+/** Triangular festive bunting garland above the marigold toran. */
+export function FestiveBunting({ className = '' }: { className?: string }) {
+  const flags = Array.from({ length: 13 }, (_, i) => 16 + i * 32.3);
+  return (
+    <svg viewBox="0 0 420 28" className={`block w-full overflow-visible ${className}`} fill="none" aria-hidden>
+      <path d="M0 4 Q210 15 420 4" stroke="#b98a3f" strokeWidth="1" opacity="0.85" />
+      {flags.map((x, i) => {
+        const t = x / 420;
+        const y = 4 + 4 * 5.5 * t * (1 - t);
+        return (
+          <path
+            key={x}
+            d={`M${x - 7} ${y} L${x + 7} ${y + 0.5} L${x} ${y + 13} Z`}
+            fill={['#e89f42', '#d77292', '#8fae5a', '#f2cf6c'][i % 4]}
+            stroke="#c68e3a"
+            strokeWidth="0.6"
+            opacity="0.88"
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 /** Blossom arch pressed into the pink chapter covers. */
 export function EmbossedCover({ children }: { children?: ReactNode }) {
   const spots = [
-    [30, 40, 1], [78, 26, 0.75], [330, 40, 1], [282, 26, 0.75], [180, 26, 1.05], [128, 48, 0.6], [232, 48, 0.6],
-    [26, 118, 0.8], [334, 118, 0.8], [58, 82, 0.62], [302, 82, 0.62], [24, 208, 0.95], [336, 208, 0.95],
-    [26, 300, 0.75], [334, 300, 0.75], [24, 392, 0.95], [336, 392, 0.95], [26, 480, 0.75], [334, 480, 0.75],
+    [30, 40, 1.05], [78, 26, 0.8], [330, 40, 1.05], [282, 26, 0.8], [180, 26, 1.1], [128, 48, 0.65], [232, 48, 0.65],
+    [26, 118, 0.85], [334, 118, 0.85], [58, 82, 0.68], [302, 82, 0.68], [24, 208, 0.98], [336, 208, 0.98],
+    [26, 300, 0.8], [334, 300, 0.8], [24, 392, 0.98], [336, 392, 0.98], [26, 480, 0.8], [334, 480, 0.8],
   ];
   return (
-    <div className="absolute inset-0 bg-[linear-gradient(135deg,#f3cfe0,#e6b3cf_55%,#dda4c4)]">
+    <div className="absolute inset-0 bg-[linear-gradient(135deg,#f5d6e4,#ebbad4_55%,#dfa7c6)]">
       <svg viewBox="0 0 360 540" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none" aria-hidden>
-        <rect x="6" y="6" width="348" height="528" stroke="#d6a45c" strokeWidth="1.6" />
-        <rect x="11" y="11" width="338" height="518" stroke="#f7e3ee" strokeWidth="1.2" />
+        <rect x="6" y="6" width="348" height="528" stroke="#d8a453" strokeWidth="1.8" />
+        <rect x="11" y="11" width="338" height="518" stroke="#f9e6f0" strokeWidth="1.2" />
+        <path d="M26 520 C20 340 24 140 50 42 M334 520 C340 340 336 140 310 42" stroke="#c8926d" strokeWidth="1.1" opacity="0.65" />
         {spots.map(([x, y, s], i) => (
           <g key={i} transform={`translate(${x} ${y}) scale(${s})`}>
             {[25, 95, 165, 235, 305].map((a) => (
-              <path key={a} d="M0 -8 C9 -14 9 -26 0 -34 C-9 -26 -9 -14 0 -8Z" transform={`rotate(${a})`} fill="#edc2d8" stroke="#c88dac" strokeWidth="1" />
+              <path key={a} d="M0 -8 C9 -14 9 -26 0 -34 C-9 -26 -9 -14 0 -8Z" transform={`rotate(${a})`} fill="#8b9c64" opacity="0.55" />
             ))}
             {[0, 60, 120, 180, 240, 300].map((a) => (
-              <path key={a} d="M0 0 C-7 -4 -7 -13 0 -15 C7 -13 7 -4 0 0Z" transform={`rotate(${a})`} fill={i % 3 ? '#f8dce8' : '#e08db0'} stroke="#c47c9f" strokeWidth="0.8" />
+              <path key={a} d="M0 0 C-7 -4 -7 -13 0 -15 C7 -13 7 -4 0 0Z" transform={`rotate(${a})`} fill={i % 3 ? '#f7d5e4' : '#e089ad'} stroke="#b96d93" strokeWidth="0.8" />
             ))}
-            <circle r="3.6" fill="#e6b04a" />
+            <circle r="3.8" fill="#ebb64c" />
           </g>
         ))}
         <path

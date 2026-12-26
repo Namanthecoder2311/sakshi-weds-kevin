@@ -1,5 +1,6 @@
-// The opening: tap the velvet book, its cover lifts, the palace unfolds from the blank pages with the
-// lotus pool, then the elephants, peacocks, flower arch and couple, and two doves bring the name banner.
+// The opening: tap the velvet book, golden glow bursts over the medallion, cover lifts over the petal-scattered
+// cream spread, the palace unfolds with rising origami birds and a blooming heart, and doves bring the banner.
+import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import couple from '../assets/popup-book/layers/couple.webp';
@@ -12,23 +13,37 @@ import pool from '../assets/popup-book/layers/pool.webp';
 import { COUPLE } from './data';
 import { DoveBanner } from './ornaments';
 
-// closed → lifting → palace → garden → couple → banner → open
-const STEPS = ['closed', 'lifting', 'palace', 'garden', 'couple', 'banner', 'open'] as const;
+// closed → glowing → lifting → palace → garden → couple → banner → open
+const STEPS = ['closed', 'glowing', 'lifting', 'palace', 'garden', 'couple', 'banner', 'open'] as const;
 type Step = (typeof STEPS)[number];
 const TIMES: [Step, number][] = [
-  ['lifting', 350],
-  ['palace', 1650],
-  ['garden', 3400],
-  ['couple', 4300],
-  ['banner', 5500],
-  ['open', 7600],
+  ['glowing', 30],
+  ['lifting', 620],
+  ['palace', 1950],
+  ['garden', 3550],
+  ['couple', 4450],
+  ['banner', 5650],
+  ['open', 7650],
 ];
 const LAYERS = [emptyBook, palace, pool, elephants, peacocks, mandap, couple];
 
 const EASE = [0.22, 0.8, 0.28, 1] as const;
 const POP = { type: 'spring', stiffness: 120, damping: 14 } as const;
-// The cover's outline on the 900 × 1600 picture, and the spine it turns on.
 const COVER = 'polygon(41.9% 32.5%, 92.7% 41%, 62.4% 73.9%, 5.6% 63.6%)';
+
+const PAGE_PETALS = [
+  { x: '32%', y: '56%', delay: 0.1, rot: -25, c: '#df5c82' },
+  { x: '44%', y: '62%', delay: 0.22, rot: 40, c: '#ef99b2' },
+  { x: '56%', y: '58%', delay: 0.34, rot: -55, c: '#d84770' },
+  { x: '66%', y: '64%', delay: 0.45, rot: 18, c: '#f2b1c4' },
+  { x: '48%', y: '68%', delay: 0.52, rot: 72, c: '#de5b82' },
+  { x: '38%', y: '66%', delay: 0.6, rot: -15, c: '#eab85a' },
+];
+
+const SPARKLES = [
+  ['26%', '22%', 0.2], ['38%', '16%', 0.9], ['50%', '12%', 0.4], ['62%', '17%', 1.3],
+  ['73%', '24%', 0.7], ['30%', '34%', 1.5], ['70%', '36%', 0.5], ['46%', '28%', 1.1],
+] as const;
 
 /** A 9:16 picture box that always covers the stage, so every layer lines up. */
 function Scene({ children }: { children: ReactNode }) {
@@ -87,7 +102,19 @@ export function StorybookOpening({
     navigator.vibrate?.(20);
     onStartMusic();
     timers.current = TIMES.map(([s, ms]) => window.setTimeout(() => (s === 'open' ? finish() : setStep(s)), ms));
-    timers.current.push(window.setTimeout(() => setHeart(true), 6300), window.setTimeout(() => setHeart(false), 7500));
+    timers.current.push(
+      window.setTimeout(() => {
+        setHeart(true);
+        void confetti({
+          particleCount: 28,
+          spread: 70,
+          origin: { y: 0.44 },
+          colors: ['#e87f97', '#f7d87c', '#f4a3b4', '#fff5ea'],
+          disableForReducedMotion: true,
+        });
+      }, 6150),
+      window.setTimeout(() => setHeart(false), 7450),
+    );
   };
 
   const skip = () => {
@@ -127,6 +154,18 @@ export function StorybookOpening({
               at('lifting') && (
                 <>
                   <img src={emptyBook} alt="" className={layer} />
+                  {!at('garden') &&
+                    PAGE_PETALS.map((p, idx) => (
+                      <motion.span
+                        key={idx}
+                        className="pointer-events-none absolute z-10 h-3.5 w-2.5 rounded-[70%_30%_65%_35%]"
+                        style={{ left: p.x, top: p.y, background: p.c, boxShadow: '0 2px 4px rgba(120,40,70,0.22)' }}
+                        initial={{ y: -110, x: -16, opacity: 0, rotate: p.rot - 50, scale: 0.7 }}
+                        animate={{ y: 0, x: 0, opacity: 0.92, rotate: p.rot, scale: 1 }}
+                        transition={{ duration: 1.05, delay: p.delay, ease: EASE }}
+                        aria-hidden
+                      />
+                    ))}
                   <motion.img
                     src={pool}
                     alt=""
@@ -204,18 +243,30 @@ export function StorybookOpening({
               )
             )}
 
-            {/* Paper birds leave the palace as it unfolds */}
+            {/* Paper birds & twinkling palace sparkles while the diorama is alive */}
+            {at('palace') &&
+              SPARKLES.map(([sx, sy, sd], idx) => (
+                <motion.span
+                  key={idx}
+                  className="pointer-events-none absolute z-10 h-2 w-2 rounded-full bg-[#fff5c8] shadow-[0_0_10px_4px_rgba(255,214,120,0.8)]"
+                  style={{ left: sx, top: sy }}
+                  animate={{ opacity: [0.15, 0.95, 0.2], scale: [0.5, 1.35, 0.6] }}
+                  transition={{ duration: 2.2, delay: sd, repeat: Infinity, ease: 'easeInOut' }}
+                  aria-hidden
+                />
+              ))}
+
             {(step === 'palace' || step === 'garden') &&
               [
-                [-26, -23, 0], [-14, -30, 0.15], [4, -27, 0.3], [18, -31, 0.1], [29, -22, 0.4],
+                [-26, -23, 0], [-14, -30, 0.15], [4, -27, 0.3], [18, -31, 0.1], [29, -22, 0.4], [-8, -35, 0.25], [14, -24, 0.55],
               ].map(([x, y, d]) => (
                 <motion.svg
-                  key={x}
+                  key={`${x}-${y}`}
                   viewBox="0 0 36 22"
                   className="pointer-events-none absolute top-[34%] left-1/2 w-[5%]"
                   initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
                   animate={{ x: `${x * 18}%`, y: `${y * 30}%`, opacity: [0, 1, 1, 0], scale: 1 }}
-                  transition={{ duration: 2.2, delay: 0.9 + d, ease: 'easeOut' }}
+                  transition={{ duration: 2.2, delay: 0.7 + d, ease: 'easeOut' }}
                   aria-hidden
                 >
                   <path className="bird-flap" d="M1 6 Q10 2 18 13 Q26 2 35 6 Q27 9 21 17 L15 17 Q9 9 1 6Z" fill="#fffaf7" stroke="#d9c6bf" strokeWidth="0.8" />
@@ -224,29 +275,46 @@ export function StorybookOpening({
           </Scene>
         </motion.div>
 
-        {/* Closed book: the table fades away while the cover turns on its spine */}
+        {/* Closed book: golden light aura bursts on the medallion before the cover turns on its spine */}
         <AnimatePresence>
           {!at('palace') && (
-            <motion.div className="absolute inset-0" exit={{ opacity: 0 }} transition={{ duration: 0.55 }}>
+            <motion.div className="absolute inset-0" exit={{ opacity: 0 }} transition={{ duration: 0.65 }}>
               <Scene>
                 <div className="absolute inset-0" style={{ perspective: '1500px' }}>
-                  <img src={closedSrc} alt="Pink velvet storybook with a gold elephant" className={layer} draggable={false} />
-                  {at('lifting') && (
+                  <img
+                    src={closedSrc}
+                    alt="Pink velvet storybook with a gold elephant"
+                    className={`${layer} transition-opacity duration-500 ${at('lifting') ? 'opacity-20' : 'opacity-100'}`}
+                    draggable={false}
+                  />
+                  {at('glowing') && (
                     <>
-                      <div
-                        className="absolute inset-0 bg-[linear-gradient(115deg,#efe3e4_20%,#fffdfb_45%,#f7eef0_85%)]"
-                        style={{ clipPath: COVER }}
-                      />
+                      {/* Bright golden sunburst flare over the elephant medallion */}
                       <motion.div
-                        className="absolute inset-0"
-                        style={{ transformOrigin: '23.7% 48%' }}
-                        initial={{ transform: 'rotate3d(-0.56, 0.86, 0, 0deg)', opacity: 1 }}
-                        animate={{ transform: 'rotate3d(-0.56, 0.86, 0, -150deg)', opacity: [1, 1, 0] }}
-                        transition={{ duration: 1.25, ease: [0.45, 0.05, 0.35, 1], opacity: { duration: 1.25, times: [0, 0.75, 1] } }}
-                      >
-                        <img src={closedSrc} alt="" className={layer} style={{ clipPath: COVER }} />
-                      </motion.div>
+                        className="pointer-events-none absolute top-[49%] left-[52%] -translate-x-1/2 -translate-y-1/2 rounded-full"
+                        style={{
+                          width: '68cqw',
+                          height: '68cqw',
+                          background: 'radial-gradient(circle, rgba(255,250,210,0.96) 0%, rgba(255,214,102,0.72) 28%, rgba(247,178,72,0.22) 56%, transparent 74%)',
+                          mixBlendMode: 'screen',
+                        }}
+                        initial={{ scale: 0.25, opacity: 0 }}
+                        animate={{ scale: at('lifting') ? [1.1, 1.45, 0.9] : [0.25, 1.15], opacity: at('lifting') ? [0.95, 0.7, 0] : [0, 1] }}
+                        transition={{ duration: at('lifting') ? 0.9 : 0.55, ease: 'easeOut' }}
+                        aria-hidden
+                      />
                     </>
+                  )}
+                  {at('lifting') && (
+                    <motion.div
+                      className="absolute inset-0"
+                      style={{ transformOrigin: '23.7% 48%' }}
+                      initial={{ transform: 'rotate3d(-0.56, 0.86, 0, 0deg)', opacity: 1 }}
+                      animate={{ transform: 'rotate3d(-0.56, 0.86, 0, -152deg)', opacity: [1, 1, 0] }}
+                      transition={{ duration: 1.3, ease: [0.45, 0.05, 0.35, 1], opacity: { duration: 1.3, times: [0, 0.72, 1] } }}
+                    >
+                      <img src={closedSrc} alt="" className={layer} style={{ clipPath: COVER }} />
+                    </motion.div>
                   )}
                 </div>
                 {step === 'closed' && (

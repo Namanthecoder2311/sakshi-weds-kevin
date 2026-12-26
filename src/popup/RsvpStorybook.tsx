@@ -1,4 +1,5 @@
-// "Will you come?": the reply card.
+// "Will you come?": the reply card with sequential field reveals and confetti confirmation.
+import confetti from 'canvas-confetti';
 import { motion } from 'framer-motion';
 import { useState, type FormEvent } from 'react';
 import { VineLotusDivider } from './ornaments';
@@ -16,6 +17,13 @@ export function RsvpStorybook() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setSent(true);
+    void confetti({
+      particleCount: 40,
+      spread: 65,
+      origin: { y: 0.72 },
+      colors: ['#8a0b55', '#e87f97', '#f5cf6e', '#ffffff'],
+      disableForReducedMotion: true,
+    });
   };
 
   return (
@@ -38,15 +46,15 @@ export function RsvpStorybook() {
         >
           <span className="pointer-events-none absolute inset-[5px] rounded-[21px] border border-[#e6dbe8]" aria-hidden />
           <div className="relative space-y-4">
-            <label className="block">
+            <motion.label {...reveal(0.06)} className="block">
               <span className={label}>YOUR NAME</span>
               <input required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className={`${field} h-12 rounded-full`} />
-            </label>
-            <label className="block">
+            </motion.label>
+            <motion.label {...reveal(0.1)} className="block">
               <span className={label}>PHONE NUMBER</span>
               <input type="tel" autoComplete="tel" placeholder="With country code, e.g. +91" className={`${field} h-12 rounded-full`} />
-            </label>
-            <fieldset>
+            </motion.label>
+            <motion.fieldset {...reveal(0.14)}>
               <legend className={label}>WILL YOU BE THERE?</legend>
               <div className="mt-2 grid grid-cols-2 gap-2.5">
                 {[true, false].map((yes) => (
@@ -55,7 +63,7 @@ export function RsvpStorybook() {
                     type="button"
                     aria-pressed={attending === yes}
                     onClick={() => setAttending(yes)}
-                    className={`h-12 rounded-full font-caps text-[0.68rem] tracking-[0.1em] transition ${
+                    className={`h-12 rounded-full font-caps text-[0.68rem] tracking-[0.1em] transition active:scale-[0.97] ${
                       attending === yes
                         ? 'bg-[#8a0b55] text-white shadow-[0_5px_12px_rgba(138,11,85,0.32)]'
                         : 'border border-[#d9cdd6] bg-white/60 text-[#4f3a44]'
@@ -65,16 +73,17 @@ export function RsvpStorybook() {
                   </button>
                 ))}
               </div>
-            </fieldset>
-            <label className="block">
+            </motion.fieldset>
+            <motion.label {...reveal(0.18)} className="block">
               <span className={label}>NUMBER OF GUESTS</span>
               <input type="number" min={1} max={20} defaultValue={1} className={`${field} h-12 rounded-full`} />
-            </label>
-            <label className="block">
+            </motion.label>
+            <motion.label {...reveal(0.22)} className="block">
               <span className={label}>A MESSAGE FOR US</span>
               <textarea rows={3} placeholder="Your blessings & wishes..." className={`${field} rounded-[20px] py-3`} />
-            </label>
-            <button
+            </motion.label>
+            <motion.button
+              {...reveal(0.26)}
               type="submit"
               className="flex h-[52px] w-full items-center justify-center gap-3 rounded-full bg-[#8a0b55] font-caps text-[0.86rem] tracking-[0.2em] text-white shadow-[0_9px_18px_rgba(138,11,85,0.32)] transition active:scale-[0.98]"
             >
@@ -82,10 +91,17 @@ export function RsvpStorybook() {
                 <path d="M8 1.5 L14 14 L8 11.6 L2 14Z M8 5.5 V11.6" />
               </svg>
               SEND RSVP
-            </button>
-            <p role="status" className={`text-center font-serif text-[1.08rem] italic text-[#7d1c48] ${sent ? '' : 'hidden'}`}>
-              Thank you, {name.trim() || 'dear guest'}.
-            </p>
+            </motion.button>
+            {sent && (
+              <motion.p
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                role="status"
+                className="text-center font-serif text-[1.08rem] italic text-[#7d1c48]"
+              >
+                {attending ? `We can't wait to celebrate with you, ${name.trim() || 'dear guest'}!` : `You'll be missed dearly, ${name.trim() || 'dear guest'}.`}
+              </motion.p>
+            )}
           </div>
         </motion.form>
       </div>

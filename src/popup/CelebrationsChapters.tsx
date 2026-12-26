@@ -33,9 +33,11 @@ function Vine() {
 function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const left = chapter.num % 2 === 1;
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 88%', 'start 38%'] });
-  const cover = useTransform(scrollYProgress, [0, 0.9], [0, left ? -168 : 168]);
-  const leaf = useTransform(scrollYProgress, [0.18, 1], [0, left ? -172 : 172]);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 92%', 'start 30%'] });
+  const cover = useTransform(scrollYProgress, [0, 0.88], [0, left ? -156 : 156]);
+  const coverOpacity = useTransform(scrollYProgress, [0, 0.58, 0.88], [1, 1, 0]);
+  const leaf = useTransform(scrollYProgress, [0.16, 1], [0, left ? -158 : 158]);
+  const leafOpacity = useTransform(scrollYProgress, [0.16, 0.68, 1], [1, 1, 0]);
   const origin = left ? 'origin-left' : 'origin-right';
 
   return (
@@ -98,15 +100,15 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
           </div>
         </div>
 
-        {/* one blank leaf and the embossed cover, both turning with the scroll */}
+        {/* one blank leaf and the embossed cover, both turning smoothly with scroll */}
         <motion.div
           className={`pointer-events-none absolute inset-0 z-10 rounded-[3px] border border-[#d8bd93] bg-gradient-to-b from-white to-[#f8f3fb] ${origin}`}
-          style={{ rotateY: leaf }}
+          style={{ rotateY: leaf, opacity: leafOpacity, backfaceVisibility: 'hidden' }}
           aria-hidden
         />
         <motion.div
           className={`pointer-events-none absolute inset-0 z-20 ${origin}`}
-          style={{ rotateY: cover, transformStyle: 'preserve-3d' }}
+          style={{ rotateY: cover, opacity: coverOpacity, transformStyle: 'preserve-3d' }}
           aria-hidden
         >
           <div className="absolute inset-0 overflow-hidden rounded-[3px] shadow-[0_14px_26px_rgba(110,50,90,0.3)] [backface-visibility:hidden]">
