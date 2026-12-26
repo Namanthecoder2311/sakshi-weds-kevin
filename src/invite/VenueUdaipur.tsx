@@ -1,6 +1,6 @@
 // "Meet us in Udaipur" section:
-// The Oberoi Udaivilas watercolor painting unfolds from a narrow vertical center slit
-// to full card width as it enters view, above the address and Google Maps directions link.
+// The 3:4 Oberoi Udaivilas sunset watercolor unfolds horizontally from a slender center slit
+// to full portrait frame, above the venue address and Google Maps link.
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { VENUE } from './data';
@@ -8,7 +8,7 @@ import { FadeRise } from './motion';
 
 export function VenueUdaipur({ palaceSrc }: { palaceSrc: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const inView = useInView(ref, { once: true, amount: 0.25 });
 
   return (
     <section id="venue" className="relative overflow-hidden py-14 sm:py-20">
@@ -19,24 +19,29 @@ export function VenueUdaipur({ palaceSrc }: { palaceSrc: string }) {
           </h2>
         </FadeRise>
 
-        {/* Vertical Slit-to-Full Watercolor Venue Reveal */}
-        <div ref={ref} className="mx-auto mt-9 max-w-[330px] overflow-hidden rounded-sm shadow-[0_20px_42px_-22px_rgba(40,55,50,0.4)]">
+        {/* Horizontal Slit-to-Full Portrait Watercolor Reveal */}
+        <div
+          ref={ref}
+          className="mx-auto mt-9 w-[212px] overflow-hidden rounded-xs shadow-[0_20px_42px_-20px_rgba(40,55,50,0.42)] sm:w-[244px]"
+        >
           <motion.img
             src={palaceSrc}
             alt="The Oberoi Udaivilas, Udaipur"
-            className="block aspect-[4/3] w-full object-cover"
-            initial={{ clipPath: 'inset(0% 45% 0% 45%)', scale: 1.06 }}
+            className="block aspect-[3/4] w-full object-cover"
+            initial={{ clipPath: 'inset(0% 48% 0% 48%)', scale: 1.05 }}
             animate={
               inView
                 ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 }
-                : { clipPath: 'inset(0% 45% 0% 45%)', scale: 1.06 }
+                : { clipPath: 'inset(0% 48% 0% 48%)', scale: 1.05 }
             }
             transition={{ duration: 1.05, ease: [0.22, 0.8, 0.28, 1] }}
           />
         </div>
 
-        <FadeRise delay={0.2}>
-          <h3 className="mt-7 font-serif text-[1.6rem] font-normal text-[#2f302c] sm:text-[1.8rem]">{VENUE.name}</h3>
+        <FadeRise delay={0.1}>
+          <h3 className="mt-7 font-serif text-[1.6rem] font-normal text-[#2f302c] sm:text-[1.8rem]">
+            {VENUE.name}
+          </h3>
           <p className="mt-2 whitespace-pre-line font-serif text-[1.06rem] leading-[1.58] italic text-[#5e5b52]">
             {VENUE.address}
           </p>
@@ -48,7 +53,7 @@ export function VenueUdaipur({ palaceSrc }: { palaceSrc: string }) {
             href={VENUE.mapsUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-5 inline-block font-serif text-[1.06rem] text-[#3a3832] underline underline-offset-4 transition hover:text-[#9e2152]"
+            className="mt-5 inline-block font-serif text-[1.04rem] text-[#3a3832] underline underline-offset-4 transition hover:text-[#9e2152]"
           >
             Get directions
           </a>

@@ -1,21 +1,24 @@
 // "Your reply" section:
-// Emerald dotted envelope flap with pink-gem lotus seal opening onto an airmail-bordered
-// white letter card with pink palace postage stamp, interactive RSVP controls, and preview modal.
-import { AnimatePresence, motion } from 'framer-motion';
-import { useState } from 'react';
+// Emerald dotted envelope V-flap with pink-gem Kundan lotus seal opens onto an airmail-bordered
+// letter card ("Dear Tara & Veer," + pink palace postage stamp) and interactive RSVP controls.
+import { AnimatePresence, motion, useInView } from 'framer-motion';
+import { useRef, useState } from 'react';
 import { RSVP_COPY } from './data';
 import { celebrateJoy, FadeRise } from './motion';
 import { FloralCorner, LotusMedallion, PalaceStamp } from './ornaments';
 
 export function ReplyEnvelope() {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.25 });
+
   const [name, setName] = useState('');
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [guests, setGuests] = useState(1);
   const [events, setEvents] = useState<Record<string, boolean>>({
-    mehndi: true,
-    sangeet: true,
-    haldi: true,
-    pheras: true,
+    mehndi: false,
+    sangeet: false,
+    haldi: false,
+    pheras: false,
   });
   const [wish, setWish] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -30,7 +33,7 @@ export function ReplyEnvelope() {
 
   return (
     <section id="reply" className="relative overflow-hidden py-16 sm:py-22">
-      <FloralCorner className="pointer-events-none absolute top-14 -left-4 w-24 opacity-85 sm:left-6 sm:w-28" />
+      <FloralCorner className="pointer-events-none absolute top-14 -left-3 w-20 opacity-85 sm:left-6 sm:w-28" />
 
       <div className="mx-auto max-w-[540px] px-4 text-center">
         <FadeRise>
@@ -41,11 +44,11 @@ export function ReplyEnvelope() {
         </FadeRise>
 
         {/* Emerald Envelope + Sliding Airmail Letter Card */}
-        <FadeRise delay={0.14}>
-          <div className="relative mx-auto mt-8 max-w-[400px] overflow-hidden rounded-sm bg-[#167b56] pt-14 shadow-[0_26px_54px_-22px_rgba(14,56,42,0.5)]">
-            {/* Emerald dotted envelope back & angled flap lines */}
+        <div ref={ref} className="relative mx-auto mt-8 max-w-[392px]">
+          <div className="relative overflow-hidden rounded-xs bg-[#167b56] pt-3.5 shadow-[0_24px_50px_-22px_rgba(14,56,42,0.5)]">
+            {/* Emerald dotted envelope pocket background */}
             <div
-              className="silk-dots pointer-events-none absolute inset-x-0 top-0 h-32"
+              className="silk-dots pointer-events-none absolute inset-x-0 top-0 h-28"
               style={{
                 backgroundImage:
                   'radial-gradient(circle, rgba(255, 240, 198, 0.7) 1.3px, transparent 1.5px), linear-gradient(180deg, #1b9365 0%, #126a48 100%)',
@@ -53,46 +56,71 @@ export function ReplyEnvelope() {
               }}
               aria-hidden
             />
-            <svg viewBox="0 0 400 90" className="pointer-events-none absolute inset-x-0 top-0 w-full" aria-hidden>
-              <path d="M0 0 L200 72 L400 0" fill="none" stroke="#e4bc62" strokeWidth="1.8" />
-            </svg>
 
-            {/* Pink-gem lotus wax seal on envelope */}
-            <div className="pointer-events-none absolute top-12 left-1/2 z-20 -translate-x-1/2">
-              <LotusMedallion size={50} className="drop-shadow-[0_4px_8px_rgba(0,0,0,0.3)]" />
-            </div>
+            {/* Animated Emerald V-Flap + Lotus Seal that swings open as you scroll in */}
+            <motion.div
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-24 origin-top"
+              initial={{ rotateX: 0, opacity: 1 }}
+              animate={inView ? { rotateX: 180, opacity: 0 } : { rotateX: 0, opacity: 1 }}
+              transition={{ duration: 0.9, delay: 0.25, ease: [0.22, 0.8, 0.28, 1] }}
+              style={{ backfaceVisibility: 'hidden', transformStyle: 'preserve-3d' }}
+              aria-hidden
+            >
+              <div
+                className="silk-dots h-full w-full"
+                style={{
+                  clipPath: 'polygon(0 0, 100% 0, 50% 94%)',
+                  backgroundColor: '#157f57',
+                  backgroundImage:
+                    'radial-gradient(circle, rgba(255, 240, 198, 0.75) 1.3px, transparent 1.5px), linear-gradient(180deg, #1d9a6b 0%, #136d4a 100%)',
+                  backgroundSize: '16px 18px, 100% 100%',
+                }}
+              />
+              <svg viewBox="0 0 400 96" className="absolute inset-0 h-full w-full">
+                <path d="M0 0 L200 90 L400 0" fill="none" stroke="#e4bc62" strokeWidth="2.2" />
+              </svg>
+              <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/3">
+                <LotusMedallion size={48} className="drop-shadow-[0_4px_8px_rgba(0,0,0,0.3)]" />
+              </div>
+            </motion.div>
 
-            {/* White Letter Card with Airmail Stripes & Stamp */}
-            <form
+            {/* White Letter Card with Top & Bottom Airmail Stripes & Greeting + Stamp */}
+            <motion.form
               onSubmit={(e) => {
                 e.preventDefault();
                 celebrateJoy();
                 setPreviewOpen(true);
               }}
-              className="relative z-10 mx-2.5 mb-2.5 bg-[#fcfaf4] text-left shadow-[0_-6px_22px_rgba(0,0,0,0.14)]"
+              initial={{ y: 24 }}
+              animate={inView ? { y: 0 } : { y: 24 }}
+              transition={{ duration: 0.85, delay: 0.35, ease: [0.22, 0.8, 0.28, 1] }}
+              className="relative z-10 mx-2.5 mb-2.5 border border-[#dfd5be] bg-[#fcfaf4] text-left shadow-[0_-4px_18px_rgba(0,0,0,0.14)]"
             >
               {/* Top Airmail Stripe */}
               <div className="airmail-border h-2 w-full" aria-hidden />
 
-              <div className="relative px-6 pt-7 pb-8 sm:px-7">
-                {/* Postage Stamp Top-Right */}
-                <PalaceStamp className="pointer-events-none absolute top-3 right-3 w-14 opacity-95" />
+              <div className="relative px-6 pt-5 pb-7 sm:px-7">
+                {/* Script Salutation + Pink Palace Postage Stamp Row */}
+                <div className="mb-5 flex items-center justify-between gap-2">
+                  <p className="font-script text-[2rem] leading-none text-[#8d244d]">{RSVP_COPY.greeting}</p>
+                  <PalaceStamp className="w-13 shrink-0 opacity-95" />
+                </div>
 
                 {/* Your name */}
-                <label className="block font-serif text-[1.12rem] text-[#3a3832]">
+                <label className="block font-serif text-[1.1rem] text-[#3a3832]">
                   Your name
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="mt-1.5 w-full border-b border-[#d4cbb8] bg-transparent py-1.5 font-serif text-[1.08rem] text-[#2f302c] placeholder:text-[#aba494] focus:border-[#9e2152] focus:outline-none"
+                    className="mt-1.5 w-full border-b border-[#d4cbb8] bg-transparent py-1.5 font-serif text-[1.06rem] text-[#2f302c] placeholder:text-[#aba494] focus:border-[#9e2152] focus:outline-none"
                   />
                 </label>
 
                 {/* Will you join us? */}
                 <div className="mt-6">
-                  <p className="font-serif text-[1.12rem] text-[#3a3832]">Will you join us?</p>
+                  <p className="font-serif text-[1.1rem] text-[#3a3832]">Will you join us?</p>
                   <div className="mt-2.5 flex items-center gap-6">
                     {(
                       [
@@ -100,7 +128,10 @@ export function ReplyEnvelope() {
                         { val: 'no', label: 'No, with love' },
                       ] as const
                     ).map((opt) => (
-                      <label key={opt.val} className="flex cursor-pointer items-center gap-2 font-serif text-[1.04rem] text-[#3a3832]">
+                      <label
+                        key={opt.val}
+                        className="flex cursor-pointer items-center gap-2 font-serif text-[1.04rem] text-[#3a3832]"
+                      >
                         <input
                           type="radio"
                           name="attending"
@@ -150,7 +181,7 @@ export function ReplyEnvelope() {
 
                 {/* Which celebrations? */}
                 <div>
-                  <p className="font-serif text-[1.12rem] text-[#3a3832]">Which celebrations?</p>
+                  <p className="font-serif text-[1.1rem] text-[#3a3832]">Which celebrations?</p>
                   <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3">
                     {RSVP_COPY.celebrations.map((c) => (
                       <label key={c.id} className="flex cursor-pointer items-start gap-2.5 font-serif text-[#3a3832]">
@@ -162,7 +193,7 @@ export function ReplyEnvelope() {
                         />
                         <span className="leading-tight">
                           <span className="block text-[1.04rem]">{c.label}</span>
-                          <span className="block text-[0.9rem] text-[#6d695f]">{c.date}</span>
+                          <span className="block text-[0.88rem] text-[#6d695f]">{c.date}</span>
                         </span>
                       </label>
                     ))}
@@ -170,7 +201,7 @@ export function ReplyEnvelope() {
                 </div>
 
                 {/* A wish for us */}
-                <label className="mt-6 block font-serif text-[1.12rem] text-[#3a3832]">
+                <label className="mt-6 block font-serif text-[1.1rem] text-[#3a3832]">
                   A wish for us <span className="italic text-[#6b675c]">(optional)</span>
                   <textarea
                     rows={2}
@@ -181,71 +212,54 @@ export function ReplyEnvelope() {
                   />
                 </label>
 
-                {/* Preview reply emerald pill button */}
-                <div className="mt-6 text-center">
+                {/* Preview reply emerald double-ring pill button */}
+                <div className="mt-7 text-center">
                   <button
                     type="submit"
-                    className="gold-shimmer inline-flex min-h-12 min-w-[200px] items-center justify-center rounded-full border border-[#c6b588] bg-[#167d57] px-8 font-serif text-[1.15rem] text-white shadow-[0_10px_24px_-10px_rgba(14,82,56,0.75)] transition-transform hover:scale-[1.02] active:scale-[0.98]"
+                    className="gold-shimmer inline-flex items-center justify-center rounded-full bg-[#157d58] px-9 py-2.5 font-serif text-[1.08rem] text-white ring-2 ring-[#157d58] ring-offset-2 ring-offset-[#fcfaf4] shadow-[0_8px_20px_-6px_rgba(14,75,52,0.5)] transition hover:bg-[#116849] active:scale-[0.98]"
                   >
                     Preview reply
                   </button>
-                  <p className="mt-2.5 font-sans text-[0.76rem] text-[#6e6a60]">
-                    Preview only. Your reply will not be sent.
-                  </p>
+                  <p className="mt-2.5 text-[0.76rem] text-[#757166]">Preview only. Your reply will not be sent.</p>
                 </div>
               </div>
 
               {/* Bottom Airmail Stripe */}
               <div className="airmail-border h-2 w-full" aria-hidden />
-            </form>
+            </motion.form>
           </div>
-        </FadeRise>
+        </div>
       </div>
 
-      {/* Preview Modal */}
+      {/* Interactive Reply Preview Modal */}
       <AnimatePresence>
         {previewOpen && (
           <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Reply preview"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-5 backdrop-blur-xs"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setPreviewOpen(false)}
           >
             <motion.div
-              className="w-full max-w-md rounded-2xl border border-[#e3d7bd] bg-[#fcfaf4] p-6 text-center shadow-2xl"
-              initial={{ scale: 0.92, y: 12 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.94, y: 8 }}
+              className="w-full max-w-[360px] rounded-2xl border border-[#e3d7bd] bg-[#fcfaf4] p-7 text-center shadow-2xl"
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.92, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <LotusMedallion size={46} className="mx-auto" />
-              <h3 className="mt-2 font-serif text-[1.6rem] text-[#2f302c]">
-                Your <em>reply preview</em>
-              </h3>
-              <p className="mt-3 whitespace-pre-line rounded-xl border border-[#e8dec9] bg-white p-4 text-left font-serif text-[1.04rem] leading-relaxed text-[#3a3832]">
+              <LotusMedallion size={52} className="mx-auto" />
+              <h3 className="mt-3 font-script text-[2.4rem] leading-none text-[#9e2152]">Thank you</h3>
+              <p className="mt-3 whitespace-pre-line font-serif text-[1.06rem] leading-relaxed text-[#3d3b34]">
                 {previewText}
               </p>
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(previewText)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full bg-[#167d57] px-5 py-2 font-serif text-[1rem] text-white transition hover:bg-[#136a4a]"
-                >
-                  Share on WhatsApp
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setPreviewOpen(false)}
-                  className="rounded-full border border-[#cfc6b4] px-5 py-2 font-serif text-[1rem] text-[#3a3832] hover:bg-[#f2ece0]"
-                >
-                  Close
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                className="mt-6 rounded-full bg-[#157d58] px-7 py-2 font-serif text-base text-white transition hover:bg-[#116849]"
+              >
+                Close preview
+              </button>
             </motion.div>
           </motion.div>
         )}

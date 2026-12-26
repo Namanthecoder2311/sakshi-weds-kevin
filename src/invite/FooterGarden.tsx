@@ -1,17 +1,17 @@
 // Closing garden footer:
-// Centered pink-gem lotus jewel, "Save us a dance.", "Tara & Veer", "Back to the beginning",
-// and symmetrical lotus & green parakeet floral border matching the opening doors.
+// Centered Kundan flower jewel, "Save us a dance.", "Tara & Veer", "Back to the beginning",
+// and full-bleed mirrored lotus & green parakeet bottom border matching the opening doors.
 import { COUPLE } from './data';
 import { FadeRise } from './motion';
 import { FloralCorner, LotusMedallion } from './ornaments';
 
 export function FooterGarden({ gardenBorderSrc }: { gardenBorderSrc: string }) {
   return (
-    <footer className="relative overflow-hidden bg-gradient-to-b from-[#faf7f0] via-[#f9eff3] to-[#eef4e5] pt-10 text-center">
-      <FloralCorner flipX className="pointer-events-none absolute top-4 right-0 w-24 opacity-85 sm:right-8 sm:w-28" />
+    <footer className="relative overflow-hidden bg-gradient-to-b from-[#faf7f0] via-[#f5eaeb] to-[#f1ebe2] pt-10 text-center">
+      <FloralCorner flipX className="pointer-events-none absolute top-4 -right-3 w-20 opacity-85 sm:right-8 sm:w-28" />
 
       <FadeRise className="relative z-10 mx-auto max-w-[540px] px-5">
-        <LotusMedallion size={58} className="mx-auto drop-shadow-[0_6px_12px_rgba(95,40,30,0.28)]" />
+        <LotusMedallion size={60} className="mx-auto drop-shadow-[0_6px_12px_rgba(95,40,30,0.28)]" />
 
         <p className="mt-5 font-serif text-[1.22rem] italic text-[#5c594f]">Save us a dance.</p>
 
@@ -20,35 +20,37 @@ export function FooterGarden({ gardenBorderSrc }: { gardenBorderSrc: string }) {
           <span className="font-serif text-[1.25rem] italic text-[#5c594f]">&amp;</span>
           <span className="font-script text-[2.95rem] text-[#9e2152] sm:text-[3.3rem]">{COUPLE.groom}</span>
         </p>
+      </FadeRise>
 
+      {/* Symmetrical Parakeet & Lotus Bottom Garden with "Back to the beginning" nestled above */}
+      <div className="relative mx-auto mt-3 max-w-[540px] overflow-hidden">
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="relative z-20 mt-6 inline-block font-serif text-[0.98rem] text-[#4c4940] underline underline-offset-4 transition hover:text-[#9e2152]"
+          className="relative z-20 mb-2 inline-block font-serif text-[0.98rem] text-[#4c4940] underline underline-offset-4 transition hover:text-[#9e2152]"
         >
           Back to the beginning
         </button>
-      </FadeRise>
 
-      {/* Symmetrical Parakeet & Lotus Bottom Garden Matching the Doors */}
-      <div className="pointer-events-none relative mx-auto mt-2 max-w-[560px] overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[#f9eff3] to-transparent"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#f9eff3] to-transparent sm:w-14"
-          aria-hidden
-        />
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#f9eff3] to-transparent sm:w-14"
-          aria-hidden
-        />
-        <img
-          src={gardenBorderSrc}
-          alt=""
-          className="block w-full object-cover object-bottom opacity-95"
-        />
+        <div className="pointer-events-none relative -mt-8 overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-16 bg-gradient-to-b from-[#f5eaeb] to-transparent"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[#f3eae7] via-[#f3eae7]/75 to-transparent sm:w-24"
+            aria-hidden
+          />
+          <div
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[#f3eae7] via-[#f3eae7]/75 to-transparent sm:w-24"
+            aria-hidden
+          />
+          <img
+            src={gardenBorderSrc}
+            alt=""
+            className="block w-full object-cover object-bottom saturate-[1.08] opacity-95"
+          />
+        </div>
       </div>
     </footer>
   );

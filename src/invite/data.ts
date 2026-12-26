@@ -31,7 +31,6 @@ export const CALENDAR = {
   daysInMonth: 30,
   highlightDay: 22,
   sequenceDays: [10, 18, 22],
-  caption: 'Friday 22 November',
   icsTitle: 'Tara & Veer Wedding — Udaipur',
   icsStart: '20301121T113000',
   icsEnd: '20301122T230000',
@@ -60,8 +59,8 @@ export const CELEBRATIONS: CelebrationItem[] = [
     time: '11:30 am',
     venue: 'The Oberoi Udaivilas',
     tagline: 'Henna and chaat in the garden',
-    curtainColor: '#1a9566',
-    curtainDeep: '#0f6845',
+    curtainColor: '#1b946a',
+    curtainDeep: '#0e6646',
     icon: 'mehndi',
     icsStart: '20301121T113000',
     icsEnd: '20301121T160000',
@@ -73,8 +72,8 @@ export const CELEBRATIONS: CelebrationItem[] = [
     time: '7:00 pm',
     venue: 'The Oberoi Udaivilas',
     tagline: 'Our families have a dance ready for you',
-    curtainColor: '#8d2a8b',
-    curtainDeep: '#5a1659',
+    curtainColor: '#98219b',
+    curtainDeep: '#611068',
     icon: 'sangeet',
     icsStart: '20301121T190000',
     icsEnd: '20301121T233000',
@@ -86,8 +85,8 @@ export const CELEBRATIONS: CelebrationItem[] = [
     time: '9:30 am',
     venue: 'The Oberoi Udaivilas',
     tagline: 'Breakfast and marigold showers',
-    curtainColor: '#d9982c',
-    curtainDeep: '#9e6814',
+    curtainColor: '#d99e2c',
+    curtainDeep: '#9c6b12',
     icon: 'haldi',
     icsStart: '20301122T093000',
     icsEnd: '20301122T123000',
@@ -99,8 +98,8 @@ export const CELEBRATIONS: CelebrationItem[] = [
     time: '5:00 pm',
     venue: 'The Oberoi Udaivilas',
     tagline: 'Seven steps, then dinner by the lake',
-    curtainColor: '#c81c43',
-    curtainDeep: '#890e2b',
+    curtainColor: '#ce1a51',
+    curtainDeep: '#8c0c34',
     icon: 'pheras',
     icsStart: '20301122T170000',
     icsEnd: '20301122T230000',
@@ -115,16 +114,16 @@ export const MOMENTS = [
 
 export const WARDROBE = {
   swatches: [
-    { name: 'Rosewater', color: '#f3cad4', sheen: '#fde8ed' },
-    { name: 'Ivory', color: '#f7f3e8', sheen: '#ffffff' },
-    { name: 'Marigold', color: '#e6b84c', sheen: '#fbe29c' },
-    { name: 'Rani Rose', color: '#c82b64', sheen: '#ea6c98' },
-    { name: 'Lake Jade', color: '#1b898f', sheen: '#4fc3c9' },
+    { name: 'Ivory', color: '#dcd7d2', sheen: '#faf9f7', height: 88 },
+    { name: 'Marigold', color: '#cfa22b', sheen: '#f5dc7b', height: 88 },
+    { name: 'Pistachio', color: '#c8d4cd', sheen: '#f0f5f2', height: 78 },
+    { name: 'Rani Rose', color: '#b5225c', sheen: '#ea6c98', height: 64 },
+    { name: 'Lake Jade', color: '#428388', sheen: '#88c5ca', height: 50 },
   ],
   notes: [
     {
       title: 'In the garden',
-      body: 'Think rosewater and ivory for Mehndi, marigold yellow for Haldi.',
+      body: 'Think pistachio and ivory for Mehndi, marigold yellow for Haldi.',
     },
     {
       title: 'By the lake',
@@ -142,6 +141,7 @@ export const VENUE = {
 
 export const RSVP_COPY = {
   deadline: 'Kindly reply by 31 October 2030',
+  greeting: 'Dear Tara & Veer,',
   celebrations: [
     { id: 'mehndi', label: 'Mehndi', date: '21 Nov' },
     { id: 'sangeet', label: 'Sangeet', date: '21 Nov' },
