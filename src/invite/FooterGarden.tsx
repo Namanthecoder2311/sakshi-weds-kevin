@@ -1,5 +1,5 @@
 // Closing garden footer:
-// Centered pink-gem lotus jewel, "Save us a dance.", "Tara & Veer", "Back to the beginning",
+// Centered pink-gem lotus jewel, "Save us a dance.", "Sakshi & Kevin", "Back to the beginning",
 // and symmetrical lotus & green parakeet floral border matching the opening doors.
 import { COUPLE } from './data';
 import { FadeRise } from './motion';

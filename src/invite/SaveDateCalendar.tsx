@@ -1,22 +1,23 @@
 // "Save the date" section:
-// Soft pistachio-to-mint transition, arched Lake Pichola calendar card with T&V wax seal,
-// animated drawn heart hopping smoothly across days and settling around 22, plus real .ics download.
+// Soft pistachio-to-mint transition, arched Lake Pichola calendar card with S&K wax seal,
+// animated drawn heart hopping smoothly across days and settling around 16, plus real .ics download.
 import { motion, useInView } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { CALENDAR, COUPLE } from './data';
 import { FadeRise } from './motion';
 import { DrawnHeart } from './ornaments';
 
-export function downloadIcs(filename: string, title: string, start: string, end: string, location: string) {
+export function downloadIcs(filename: string, title: string, start: string, end: string | undefined, location: string) {
+  const allDay = !start.includes('T');
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Tara & Veer//Wedding Invitation//EN',
+    'PRODID:-//Sakshi & Kevin//Wedding Invitation//EN',
     'BEGIN:VEVENT',
-    `DTSTART;TZID=Asia/Kolkata:${start}`,
-    `DTEND;TZID=Asia/Kolkata:${end}`,
+    allDay ? `DTSTART;VALUE=DATE:${start}` : `DTSTART;TZID=Asia/Kolkata:${start}`,
+    ...(end ? [`DTEND;TZID=Asia/Kolkata:${end}`] : []),
     `SUMMARY:${title}`,
-    `LOCATION:${location}`,
+    `LOCATION:${location.replace(/,/g, '\\,')}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ].join('\r\n');
@@ -73,14 +74,14 @@ export function SaveDateCalendar({ palaceSrc }: { palaceSrc: string }) {
           >
             {/* Top Watercolor Lake Pichola Arch Header */}
             <div className="relative h-36 overflow-hidden sm:h-40">
-              <img src={palaceSrc} alt="The Oberoi Udaivilas across Lake Pichola" className="h-full w-full object-cover object-center" />
+              <img src={palaceSrc} alt="A palace across the lake" className="h-full w-full object-cover object-center" />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-transparent to-[#fbf9f2]" />
             </div>
 
             {/* Overlapping T&V Crimson-Gold Wax Seal */}
             <div className="relative z-10 -mt-9 flex justify-center">
               <div className="gold-shimmer grid h-14 w-14 place-items-center rounded-full border-2 border-[#e9c46c] bg-[radial-gradient(circle_at_35%_30%,#d42352,#8f0f32_78%)] text-white shadow-[0_6px_14px_rgba(120,15,45,0.45)]">
-                <span className="font-script text-[1.45rem] leading-none tracking-tight">{COUPLE.monogram}</span>
+                <span className="font-script text-[1rem] leading-none tracking-tight">{COUPLE.monogram}</span>
               </div>
             </div>
 
@@ -142,7 +143,7 @@ export function SaveDateCalendar({ palaceSrc }: { palaceSrc: string }) {
         {/* Add to calendar link */}
         <button
           type="button"
-          onClick={() => downloadIcs('Tara-Veer-Wedding.ics', CALENDAR.icsTitle, CALENDAR.icsStart, CALENDAR.icsEnd, CALENDAR.location)}
+          onClick={() => downloadIcs('Sakshi-Kevin-Wedding.ics', CALENDAR.icsTitle, CALENDAR.icsStart, CALENDAR.icsEnd, CALENDAR.location)}
           className="mt-6 inline-block font-serif text-[1.08rem] text-[#3a3832] underline underline-offset-4 transition hover:text-[#9e2152]"
         >
           Add to calendar

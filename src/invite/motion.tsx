@@ -1,4 +1,4 @@
-// Reusable motion helpers and subtle drifting petal particles for the Tara & Veer invitation.
+// Reusable motion helpers and subtle drifting petal particles for the Sakshi & Kevin invitation.
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import type { ReactNode } from 'react';

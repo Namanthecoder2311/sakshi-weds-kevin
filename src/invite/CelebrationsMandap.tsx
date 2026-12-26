@@ -1,6 +1,6 @@
 // "The celebrations" section:
 // Lake Pichola peacock-teal water backdrop with shimmering horizontal ripples and
-// 4 ornate Rajasthani jharokha mandap pavilions whose dotted silk curtains roll upward on scroll.
+// ornate Rajasthani jharokha mandap pavilions whose dotted silk curtains roll upward on scroll.
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { CELEBRATIONS, type CelebrationItem } from './data';
@@ -50,11 +50,11 @@ function MandapCard({ item, index }: { item: CelebrationItem; index: number }) {
               type="button"
               onClick={() =>
                 downloadIcs(
-                  `Tara-Veer-${item.id}.ics`,
-                  `${item.name} — Tara & Veer`,
+                  `Sakshi-Kevin-${item.id}.ics`,
+                  `${item.name} — Sakshi & Kevin`,
                   item.icsStart,
                   item.icsEnd,
-                  item.venue + ', Udaipur',
+                  item.venue + ', Mumbai',
                 )
               }
               className="mt-4 inline-block font-serif text-[0.98rem] text-[#45423a] underline underline-offset-4 transition hover:text-[#9e2152]"

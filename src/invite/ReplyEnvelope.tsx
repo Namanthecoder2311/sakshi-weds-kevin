@@ -11,12 +11,9 @@ export function ReplyEnvelope() {
   const [name, setName] = useState('');
   const [attending, setAttending] = useState<'yes' | 'no'>('yes');
   const [guests, setGuests] = useState(1);
-  const [events, setEvents] = useState<Record<string, boolean>>({
-    mehndi: true,
-    sangeet: true,
-    haldi: true,
-    pheras: true,
-  });
+  const [events, setEvents] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(RSVP_COPY.celebrations.map((c) => [c.id, true])),
+  );
   const [wish, setWish] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
 
@@ -25,8 +22,8 @@ export function ReplyEnvelope() {
   const chosenList = RSVP_COPY.celebrations.filter((c) => events[c.id]).map((c) => c.label);
   const previewText =
     attending === 'yes'
-      ? `Namaste! ${name.trim() || 'Guest'} will gladly join Tara & Veer's celebrations in Udaipur (${guests} ${guests === 1 ? 'guest' : 'guests'}).\nEvents: ${chosenList.join(', ') || 'None selected'}${wish.trim() ? `\nWish: "${wish.trim()}"` : ''}`
-      : `With love, ${name.trim() || 'Guest'} won't be able to attend in person, sending warmest blessings to Tara & Veer.${wish.trim() ? `\nWish: "${wish.trim()}"` : ''}`;
+      ? `Jai Jinendra! ${name.trim() || 'Guest'} will gladly join Sakshi & Kevin's celebrations in Mumbai (${guests} ${guests === 1 ? 'guest' : 'guests'}).\nEvents: ${chosenList.join(', ') || 'None selected'}${wish.trim() ? `\nWish: "${wish.trim()}"` : ''}`
+      : `With love, ${name.trim() || 'Guest'} won't be able to attend in person, sending warmest blessings to Sakshi & Kevin.${wish.trim() ? `\nWish: "${wish.trim()}"` : ''}`;
 
   return (
     <section id="reply" className="relative overflow-hidden py-16 sm:py-22">
@@ -158,7 +155,7 @@ export function ReplyEnvelope() {
                           type="checkbox"
                           checked={!!events[c.id]}
                           onChange={() => toggleEvent(c.id)}
-                          className="mt-1 h-4 w-4 accent-[#9e2152]"
+                          className="mt-1 h-4 w-4 shrink-0 accent-[#9e2152]"
                         />
                         <span className="leading-tight">
                           <span className="block text-[1.04rem]">{c.label}</span>
@@ -176,7 +173,7 @@ export function ReplyEnvelope() {
                     rows={2}
                     value={wish}
                     onChange={(e) => setWish(e.target.value)}
-                    placeholder="Write a warm note for Tara & Veer"
+                    placeholder="Write a warm note for Sakshi & Kevin"
                     className="mt-2 w-full resize-none border-y border-[#d4cbb8] bg-transparent py-2 font-serif text-[1.02rem] leading-relaxed text-[#2f302c] placeholder:text-[#aba494] focus:border-[#9e2152] focus:outline-none"
                   />
                 </label>
@@ -190,7 +187,7 @@ export function ReplyEnvelope() {
                     Preview reply
                   </button>
                   <p className="mt-2.5 font-sans text-[0.76rem] text-[#6e6a60]">
-                    Preview only. Your reply will not be sent.
+                    Check your reply, then share it on WhatsApp.
                   </p>
                 </div>
               </div>

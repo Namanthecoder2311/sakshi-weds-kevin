@@ -1,4 +1,4 @@
-// Tara & Veer — Udaipur Palace & Floral Swing Wedding Invitation
+// Sakshi & Kevin — Udaipur Palace & Floral Swing Wedding Invitation
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { NAV_SECTIONS } from './invite/data';

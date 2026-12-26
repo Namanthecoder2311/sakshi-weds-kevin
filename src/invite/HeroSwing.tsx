@@ -29,7 +29,7 @@ export function HeroSwing({
           {wideSrc && <source media="(min-width: 768px)" srcSet={wideSrc} />}
           <img
             src={portraitSrc}
-            alt="Bride and groom on a floral swing overlooking Lake Pichola, Udaipur"
+            alt="Bride and groom on a floral swing beside a lake"
             className="h-full w-full object-cover object-bottom md:object-center"
           />
         </picture>
@@ -57,12 +57,12 @@ export function HeroSwing({
           {INVITE_TEXT.blessingHero}
         </p>
 
-        <h1 className="mt-2.5 flex items-baseline justify-center gap-2.5 leading-none">
-          <span className="font-serif text-[3.3rem] font-normal tracking-tight text-[#2f302c] sm:text-[4.2rem]">
+        <h1 className="mt-2.5 flex items-baseline justify-center gap-1.5 leading-none sm:gap-2">
+          <span className="font-serif text-[2.6rem] font-normal tracking-tight text-[#2f302c] sm:text-[3.25rem]">
             {COUPLE.bride}
           </span>
-          <span className="font-serif text-[1.5rem] italic text-[#5c594f] sm:text-[1.8rem]">&amp;</span>
-          <span className="font-script text-[3.9rem] text-[#9e2152] sm:text-[5rem]">{COUPLE.groom}</span>
+          <span className="font-serif text-[1.25rem] italic text-[#5c594f] sm:text-[1.5rem]">&amp;</span>
+          <span className="font-script text-[3.05rem] text-[#9e2152] sm:text-[3.85rem]">{COUPLE.groom}</span>
         </h1>
 
         <p className="mt-2 font-serif text-[1.08rem] tracking-wide text-[#49463e] sm:text-[1.22rem]">

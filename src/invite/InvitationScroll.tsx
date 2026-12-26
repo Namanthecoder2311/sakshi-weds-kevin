@@ -61,10 +61,10 @@ export function InvitationScroll() {
                 transition={{ duration: 0.65, delay: 0.35 }}
               >
                 <p className="font-serif text-[1.15rem] leading-[1.6] italic text-[#47453e] sm:text-[1.24rem]">
-                  Dear family and friends,
+                  {INVITE_TEXT.greeting}
                 </p>
                 <p className="mt-2 whitespace-pre-line font-serif text-[1.15rem] leading-[1.62] text-[#3a3832] sm:text-[1.22rem]">
-                  Join us by Lake Pichola for two days of music and laughter. We&apos;d love your blessings as we take our pheras.
+                  {INVITE_TEXT.scrollMessage}
                 </p>
 
                 <div className="mx-auto my-6 h-px w-[78%] bg-[#d9c9a6]" />
