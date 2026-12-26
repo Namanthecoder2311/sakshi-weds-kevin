@@ -23,6 +23,7 @@ import momentMehndi from './assets/tara-veer/moment-mehndi.webp';
 import swingHero from './assets/tara-veer/swing-hero.webp';
 import swingWide from './assets/tara-veer/swing-wide.webp';
 import udaipurPalace from './assets/tara-veer/udaipur-palace.webp';
+import venueUdaipur from './assets/tara-veer/venue-udaipur.webp';
 
 const MUSIC_SRC = '/vela-milan-ni-5.mp3';
 
@@ -84,7 +85,7 @@ export default function App() {
       <CelebrationsMandap />
       <LittleMoments photos={{ mehndi: momentMehndi, hair: momentHair, knot: momentKnot }} />
       <DressCodeSwatches />
-      <VenueUdaipur palaceSrc={udaipurPalace} />
+      <VenueUdaipur palaceSrc={venueUdaipur} />
       <ReplyEnvelope />
       <FooterGarden gardenBorderSrc={gardenFooter} />
 

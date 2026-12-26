@@ -17,7 +17,7 @@ function MomentRing({
   corner: 'left' | 'right';
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.42 });
+  const inView = useInView(ref, { once: true, amount: 0.25 });
 
   return (
     <div ref={ref} className="mx-auto flex flex-col items-center">

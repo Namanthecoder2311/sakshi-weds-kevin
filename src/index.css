@@ -26,16 +26,16 @@
 .paper-grain {
   background-color: #faf7f0;
   background-image:
-    radial-gradient(900px 600px at 15% 10%, rgba(235, 244, 224, 0.7), transparent 65%),
-    radial-gradient(800px 550px at 85% 40%, rgba(248, 228, 234, 0.45), transparent 65%),
-    radial-gradient(circle at 1px 1px, rgba(120, 110, 90, 0.045) 1px, transparent 1.2px);
+    radial-gradient(900px 600px at 15% 10%, rgba(235, 244, 224, 0.72), transparent 65%),
+    radial-gradient(800px 550px at 85% 40%, rgba(248, 228, 234, 0.48), transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(120, 110, 90, 0.04) 1px, transparent 1.1px);
   background-size: auto, auto, 4px 4px;
 }
 
 /* Section heading with charcoal serif + rani-magenta italic second word */
 .heading-pair {
   font-family: var(--font-serif);
-  font-size: clamp(2rem, 6.2vw, 2.85rem);
+  font-size: clamp(2.15rem, 6.8vw, 2.95rem);
   font-weight: 500;
   line-height: 1.15;
   color: #2f302c;
@@ -47,20 +47,28 @@
   font-weight: 500;
 }
 
-/* Lake Pichola teal gradient & horizontal water shimmer ripples */
+/* Lake Pichola peacock-teal gradient & horizontal water shimmer ripples */
 .lake-section {
-  background: linear-gradient(180deg, #eff6f2 0%, #9cd4cf 6%, #1b939f 14%, #0f7d8b 82%, #cbe5df 94%, #faf7f0 100%);
+  background: linear-gradient(
+    180deg,
+    #edf6f1 0%,
+    #bbe2dd 5%,
+    #1996a4 12%,
+    #0e8595 83%,
+    #a8dad6 93%,
+    #f9eff3 100%
+  );
 }
 .water-ripples {
   height: 28px;
   background-image: repeating-linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.34) 0px,
-    rgba(255, 255, 255, 0.34) 1.5px,
-    transparent 1.5px,
+    rgba(255, 255, 255, 0.36) 0px,
+    rgba(255, 255, 255, 0.36) 1.4px,
+    transparent 1.4px,
     transparent 6px
   );
-  mask-image: radial-gradient(ellipse 64% 85% at 50% 45%, #000 30%, transparent 95%);
+  mask-image: radial-gradient(ellipse 68% 85% at 50% 45%, #000 28%, transparent 94%);
   animation: ripple-drift 4.2s ease-in-out infinite alternate;
 }
 @keyframes ripple-drift {
@@ -70,8 +78,19 @@
 
 /* Dotted silk curtain texture on celebration mandaps & RSVP envelope */
 .silk-dots {
-  background-image: radial-gradient(circle, rgba(255, 240, 198, 0.72) 1.4px, transparent 1.6px);
+  background-image: radial-gradient(circle, rgba(255, 240, 198, 0.72) 1.35px, transparent 1.5px);
   background-size: 16px 18px;
+}
+
+/* Horizontal silk slub weave sheen across swatch ribbons */
+.silk-swatch-weave {
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0px,
+    rgba(255, 255, 255, 0.14) 1px,
+    transparent 1px,
+    transparent 4px
+  );
 }
 
 /* Airmail diagonal red & emerald stripe border on RSVP letter card */
@@ -79,13 +98,13 @@
   background: repeating-linear-gradient(
     -55deg,
     #b62044 0px,
-    #b62044 9px,
-    #faf8f3 9px,
-    #faf8f3 17px,
-    #1c7c54 17px,
-    #1c7c54 26px,
-    #faf8f3 26px,
-    #faf8f3 34px
+    #b62044 8px,
+    #faf8f3 8px,
+    #faf8f3 15px,
+    #1c7c54 15px,
+    #1c7c54 23px,
+    #faf8f3 23px,
+    #faf8f3 30px
   );
 }
 
@@ -95,11 +114,11 @@
   animation: swatch-sway 4.4s ease-in-out infinite alternate;
 }
 @keyframes swatch-sway {
-  from { transform: rotate(-1.8deg); }
-  to { transform: rotate(1.8deg); }
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(1.5deg); }
 }
 
-/* Subtle gold metallic sheen sweep on key buttons & seals */
+/* Subtle gold metallic sheen sweep on key seals & buttons */
 .gold-shimmer {
   position: relative;
   overflow: hidden;
@@ -118,13 +137,22 @@
   88%, 100% { transform: translateX(125%); }
 }
 
-/* Circular gold beaded frame for Little moments */
+/* Double beaded champagne-gold circular medallion frame for Little moments */
 .beaded-gold-ring {
-  border: 5px solid #e6c989;
+  border: 6px solid #e7d4ab;
   box-shadow:
-    inset 0 0 0 2px #fff8e4,
-    0 0 0 1.5px #b88a34,
-    0 18px 38px -18px rgba(70, 50, 25, 0.42);
+    inset 0 0 0 2px #c29542,
+    0 0 0 1.5px #b98b37,
+    0 18px 36px -18px rgba(70, 50, 25, 0.36);
+}
+.beaded-gold-ring::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  border: 2px dotted rgba(164, 114, 28, 0.85);
+  pointer-events: none;
+  z-index: 25;
 }
 
 /* Music halo pulse */

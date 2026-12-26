@@ -1,6 +1,6 @@
 // "The celebrations" section:
 // Lake Pichola peacock-teal water backdrop with shimmering horizontal ripples and
-// ornate Rajasthani jharokha mandap pavilions whose dotted silk curtains roll upward on scroll.
+// ornate Rajasthani chhatri mandap pavilions whose dotted silk curtains roll upward on scroll.
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { CELEBRATIONS, type CelebrationItem } from './data';
@@ -10,32 +10,45 @@ import { downloadIcs } from './SaveDateCalendar';
 
 function MandapCard({ item, index }: { item: CelebrationItem; index: number }) {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.45 });
+  const inView = useInView(ref, { once: true, amount: 0.35 });
 
   return (
     <div ref={ref} className="relative mx-auto w-full max-w-[390px]">
-      {/* Ornate Jharokha Roof Crown */}
-      <MandapCrown className="relative z-20 -mb-2.5 w-full" />
+      {/* Delicate exterior vine accents on alternating sides */}
+      {index === 0 && (
+        <FloralCorner className="pointer-events-none absolute top-28 -left-4 z-0 w-20 opacity-75" />
+      )}
+      {index === 1 && (
+        <FloralCorner flipX className="pointer-events-none absolute top-24 -right-4 z-0 w-20 opacity-75" />
+      )}
+      {index === 2 && (
+        <FloralCorner className="pointer-events-none absolute top-24 -left-4 z-0 w-20 opacity-75" />
+      )}
+
+      {/* Ornate Hand-Painted Jharokha Mandap Canopy */}
+      <MandapCrown className="relative z-20 -mb-7 w-full" />
 
       {/* Golden-Pillared Pavilion Body */}
-      <div className="relative z-10 mx-auto w-[86%] border-x-[7px] border-b-[7px] border-[#ddb15d] bg-[#fdfaf2] shadow-[0_22px_40px_-16px_rgba(7,44,50,0.55)]">
-        {/* Left & Right subtle inner pillar highlight */}
-        <div className="pointer-events-none absolute inset-y-0 -left-[7px] w-[7px] bg-gradient-to-r from-[#fff3c2] via-[#dca33d] to-[#9b6515]" aria-hidden />
-        <div className="pointer-events-none absolute inset-y-0 -right-[7px] w-[7px] bg-gradient-to-r from-[#9b6515] via-[#dca33d] to-[#fff3c2]" aria-hidden />
-
-        {/* Subtle hanging red-gold side tassels on the upper corners */}
-        <span className="pointer-events-none absolute top-0 left-1.5 z-30 h-6 w-2 rounded-b-full bg-gradient-to-b from-[#d32050] to-[#f4ca68]" aria-hidden />
-        <span className="pointer-events-none absolute top-0 right-1.5 z-30 h-6 w-2 rounded-b-full bg-gradient-to-b from-[#d32050] to-[#f4ca68]" aria-hidden />
+      <div className="relative z-10 mx-auto w-[84%] border-x-[8px] border-b-[8px] border-[#ddb15d] bg-[#fdfaf2] shadow-[0_24px_44px_-16px_rgba(7,44,50,0.58)]">
+        {/* Left & Right sandstone-gold pillar bevels */}
+        <div
+          className="pointer-events-none absolute inset-y-0 -left-[8px] w-[8px] bg-gradient-to-r from-[#fff3c2] via-[#dca33d] to-[#9b6515]"
+          aria-hidden
+        />
+        <div
+          className="pointer-events-none absolute inset-y-0 -right-[8px] w-[8px] bg-gradient-to-r from-[#9b6515] via-[#dca33d] to-[#fff3c2]"
+          aria-hidden
+        />
 
         {/* Interior Event Card */}
-        <div className="relative overflow-hidden px-5 pt-9 pb-8 text-center">
-          {/* Subtle inner paper glow */}
-          <div className="pointer-events-none absolute inset-2 border border-[#eadbbf]" aria-hidden />
+        <div className="relative flex min-h-[268px] flex-col justify-center overflow-hidden px-5 pt-10 pb-8 text-center">
+          {/* Subtle inner paper hairline */}
+          <div className="pointer-events-none absolute inset-2.5 border border-[#eadbbf]" aria-hidden />
 
           <div className="relative z-0">
             <EventIcon type={item.icon} className="mx-auto h-7 w-7 text-[#5e5652]" />
 
-            <h3 className="mt-1.5 font-script text-[2.95rem] leading-none text-[#9e2152] sm:text-[3.2rem]">
+            <h3 className="mt-1.5 font-script text-[3rem] leading-none text-[#9e2152] sm:text-[3.25rem]">
               {item.name}
             </h3>
 
@@ -43,7 +56,7 @@ function MandapCard({ item, index }: { item: CelebrationItem; index: number }) {
               {item.date} <span className="mx-1 text-[0.75em] text-[#9e2152]">◆</span> {item.time}
             </p>
 
-            <p className="mt-3 font-serif text-[1.22rem] text-[#2f302c]">{item.venue}</p>
+            <p className="mt-3.5 font-serif text-[1.22rem] text-[#2f302c]">{item.venue}</p>
             <p className="mt-0.5 font-serif text-[1.04rem] italic text-[#5e5a50]">{item.tagline}</p>
 
             <button
@@ -54,7 +67,7 @@ function MandapCard({ item, index }: { item: CelebrationItem; index: number }) {
                   `${item.name} — Sakshi & Kevin`,
                   item.icsStart,
                   item.icsEnd,
-                  item.venue + ', Mumbai',
+                  `${item.venue}, Mumbai`,
                 )
               }
               className="mt-4 inline-block font-serif text-[0.98rem] text-[#45423a] underline underline-offset-4 transition hover:text-[#9e2152]"
@@ -63,26 +76,26 @@ function MandapCard({ item, index }: { item: CelebrationItem; index: number }) {
             </button>
           </div>
 
-          {/* Rolling Silk Curtain Overlay (starts closed with gold trim & jewel medallion, rolls up on scroll) */}
+          {/* Rolling Dotted Silk Curtain Overlay */}
           <motion.div
-            className="silk-dots absolute inset-0 z-20 flex flex-col items-center justify-center border-x-2 border-b-[3px] border-[#e7c36a] shadow-[0_10px_24px_rgba(0,0,0,0.28)]"
+            className="silk-dots absolute inset-0 z-20 flex flex-col items-center justify-center border-x-2 border-b-[3px] border-[#e7c36a] shadow-[0_10px_24px_rgba(0,0,0,0.3)]"
             style={{
               backgroundColor: item.curtainColor,
-              backgroundImage: `radial-gradient(circle, rgba(255, 240, 198, 0.72) 1.3px, transparent 1.5px), linear-gradient(180deg, ${item.curtainDeep} 0%, ${item.curtainColor} 45%, ${item.curtainDeep} 100%)`,
-              backgroundSize: '16px 18px, 100% 100%',
+              backgroundImage: `radial-gradient(circle, rgba(255, 240, 198, 0.72) 1.3px, transparent 1.5px), repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 4px), linear-gradient(90deg, ${item.curtainDeep} 0%, ${item.curtainColor} 18%, ${item.curtainColor} 82%, ${item.curtainDeep} 100%)`,
+              backgroundSize: '16px 18px, 100% 100%, 100% 100%',
             }}
             initial={{ y: '0%' }}
             animate={inView ? { y: '-102%' } : { y: '0%' }}
-            transition={{ duration: 1.08, delay: 0.12 + (index === 0 ? 0.05 : 0), ease: [0.35, 0.05, 0.25, 1] }}
+            transition={{ duration: 1.08, delay: 0.1 + (index === 0 ? 0.05 : 0), ease: [0.35, 0.05, 0.25, 1] }}
           >
             <div className="pointer-events-none absolute inset-2 border border-[#f5da8b]/45" aria-hidden />
-            <LotusMedallion size={58} className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]" />
+            <LotusMedallion size={64} className="drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)]" />
           </motion.div>
         </div>
       </div>
 
       {/* Shimmering Lake Water Ripples under each Pavilion */}
-      <div className="water-ripples mx-auto mt-3 w-[84%]" aria-hidden />
+      <div className="water-ripples mx-auto mt-3 w-[82%]" aria-hidden />
     </div>
   );
 }
@@ -90,6 +103,8 @@ function MandapCard({ item, index }: { item: CelebrationItem; index: number }) {
 export function CelebrationsMandap() {
   return (
     <section id="celebrations" className="lake-section relative overflow-hidden pt-4 pb-24">
+      <FloralCorner className="pointer-events-none absolute top-4 -left-4 w-24 opacity-85 sm:left-6 sm:w-28" />
+
       <div className="mx-auto max-w-[560px] px-4 text-center">
         <FadeRise>
           <h2 className="heading-pair">
@@ -98,24 +113,13 @@ export function CelebrationsMandap() {
         </FadeRise>
 
         <div className="relative mt-10 space-y-14 sm:space-y-16">
-          {CELEBRATIONS.map((item, i) => (
-            <div key={item.id} className="relative">
-              {i % 2 === 1 && (
-                <FloralCorner
-                  flipX
-                  className="pointer-events-none absolute -top-2 -right-4 z-0 w-24 opacity-80 sm:-right-8 sm:w-28"
-                />
-              )}
-              {i % 2 === 0 && i > 0 && (
-                <FloralCorner
-                  className="pointer-events-none absolute -top-2 -left-4 z-0 w-24 opacity-80 sm:-left-8 sm:w-28"
-                />
-              )}
-              <MandapCard item={item} index={i} />
-            </div>
+          {CELEBRATIONS.map((c, idx) => (
+            <MandapCard key={c.id} item={c} index={idx} />
           ))}
         </div>
       </div>
+
+      <FloralCorner flipX className="pointer-events-none absolute right-0 bottom-8 w-24 opacity-80 sm:right-6 sm:w-28" />
     </section>
   );
 }
