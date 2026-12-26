@@ -1,7 +1,8 @@
 // Bespoke storybook vector ornaments matching Video-20580.mp4:
 // Hanging floral chandelier latkans, lantern sconce, pink-and-gold lotus motif,
 // marigold-lotus vine horizontal divider, ornate scalloped album frame + tassels,
-// jharokha countdown card with silk tassels, yellow marigold toran with bells, and flying dove.
+// jharokha countdown card with 3D digit flip & silk tassels, yellow marigold toran, and flying dove.
+import { AnimatePresence, motion } from 'framer-motion';
 
 export function VineLotusDivider({ className = '' }: { className?: string }) {
   return (
@@ -165,7 +166,7 @@ export function MarigoldToran({ className = '' }: { className?: string }) {
   );
 }
 
-/** Ornate Rajasthani Jharokha Card Frame with hanging silk tassels for Countdown units & Album thumbnails. */
+/** Ornate Rajasthani Jharokha Card Frame with hanging silk tassels and 3D flip digits. */
 export function JharokhaCountdownFrame({
   value,
   label,
@@ -175,6 +176,7 @@ export function JharokhaCountdownFrame({
   label: string;
   delayIndex?: number;
 }) {
+  const formatted = String(value).padStart(2, '0');
   return (
     <div
       className="charm-sway relative flex flex-col items-center"
@@ -185,12 +187,26 @@ export function JharokhaCountdownFrame({
       <span className="-mt-1 h-2 w-2 rounded-full border border-[#966618] bg-[#f8dc8a]" />
 
       {/* Jharokha Arch Card */}
-      <div className="relative -mt-0.5 flex h-[96px] w-[72px] flex-col items-center justify-center rounded-t-[36px] rounded-b-md border-[3px] border-[#df9753] bg-gradient-to-b from-[#fffaf6] to-[#fdf3f7] p-1 shadow-[0_12px_22px_-12px_rgba(90,40,60,0.45)] sm:h-[108px] sm:w-[82px]">
+      <div
+        className="relative -mt-0.5 flex h-[96px] w-[72px] flex-col items-center justify-center rounded-t-[36px] rounded-b-md border-[3px] border-[#df9753] bg-gradient-to-b from-[#fffaf6] to-[#fdf3f7] p-1 shadow-[0_12px_22px_-12px_rgba(90,40,60,0.45)] sm:h-[108px] sm:w-[82px]"
+        style={{ perspective: '420px' }}
+      >
         {/* Outer floral border glaze */}
         <div className="pointer-events-none absolute inset-0 rounded-t-[33px] rounded-b-sm border border-[#e0577c]/75" />
-        <span className="font-serif text-[1.65rem] leading-none font-semibold text-[#5a223b] sm:text-[1.85rem]">
-          {String(value).padStart(2, '0')}
-        </span>
+        <div className="relative flex h-8 w-full items-center justify-center overflow-hidden">
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span
+              key={formatted}
+              initial={{ y: -14, opacity: 0, rotateX: 55 }}
+              animate={{ y: 0, opacity: 1, rotateX: 0 }}
+              exit={{ y: 14, opacity: 0, rotateX: -55 }}
+              transition={{ duration: 0.34, ease: [0.22, 0.8, 0.28, 1] }}
+              className="block font-serif text-[1.65rem] leading-none font-semibold text-[#5a223b] sm:text-[1.85rem]"
+            >
+              {formatted}
+            </motion.span>
+          </AnimatePresence>
+        </div>
         <span className="mt-1 font-sans text-[0.55rem] font-medium tracking-[0.16em] text-[#7a636d] uppercase">
           {label}
         </span>

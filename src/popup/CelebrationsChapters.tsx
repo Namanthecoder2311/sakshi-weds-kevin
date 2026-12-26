@@ -1,7 +1,7 @@
 // Sections 2 & 3: "Our Celebrations — A story in four chapters" +
-// 4 hinged 3D pop-up chapter cards (1 Mehndi, 2 Haldi, 3 Sangeet, 4 Wedding) whose embossed pink
-// jharokha book covers swing open like real storybook pages as you scroll down.
-import { motion, useInView } from 'framer-motion';
+// 4 scroll-scrubbed 3D hinged chapter book covers (`CHAPTER 1..4`) that physically swing open
+// around their left spine as you scroll into view, followed by staggered detail reveals inside each chapter.
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { CHAPTERS, type ChapterItem } from './data';
 import { HangingLantern } from './ornaments';
@@ -23,7 +23,6 @@ function ChapterSceneArtwork({
           className="mx-auto h-full w-full object-cover object-center opacity-95"
           style={{ maskImage: 'radial-gradient(ellipse 76% 74% at 50% 56%, #000 50%, transparent 100%)' }}
         />
-        {/* Marigold streamers & perched green parakeet */}
         <svg viewBox="0 0 360 80" className="pointer-events-none absolute inset-x-0 top-0 w-full" aria-hidden>
           {[34, 62, 298, 326].map((x) => (
             <g key={x}>
@@ -33,7 +32,6 @@ function ChapterSceneArtwork({
               ))}
             </g>
           ))}
-          {/* Swing with green parakeet */}
           <line x1="166" y1="0" x2="166" y2="34" stroke="#9e6d22" strokeWidth="1.1" />
           <line x1="194" y1="0" x2="194" y2="34" stroke="#9e6d22" strokeWidth="1.1" />
           <rect x="160" y="34" width="40" height="3.5" rx="1.5" fill="#9e6d22" />
@@ -55,7 +53,6 @@ function ChapterSceneArtwork({
           className="mx-auto h-full w-full object-cover object-top opacity-92"
           style={{ maskImage: 'radial-gradient(ellipse 80% 82% at 50% 52%, #000 54%, transparent 100%)' }}
         />
-        {/* Festive yellow Haldi chhatri umbrellas & marigold garlands */}
         <svg viewBox="0 0 360 90" className="pointer-events-none absolute inset-x-0 top-0 w-full" aria-hidden>
           {[75, 285].map((cx) => (
             <g key={cx}>
@@ -89,7 +86,6 @@ function ChapterSceneArtwork({
           className="mx-auto h-full w-full object-cover object-center opacity-95"
           style={{ maskImage: 'radial-gradient(ellipse 84% 84% at 50% 50%, #000 58%, transparent 100%)' }}
         />
-        {/* Glowing violet/gold fairy curtain lights */}
         <svg viewBox="0 0 360 90" className="pointer-events-none absolute inset-x-0 top-0 w-full" aria-hidden>
           <path d="M0 0 H360 L330 42 Q180 18 30 42 Z" fill="rgba(130, 74, 152, 0.25)" />
           {Array.from({ length: 11 }, (_, i) => {
@@ -128,11 +124,27 @@ function ChapterCard({
   chapter: ChapterItem;
   photos: { mehndi: string; haldi: string; sangeet: string; wedding: string };
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.3 });
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Scroll-scrubbed progress as the chapter card rises from the bottom to upper-middle of the screen
+  const { scrollYProgress } = useScroll({
+    target: cardRef,
+    offset: ['start 94%', 'start 18%'],
+  });
+
+  // Cover physically folds open in 3D from 0deg -> -128deg right under the user's scroll!
+  const coverRotateY = useTransform(scrollYProgress, [0.15, 0.84], [0, -128]);
+  const coverOpacity = useTransform(scrollYProgress, [0.72, 0.96], [1, 0]);
+  const innerPageRotateY = useTransform(scrollYProgress, [0.22, 0.88], [0, -112]);
+  const innerPageOpacity = useTransform(scrollYProgress, [0.76, 0.98], [0.95, 0]);
+
+  // Inside text lines rise cleanly into crisp focus once the book cover clears
+  const artY = useTransform(scrollYProgress, [0.35, 0.95], [16, 0]);
+  const contentOpacity = useTransform(scrollYProgress, [0.55, 0.96], [0, 1]);
+  const contentY = useTransform(scrollYProgress, [0.55, 0.98], [16, 0]);
 
   return (
-    <div ref={ref} className="relative mx-auto w-full max-w-[388px]">
+    <div ref={cardRef} className="relative mx-auto w-full max-w-[388px]">
       {/* Vine thread & numbered gold medallion */}
       <div className="flex flex-col items-center">
         <svg viewBox="0 0 40 54" className="h-12 w-10 text-[#6e5d53]" fill="none" aria-hidden>
@@ -145,7 +157,7 @@ function ChapterCard({
         </div>
       </div>
 
-      {/* 3D Folding Book Stage */}
+      {/* 3D Scroll-Driven Folding Book Stage */}
       <div className="relative mt-4" style={{ perspective: '1600px' }}>
         {/* Inner Open Storybook Page Card */}
         <div className="relative overflow-hidden rounded-sm border border-[#e3cad4] bg-[#fffbfd] p-2 shadow-[0_24px_46px_-22px_rgba(88,36,58,0.34)]">
@@ -153,9 +165,11 @@ function ChapterCard({
           <div className="pointer-events-none absolute inset-y-1 right-0 w-1.5 border-l border-[#ead8df] bg-[repeating-linear-gradient(90deg,#f5ebf0_0px,#fff_2px)]" />
 
           <div className="relative overflow-hidden border border-[#dfc0ca] bg-[#fffdfe] pb-7 text-center">
-            <ChapterSceneArtwork id={chapter.id} photos={photos} />
+            <motion.div style={{ y: artY }}>
+              <ChapterSceneArtwork id={chapter.id} photos={photos} />
+            </motion.div>
 
-            <div className="relative z-10 -mt-2 px-5">
+            <motion.div className="relative z-10 -mt-2 px-5" style={{ opacity: contentOpacity, y: contentY }}>
               <h3 className="font-script text-[2.7rem] leading-none text-[#8b1c4c] sm:text-[2.95rem]">
                 {chapter.title}
               </h3>
@@ -180,19 +194,33 @@ function ChapterCard({
               >
                 <span>📍</span> VIEW ON MAP
               </a>
-            </div>
+            </motion.div>
           </div>
         </div>
 
-        {/* Hinged Embossed Pink Jharokha Book Cover Flap (swings left in 3D on scroll) */}
+        {/* Turning White Paper Sheet Behind the Pink Book Cover (creates multi-page depth!) */}
         <motion.div
-          className="pointer-events-none absolute inset-0 z-20 origin-left overflow-hidden rounded-sm border-2 border-[#dca9be] bg-gradient-to-br from-[#efd0dc] via-[#e3bacb] to-[#d49fb4] p-4 shadow-[12px_18px_36px_rgba(70,28,45,0.35)]"
-          style={{ transformStyle: 'preserve-3d', backfaceVisibility: 'hidden' }}
-          initial={{ rotateY: 0, opacity: 1 }}
-          animate={inView ? { rotateY: -108, opacity: 0 } : { rotateY: 0, opacity: 1 }}
-          transition={{ duration: 1.15, delay: 0.15, ease: [0.35, 0.05, 0.25, 1] }}
+          className="pointer-events-none absolute inset-1 z-20 origin-left rounded-xs border border-[#ecd9e2] bg-gradient-to-r from-[#f8edf2] via-[#fffdfd] to-[#f4e5ec] shadow-xl"
+          style={{
+            rotateY: innerPageRotateY,
+            opacity: innerPageOpacity,
+            transformStyle: 'preserve-3d',
+            backfaceVisibility: 'hidden',
+          }}
+          aria-hidden
+        />
+
+        {/* Hinged Embossed Pink Jharokha Book Cover Flap (swings left continuously with scroll) */}
+        <motion.div
+          className="pointer-events-none absolute inset-0 z-30 origin-left overflow-hidden rounded-sm border-2 border-[#dca9be] bg-gradient-to-br from-[#efd0dc] via-[#e3bacb] to-[#d49fb4] p-4 shadow-[12px_18px_36px_rgba(70,28,45,0.35)]"
+          style={{
+            rotateY: coverRotateY,
+            opacity: coverOpacity,
+            transformStyle: 'preserve-3d',
+            backfaceVisibility: 'hidden',
+          }}
+          aria-hidden
         >
-          {/* Embossed inner jharokha window */}
           <div className="flex h-full w-full flex-col items-center justify-center rounded-t-[140px] rounded-b-md border-2 border-[#f8e7ee]/85 bg-gradient-to-b from-[#fdf9fb] to-[#f7ecf1] p-6 text-center shadow-inner">
             <span className="font-sans text-[0.7rem] font-medium tracking-[0.24em] text-[#7c4d5e]">
               {chapter.chapterLabel}
@@ -214,24 +242,29 @@ export function CelebrationsChapters({
 }) {
   return (
     <section id="celebrations" className="relative overflow-hidden py-10 sm:py-16">
-      {/* Side brass fairy lanterns */}
       <div className="pointer-events-none mx-auto flex max-w-[480px] justify-between px-4" aria-hidden>
         <HangingLantern className="w-10 opacity-90 sm:w-12" />
         <HangingLantern className="w-10 opacity-90 sm:w-12" />
       </div>
 
       <div className="mx-auto -mt-12 max-w-[540px] px-5 text-center">
-        <h2 className="font-script text-[2.8rem] leading-none text-[#6e4635] sm:text-[3.2rem]">
+        <motion.h2
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65 }}
+          className="font-script text-[2.8rem] leading-none text-[#6e4635] sm:text-[3.2rem]"
+        >
           Our Celebrations
-        </h2>
+        </motion.h2>
         <p className="mt-1 font-serif text-[1.06rem] italic text-[#7a616b]">A story in four chapters</p>
 
         {/* Framed Watercolor Couple Intro Card */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, scale: 0.94, rotateX: 12 }}
+          whileInView={{ opacity: 1, scale: 1, rotateX: 0 }}
           viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.78, ease: [0.22, 0.8, 0.28, 1] }}
           className="relative mx-auto mt-6 max-w-[336px] border border-[#dcc2a8] bg-[#fffdfe] p-1.5 shadow-[0_20px_44px_-22px_rgba(90,45,60,0.3)]"
         >
           <img
