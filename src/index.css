@@ -7,10 +7,6 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-tap-highlight-color: transparent;
-  }
   body {
     background: #f6f2f9;
     color: #3b2d34;
@@ -41,6 +37,7 @@
 
 .petal {
   opacity: 0;
+  will-change: transform, opacity;
   animation: petal-fall 12s linear infinite;
 }
 @keyframes petal-fall {
@@ -52,6 +49,7 @@
 
 .charm-sway {
   transform-origin: 50% 0%;
+  will-change: transform;
   animation: charm-sway 3.8s ease-in-out infinite alternate;
 }
 @keyframes charm-sway {

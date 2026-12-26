@@ -92,7 +92,7 @@ export function StorybookOpening({
 
   const finish = () => {
     timers.current.forEach(clearTimeout);
-    setHeart(false);
+    setHeart(true);
     setStep('open');
     onOpened();
   };
@@ -112,8 +112,7 @@ export function StorybookOpening({
           colors: ['#e87f97', '#f7d87c', '#f4a3b4', '#fff5ea'],
           disableForReducedMotion: true,
         });
-      }, 6150),
-      window.setTimeout(() => setHeart(false), 7450),
+      }, 5450),
     );
   };
 
@@ -346,28 +345,32 @@ export function StorybookOpening({
             <motion.h1
               className="font-script text-[clamp(1.6rem,8.6cqw,2.6rem)] leading-none whitespace-nowrap text-[#94205a]"
               initial={false}
-              animate={at('banner') ? { opacity: 1, filter: 'blur(0px)' } : { opacity: 0, filter: 'blur(7px)' }}
-              transition={{ duration: 0.9, delay: opened ? 0 : 0.9 }}
+              animate={at('banner') ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+              transition={{ duration: 0.85, delay: opened ? 0 : 0.75, ease: EASE }}
             >
               {COUPLE.groom} <span className="font-serif text-[0.62em] italic text-[#a98a4a]">&amp;</span> {COUPLE.bride}
             </motion.h1>
           </DoveBanner>
         </motion.div>
 
-        {/* A folded paper heart rises over the arch, then closes again */}
+        {/* Faceted 3D origami heart floats gently above the floral mandap arch */}
         <AnimatePresence>
-          {heart && (
+          {(heart || opened) && at('couple') && (
             <motion.svg
               viewBox="0 0 60 54"
-              className="pointer-events-none absolute top-[37%] left-1/2 z-10 -ml-7 w-14 drop-shadow-[0_6px_8px_rgba(120,25,55,0.35)]"
-              initial={{ scaleX: 0, y: 24, opacity: 0 }}
-              animate={{ scaleX: 1, y: 0, opacity: 1 }}
-              exit={{ scaleX: 0, y: -10, opacity: 0 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              className="pointer-events-none absolute top-[45.5%] left-1/2 z-10 -ml-6 w-12 drop-shadow-[0_6px_10px_rgba(120,25,55,0.32)]"
+              initial={{ scale: 0, y: 24, opacity: 0 }}
+              animate={{ scale: [0.94, 1.04, 0.96], y: [0, -5, 0], opacity: 1 }}
+              transition={{
+                scale: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+                y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
+                opacity: { duration: 0.55 },
+              }}
               aria-hidden
             >
-              <path d="M30 51 C14 39 3 28 3 16 C3 7 10 2 17 2 C23 2 28 6 30 11Z" fill="#f4a3b4" />
-              <path d="M30 51 C46 39 57 28 57 16 C57 7 50 2 43 2 C37 2 32 6 30 11Z" fill="#e87f97" />
+              <path d="M30 51 C14 39 3 28 3 16 C3 7 10 2 17 2 C23 2 28 6 30 11Z" fill="#f49ab0" />
+              <path d="M30 51 C46 39 57 28 57 16 C57 7 50 2 43 2 C37 2 32 6 30 11Z" fill="#e56e8c" />
+              <path d="M30 11 L20 26 L30 51 L40 26 Z" fill="#f8b6c7" opacity="0.5" />
             </motion.svg>
           )}
         </AnimatePresence>

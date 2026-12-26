@@ -68,6 +68,23 @@ export function CountdownBlessings({ skySrc }: { skySrc: string }) {
     });
   }, [twineInView]);
 
+  // Trigger immediate next dove flight when tapping SEND A BLESSING (no blocking dialog friction)
+  const triggerQuickDove = () => {
+    const extraWishes = [
+      'May every morning begin with a smile together.',
+      'Here is to endless music, warmth & forever!',
+      'Blessings for a joyful journey hand in hand.',
+    ];
+    if (cards.length < DEFAULT_BLESSINGS.length) {
+      const nextIdx = cards.length;
+      launchDove(DEFAULT_BLESSINGS[nextIdx], nextIdx, Date.now());
+      return;
+    }
+    const nextSlot = cards.length;
+    const wish = extraWishes[(cards.length - DEFAULT_BLESSINGS.length) % extraWishes.length];
+    launchDove(wish, nextSlot, Date.now());
+  };
+
   const submitBlessing = (e: FormEvent) => {
     e.preventDefault();
     const cleaned = draft.trim();
@@ -117,14 +134,23 @@ export function CountdownBlessings({ skySrc }: { skySrc: string }) {
           {FOOTER_POEM.line2}
         </motion.p>
 
-        <button
-          type="button"
-          onClick={() => setComposerOpen(true)}
-          className="relative z-20 mt-10 inline-flex h-[52px] items-center gap-3 rounded-full bg-white/92 pr-8 pl-6 font-caps text-[0.82rem] tracking-[0.18em] text-[#4f3a44] shadow-[0_4px_14px_rgba(120,70,110,0.2)] transition hover:bg-white active:scale-[0.97]"
-        >
-          <FlyingDove className="w-9" />
-          SEND A BLESSING
-        </button>
+        <div className="mt-10 flex flex-col items-center gap-2">
+          <button
+            type="button"
+            onClick={triggerQuickDove}
+            className="relative z-20 inline-flex h-[52px] items-center gap-3 rounded-full bg-white/92 pr-8 pl-6 font-caps text-[0.82rem] tracking-[0.18em] text-[#4f3a44] shadow-[0_4px_14px_rgba(120,70,110,0.2)] transition hover:bg-white active:scale-[0.96]"
+          >
+            <FlyingDove className="w-9" />
+            SEND A BLESSING
+          </button>
+          <button
+            type="button"
+            onClick={() => setComposerOpen(true)}
+            className="relative z-20 font-serif text-[0.92rem] italic text-[#6b4557] underline decoration-[#cfa8bc] underline-offset-4 transition hover:text-[#94205a]"
+          >
+            or write your own note
+          </button>
+        </div>
 
         <div ref={twineRef} className="relative mt-16 min-h-[13.5rem]" aria-live="polite">
           <svg viewBox="0 0 420 44" className="absolute inset-x-0 top-0 w-full overflow-visible" fill="none" aria-hidden>

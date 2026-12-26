@@ -177,42 +177,44 @@ const photoPath = (() => {
   return `M ${i} ${8 + 102} ${half((y) => 8 + y, 1)} L ${w - i} ${h - 8 - 102} ${half((y) => h - 8 - y, -1)} Z`;
 })();
 
-/** Embroidered frame around the album picture. */
+/** Embroidered frame around the album picture (overlay border sits crisply above hardware-accelerated photos). */
 export function EmbroideredFrame({ children }: { children: ReactNode }) {
   const id = useId().replace(/:/g, '');
   return (
-    <svg
-      viewBox={`0 0 ${PHOTO_W} ${PHOTO_H}`}
-      className="block w-full overflow-visible drop-shadow-[0_14px_18px_rgba(110,50,80,0.22)]"
-    >
-      <defs>
-        <clipPath id={`clip-${id}`}>
-          <path d={photoPath} />
-        </clipPath>
-      </defs>
-      <path d={photoPath} fill="#f6eef4" />
-      <g clipPath={`url(#clip-${id})`}>{children}</g>
-      <InlaidBand d={photoPath} width={31} gap={27} petal={1.45} />
-      {[
-        [46, 60],
-        [PHOTO_W - 46, 60],
-        [46, PHOTO_H - 60],
-        [PHOTO_W - 46, PHOTO_H - 60],
-      ].map(([x, y]) => (
-        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
-          {[20, 110, 200, 290].map((a) => (
-            <path key={a} d="M0 0 C7 -8 7 -18 0 -26 C-7 -18 -7 -8 0 0Z" fill="#7f8b4c" stroke="#59642e" strokeWidth="0.6" transform={`rotate(${a})`} />
-          ))}
-          <Marigold r={21} />
+    <div className="relative w-full" style={{ aspectRatio: `${PHOTO_W} / ${PHOTO_H}` }}>
+      <svg
+        viewBox={`0 0 ${PHOTO_W} ${PHOTO_H}`}
+        className="block h-full w-full overflow-visible"
+      >
+        <defs>
+          <clipPath id={`clip-${id}`}>
+            <path d={photoPath} />
+          </clipPath>
+        </defs>
+        <path d={photoPath} fill="#f6eef4" />
+        <g clipPath={`url(#clip-${id})`}>{children}</g>
+        <InlaidBand d={photoPath} width={31} gap={27} petal={1.45} />
+        {[
+          [46, 60],
+          [PHOTO_W - 46, 60],
+          [46, PHOTO_H - 60],
+          [PHOTO_W - 46, PHOTO_H - 60],
+        ].map(([x, y]) => (
+          <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+            {[20, 110, 200, 290].map((a) => (
+              <path key={a} d="M0 0 C7 -8 7 -18 0 -26 C-7 -18 -7 -8 0 0Z" fill="#7f8b4c" stroke="#59642e" strokeWidth="0.6" transform={`rotate(${a})`} />
+            ))}
+            <Marigold r={21} />
+          </g>
+        ))}
+        <g transform={`translate(${PHOTO_W / 2} 30)`}>
+          <StarFlower r={25} alt="#f4cf7c" />
         </g>
-      ))}
-      <g transform={`translate(${PHOTO_W / 2} 30)`}>
-        <StarFlower r={25} alt="#f4cf7c" />
-      </g>
-      <g transform={`translate(${PHOTO_W / 2} ${PHOTO_H - 30})`}>
-        <StarFlower r={25} alt="#f4cf7c" />
-      </g>
-    </svg>
+        <g transform={`translate(${PHOTO_W / 2} ${PHOTO_H - 30})`}>
+          <StarFlower r={25} alt="#f4cf7c" />
+        </g>
+      </svg>
+    </div>
   );
 }
 

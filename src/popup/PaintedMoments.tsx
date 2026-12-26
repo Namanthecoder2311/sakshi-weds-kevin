@@ -45,7 +45,7 @@ export function PaintedMoments({ photos }: { photos: string[] }) {
           <VineLotusDivider className="mt-3" />
         </motion.div>
 
-        <motion.div {...reveal(0.1)} className="relative mx-auto mt-6 w-[84%] max-w-[370px]" style={{ perspective: '1200px' }}>
+        <motion.div {...reveal(0.1)} className="relative mx-auto mt-6 w-[84%] max-w-[370px]">
           <div role="img" aria-label={caption}>
             <EmbroideredFrame>
               <AnimatePresence initial={false} mode="sync">
@@ -55,10 +55,10 @@ export function PaintedMoments({ photos }: { photos: string[] }) {
                   width="360"
                   height="478"
                   preserveAspectRatio="xMidYMid slice"
-                  initial={{ opacity: 0, x: dir * 75, scale: 0.94 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: dir * -75, scale: 0.95 }}
-                  transition={{ duration: 0.62, ease: [0.22, 0.8, 0.28, 1] }}
+                  initial={{ x: dir * 360 }}
+                  animate={{ x: 0 }}
+                  exit={{ x: dir * -360 }}
+                  transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
                 />
               </AnimatePresence>
             </EmbroideredFrame>
@@ -90,10 +90,10 @@ export function PaintedMoments({ photos }: { photos: string[] }) {
           <AnimatePresence mode="wait">
             <motion.p
               key={index}
-              initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
-              transition={{ duration: 0.3 }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.28 }}
               className="font-serif text-[1.16rem] italic text-[#6b5058]"
             >
               {caption}
