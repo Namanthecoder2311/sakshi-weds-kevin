@@ -8,7 +8,7 @@ export function FormalInvitation({ palaceSrc }: { palaceSrc: string }) {
   const name = 'font-caps text-[2.05rem] leading-tight tracking-[0.05em] text-[#8c1350]';
   const parents = 'mt-1.5 font-serif text-[1.02rem] leading-[1.45] whitespace-pre-line italic text-[#5b4650]';
   return (
-    <section id="invitation" className="relative overflow-clip pt-20 pb-12">
+    <section id="invitation" className="relative overflow-clip pt-14 pb-12">
       <div className="pointer-events-none absolute inset-x-0 top-0 bottom-20 bg-gradient-to-b from-[#f7f4fc] via-[#f3effb] to-[#efe7f6]" aria-hidden>
         <div
           className="absolute inset-x-0 bottom-0 h-72 bg-cover bg-bottom opacity-35"

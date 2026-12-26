@@ -39,7 +39,7 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
   const smooth = useSpring(scrollYProgress, { stiffness: 105, damping: 24, mass: 0.45 });
 
   useMotionValueEvent(smooth, 'change', (v) => {
-    if (v >= 0.5 && !contentVisible) setContentVisible(true);
+    if (v >= 0.45 && !contentVisible) setContentVisible(true);
   });
 
   const cover = useTransform(smooth, [0, 0.85], [0, left ? -156 : 156]);
@@ -89,7 +89,7 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
             <motion.h3
               initial={{ opacity: 0, y: 12 }}
               animate={contentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              transition={{ duration: 0.5, delay: 0.08 }}
+              transition={{ duration: 0.5, delay: 0.18 }}
               className="mt-4 font-script text-[2.5rem] leading-none text-[#7d1c48]"
             >
               {chapter.title}
@@ -97,14 +97,14 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
             <motion.div
               initial={{ opacity: 0 }}
               animate={contentVisible ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ duration: 0.45, delay: 0.14 }}
+              transition={{ duration: 0.45, delay: 0.28 }}
             >
               <SmallRule className="mt-3 mb-2.5" />
             </motion.div>
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={contentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{ duration: 0.45, delay: 0.18 }}
+              transition={{ duration: 0.45, delay: 0.34 }}
               className="font-caps text-[0.88rem] tracking-[0.05em] text-[#5b4650]"
             >
               {chapter.dateTime}
@@ -112,7 +112,7 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={contentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{ duration: 0.45, delay: 0.24 }}
+              transition={{ duration: 0.45, delay: 0.4 }}
               className="mt-1.5 font-serif text-[1.04rem] italic text-[#4b3841]"
             >
               {chapter.venue}
@@ -120,7 +120,7 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
             <motion.p
               initial={{ opacity: 0, y: 10 }}
               animate={contentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-              transition={{ duration: 0.45, delay: 0.28 }}
+              transition={{ duration: 0.45, delay: 0.46 }}
               className="mt-1 font-serif text-[1.04rem] text-[#4b3841]"
             >
               {chapter.tagline}
@@ -128,7 +128,7 @@ function ChapterBook({ chapter, art }: { chapter: ChapterItem; art: string }) {
             <motion.a
               initial={{ opacity: 0, y: 8 }}
               animate={contentVisible ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.45, delay: 0.34 }}
+              transition={{ duration: 0.45, delay: 0.52 }}
               href={chapter.mapsQuery}
               target="_blank"
               rel="noreferrer"

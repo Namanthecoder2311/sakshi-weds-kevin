@@ -10,16 +10,17 @@ import { StorybookOpening } from './popup/StorybookOpening';
 
 import bookClosed from './assets/popup-book/book-closed.webp';
 import bookDiorama from './assets/popup-book/book-diorama.webp';
+import ch1Mehndi from './assets/popup-book/ch1-mehndi.webp';
+import ch2Haldi from './assets/popup-book/ch2-haldi.webp';
+import ch3Sangeet from './assets/popup-book/ch3-sangeet.webp';
+import ch4Wedding from './assets/popup-book/ch4-wedding.webp';
 import coupleIntro from './assets/popup-book/couple-intro.webp';
 import duskSky from './assets/popup-book/dusk-sky.webp';
+import moment1 from './assets/popup-book/moment-1.webp';
+import moment2 from './assets/popup-book/moment-2.webp';
+import moment3 from './assets/popup-book/moment-3.webp';
+import moment4 from './assets/popup-book/moment-4.webp';
 import sunsetHorizon from './assets/popup-book/sunset-horizon.webp';
-import momentHair from './assets/tara-veer/moment-hair.webp';
-import momentKnot from './assets/tara-veer/moment-knot.webp';
-import momentMehndi from './assets/tara-veer/moment-mehndi.webp';
-import garlandReveal from './assets/tara-veer/garland-reveal.webp';
-import swingHero from './assets/tara-veer/swing-hero.webp';
-import udaipurPalace from './assets/tara-veer/udaipur-palace.webp';
-import venueUdaipur from './assets/tara-veer/venue-udaipur.webp';
 
 const MUSIC_SRC = '/vela-milan-ni-5.mp3';
 
@@ -75,14 +76,14 @@ export default function App() {
       <CelebrationsChapters
         introCoupleSrc={coupleIntro}
         chapterArt={{
-          mehndi: momentMehndi,
-          haldi: garlandReveal,
-          sangeet: swingHero,
-          wedding: momentKnot,
+          mehndi: ch1Mehndi,
+          haldi: ch2Haldi,
+          sangeet: ch3Sangeet,
+          wedding: ch4Wedding,
         }}
       />
 
-      <PaintedMoments photos={[udaipurPalace, venueUdaipur, momentHair, momentKnot]} />
+      <PaintedMoments photos={[moment1, moment2, moment3, moment4]} />
 
       <RsvpStorybook />
 

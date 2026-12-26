@@ -3,6 +3,7 @@
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import blankSpread from '../assets/popup-book/blank-spread.webp';
 import couple from '../assets/popup-book/layers/couple.webp';
 import elephants from '../assets/popup-book/layers/elephants.webp';
 import emptyBook from '../assets/popup-book/layers/base.webp';
@@ -25,7 +26,7 @@ const TIMES: [Step, number][] = [
   ['banner', 5650],
   ['open', 7650],
 ];
-const LAYERS = [emptyBook, palace, pool, elephants, peacocks, mandap, couple];
+const LAYERS = [blankSpread, emptyBook, palace, pool, elephants, peacocks, mandap, couple];
 
 const EASE = [0.22, 0.8, 0.28, 1] as const;
 const POP = { type: 'spring', stiffness: 120, damping: 14 } as const;
@@ -73,7 +74,7 @@ export function StorybookOpening({
   onOpened: () => void;
 }) {
   const [step, setStep] = useState<Step>(opened ? 'open' : 'closed');
-  const [heart, setHeart] = useState(false);
+  const [heart, setHeart] = useState(opened);
   const timers = useRef<number[]>([]);
   const at = (s: Step) => STEPS.indexOf(step) >= STEPS.indexOf(s);
 
@@ -106,13 +107,13 @@ export function StorybookOpening({
       window.setTimeout(() => {
         setHeart(true);
         void confetti({
-          particleCount: 28,
-          spread: 70,
-          origin: { y: 0.44 },
+          particleCount: 34,
+          spread: 76,
+          origin: { y: 0.42 },
           colors: ['#e87f97', '#f7d87c', '#f4a3b4', '#fff5ea'],
           disableForReducedMotion: true,
         });
-      }, 5450),
+      }, 4850),
     );
   };
 
@@ -153,6 +154,14 @@ export function StorybookOpening({
               at('lifting') && (
                 <>
                   <img src={emptyBook} alt="" className={layer} />
+                  <motion.img
+                    src={blankSpread}
+                    alt=""
+                    className={layer}
+                    initial={{ opacity: 1 }}
+                    animate={at('palace') ? { opacity: 0 } : { opacity: 1 }}
+                    transition={{ duration: 0.75, delay: 0.15, ease: 'easeOut' }}
+                  />
                   {!at('garden') &&
                     PAGE_PETALS.map((p, idx) => (
                       <motion.span
@@ -170,18 +179,18 @@ export function StorybookOpening({
                     alt=""
                     className={layer}
                     style={{ transformOrigin: '49% 66%' }}
-                    initial={{ opacity: 0, scale: 0.2 }}
+                    initial={{ opacity: 0, scale: 0.16 }}
                     animate={at('palace') ? { opacity: 1, scale: 1 } : {}}
-                    transition={{ duration: 1.1, delay: 0.35, ease: EASE }}
+                    transition={{ duration: 1.15, delay: 0.25, ease: EASE }}
                   />
                   <motion.img
                     src={palace}
                     alt=""
                     className={layer}
                     style={{ transformOrigin: '49% 64%' }}
-                    initial={{ opacity: 0, scaleX: 0.16, scaleY: 0.05 }}
-                    animate={at('palace') ? { opacity: 1, scaleX: [0.16, 0.42, 1], scaleY: [0.05, 0.5, 1] } : {}}
-                    transition={{ duration: 1.7, times: [0, 0.4, 1], ease: 'easeInOut', opacity: { duration: 0.2 } }}
+                    initial={{ opacity: 0, scaleX: 0.14, scaleY: 0.04 }}
+                    animate={at('palace') ? { opacity: 1, scaleX: [0.14, 0.44, 1], scaleY: [0.04, 0.52, 1] } : {}}
+                    transition={{ duration: 1.65, times: [0, 0.38, 1], ease: EASE, opacity: { duration: 0.18 } }}
                   />
                   {at('garden') && (
                     <>
@@ -307,12 +316,16 @@ export function StorybookOpening({
                   {at('lifting') && (
                     <motion.div
                       className="absolute inset-0"
-                      style={{ transformOrigin: '23.7% 48%' }}
+                      style={{ transformOrigin: '23.7% 48%', transformStyle: 'preserve-3d' }}
                       initial={{ transform: 'rotate3d(-0.56, 0.86, 0, 0deg)', opacity: 1 }}
-                      animate={{ transform: 'rotate3d(-0.56, 0.86, 0, -152deg)', opacity: [1, 1, 0] }}
-                      transition={{ duration: 1.3, ease: [0.45, 0.05, 0.35, 1], opacity: { duration: 1.3, times: [0, 0.72, 1] } }}
+                      animate={{ transform: 'rotate3d(-0.56, 0.86, 0, -154deg)', opacity: [1, 1, 0] }}
+                      transition={{ duration: 1.35, ease: [0.42, 0.04, 0.3, 1], opacity: { duration: 1.35, times: [0, 0.78, 1] } }}
                     >
-                      <img src={closedSrc} alt="" className={layer} style={{ clipPath: COVER }} />
+                      <img src={closedSrc} alt="" className={`${layer} [backface-visibility:hidden]`} style={{ clipPath: COVER }} />
+                      <div
+                        className="absolute inset-0 bg-[linear-gradient(125deg,#fdf7f2,#f4e6dc)] [backface-visibility:hidden]"
+                        style={{ clipPath: COVER, transform: 'rotateY(180deg)' }}
+                      />
                     </motion.div>
                   )}
                 </div>
@@ -334,43 +347,43 @@ export function StorybookOpening({
           )}
         </AnimatePresence>
 
-        {/* Name banner, with the names writing in after the cloth is up */}
+        {/* Name banner, with the names focusing cleanly inside after the cloth settles */}
         <motion.div
-          className="pointer-events-none absolute inset-x-0 top-[3.5%] z-20 px-1"
+          className="pointer-events-none absolute inset-x-0 top-[4.5%] z-20 px-3"
           initial={false}
           animate={at('banner') ? { opacity: 1, y: 0 } : { opacity: 0, y: -90 }}
-          transition={{ duration: 0.95, ease: EASE }}
+          transition={{ duration: 0.9, ease: EASE }}
         >
           <DoveBanner show={at('banner')}>
             <motion.h1
-              className="font-script text-[clamp(1.6rem,8.6cqw,2.6rem)] leading-none whitespace-nowrap text-[#94205a]"
+              className="font-script text-[clamp(1.5rem,7.8cqw,2.45rem)] leading-none whitespace-nowrap text-[#94205a]"
               initial={false}
-              animate={at('banner') ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-              transition={{ duration: 0.85, delay: opened ? 0 : 0.75, ease: EASE }}
+              animate={at('banner') ? { opacity: 1, clipPath: 'inset(0 0% 0 0)' } : { opacity: 0, clipPath: 'inset(0 100% 0 0)' }}
+              transition={{ duration: 0.95, delay: opened ? 0 : 0.72, ease: EASE }}
             >
-              {COUPLE.groom} <span className="font-serif text-[0.62em] italic text-[#a98a4a]">&amp;</span> {COUPLE.bride}
+              {COUPLE.groom} <span className="font-serif text-[0.62em] italic text-[#8d6b2c]">&amp;</span> {COUPLE.bride}
             </motion.h1>
           </DoveBanner>
         </motion.div>
 
-        {/* Faceted 3D origami heart floats gently above the floral mandap arch */}
+        {/* Faceted 3D origami heart rises & floats gently in the arch sky niche */}
         <AnimatePresence>
           {(heart || opened) && at('couple') && (
             <motion.svg
               viewBox="0 0 60 54"
-              className="pointer-events-none absolute top-[45.5%] left-1/2 z-10 -ml-6 w-12 drop-shadow-[0_6px_10px_rgba(120,25,55,0.32)]"
+              className="pointer-events-none absolute top-[39%] left-1/2 z-10 -ml-5 w-10 drop-shadow-[0_6px_10px_rgba(120,25,55,0.32)]"
               initial={{ scale: 0, y: 24, opacity: 0 }}
-              animate={{ scale: [0.94, 1.04, 0.96], y: [0, -5, 0], opacity: 1 }}
+              animate={{ scale: [0.92, 1.05, 0.94], y: [0, -5, 0], opacity: 1 }}
               transition={{
                 scale: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
                 y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' },
-                opacity: { duration: 0.55 },
+                opacity: { duration: 0.5 },
               }}
               aria-hidden
             >
               <path d="M30 51 C14 39 3 28 3 16 C3 7 10 2 17 2 C23 2 28 6 30 11Z" fill="#f49ab0" />
               <path d="M30 51 C46 39 57 28 57 16 C57 7 50 2 43 2 C37 2 32 6 30 11Z" fill="#e56e8c" />
-              <path d="M30 11 L20 26 L30 51 L40 26 Z" fill="#f8b6c7" opacity="0.5" />
+              <path d="M30 11 L20 26 L30 51 L40 26 Z" fill="#f8b6c7" opacity="0.55" />
             </motion.svg>
           )}
         </AnimatePresence>

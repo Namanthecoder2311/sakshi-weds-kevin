@@ -511,16 +511,16 @@ export function DoveBanner({ children, show }: { children: ReactNode; show: bool
         <path d="M67 31 Q200 56 333 31 M70 92 Q200 119 330 92" stroke="#dcb673" strokeWidth="1" />
       </svg>
       <motion.div
-        className="absolute top-[-14%] left-[-1%] w-[19%]"
-        animate={show ? { x: 0, y: [0, -4, 0] } : { x: -60, y: -30 }}
-        transition={{ y: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }, x: { duration: 0.9 } }}
+        className="absolute top-[-4%] left-[2%] w-[18%]"
+        animate={show ? { x: 0, y: [0, -4, 0] } : { x: -50, y: -24 }}
+        transition={{ y: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }, x: { duration: 0.85 } }}
       >
         <FlyingDove flap />
       </motion.div>
       <motion.div
-        className="absolute top-[-14%] right-[-1%] w-[19%]"
-        animate={show ? { x: 0, y: [0, -4, 0] } : { x: 60, y: -30 }}
-        transition={{ y: { duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }, x: { duration: 0.9 } }}
+        className="absolute top-[-4%] right-[2%] w-[18%]"
+        animate={show ? { x: 0, y: [0, -4, 0] } : { x: 50, y: -24 }}
+        transition={{ y: { duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }, x: { duration: 0.85 } }}
       >
         <div className="-scale-x-100">
           <FlyingDove flap />
