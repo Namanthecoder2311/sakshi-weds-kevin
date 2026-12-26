@@ -2,370 +2,104 @@
 
 @theme {
   --font-script: "Great Vibes", cursive;
-  --font-serif: "Lora", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Jost", system-ui, sans-serif;
-  /* the names in the sky, the small “weds”, and everything that is read */
-  --font-names: "Federo", Georgia, serif;
-  --font-weds: "Dancing Script", cursive;
-  --font-body: "Crimson Text", Georgia, serif;
 }
 
 @layer base {
   html {
+    scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-    background: #4f6fc4;
+    background: #eef4e4;
   }
   body {
-    background: #d9c6ef;
-    color: #3d2430;
+    background: #faf7f0;
+    color: #2f302c;
     font-family: var(--font-serif);
     overflow-x: hidden;
   }
 }
 
-/* ── Gujarati ───────────────────────────────
-   Only inside lang="gu", so nothing here can touch the English invitation. */
-/* Rasa (OFL), a slim book face, for everything: slanted for the names and headings, upright for reading.
-   Only two weights, 500 and 600, so nothing looks heavy. */
-@font-face {
-  font-family: 'Rasa';
-  font-weight: 100 500;
-  font-display: swap;
-  size-adjust: 116%;
-  src: url('./fonts/rasa-gujarati-500.woff2') format('woff2');
-  unicode-range: U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC;
+/* Linen / watercolor paper grain across cream sections */
+.paper-grain {
+  background-color: #faf7f0;
+  background-image:
+    radial-gradient(900px 600px at 15% 10%, rgba(235, 244, 224, 0.7), transparent 65%),
+    radial-gradient(800px 550px at 85% 40%, rgba(248, 228, 234, 0.45), transparent 65%),
+    radial-gradient(circle at 1px 1px, rgba(120, 110, 90, 0.045) 1px, transparent 1.2px);
+  background-size: auto, auto, 4px 4px;
 }
-@font-face {
-  font-family: 'Rasa';
-  font-weight: 100 500;
-  font-display: swap;
-  size-adjust: 116%;
-  src: url('./fonts/rasa-latin-500.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F;
-}
-@font-face {
-  font-family: 'Rasa';
-  font-weight: 600 900;
-  font-display: swap;
-  size-adjust: 116%;
-  src: url('./fonts/rasa-gujarati-600.woff2') format('woff2');
-  unicode-range: U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC;
-}
-@font-face {
-  font-family: 'Rasa';
-  font-weight: 600 900;
-  font-display: swap;
-  size-adjust: 116%;
-  src: url('./fonts/rasa-latin-600.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+2000-200B, U+200E-206F;
-}
-[lang='gu'] {
-  --font-script: "Rasa", cursive;
-  --font-serif: "Rasa", Georgia, serif;
-  --font-display: "Rasa", Georgia, serif;
-  --font-sans: "Rasa", system-ui, sans-serif;
-  --font-names: "Rasa", Georgia, serif;
-  --font-weds: "Rasa", Georgia, serif;
-  --font-body: "Rasa", Georgia, serif;
-}
-main[lang='gu'] {
-  font-synthesis-style: none;
+
+/* Section heading with charcoal serif + rani-magenta italic second word */
+.heading-pair {
   font-family: var(--font-serif);
+  font-size: clamp(2rem, 6.2vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.15;
+  color: #2f302c;
+  letter-spacing: -0.01em;
 }
-/* vowel signs sit above and below the letters: they need taller lines and closer spacing */
-[lang='gu'] .font-script {
-  line-height: 1.3;
-  -webkit-text-stroke-width: 0;
-}
-[lang='gu'] .font-script {
+.heading-pair em {
   font-style: italic;
+  color: #9e2152;
   font-weight: 500;
 }
-/* each parents' line stays on one line: as large as the card allows */
-[lang='gu'] .gu-parents {
-  font-size: min(1.35rem, calc((94vw - 46px) / 25));
-  font-weight: 500;
-  white-space: nowrap;
+
+/* Lake Pichola teal gradient & horizontal water shimmer ripples */
+.lake-section {
+  background: linear-gradient(180deg, #eff6f2 0%, #9cd4cf 6%, #1b939f 14%, #0f7d8b 82%, #cbe5df 94%, #faf7f0 100%);
 }
-/* vowel signs sit above and below the letters */
-[lang='gu'] .font-names {
-  font-weight: 500;
-  line-height: 1.12;
+.water-ripples {
+  height: 28px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.34) 0px,
+    rgba(255, 255, 255, 0.34) 1.5px,
+    transparent 1.5px,
+    transparent 6px
+  );
+  mask-image: radial-gradient(ellipse 64% 85% at 50% 45%, #000 30%, transparent 95%);
+  animation: ripple-drift 4.2s ease-in-out infinite alternate;
 }
-[lang='gu'] .font-names.text-white {
-  font-size: clamp(3rem, 14vw, 5.6rem);
-}
-[lang='gu'] .font-weds {
-  font-weight: 500;
-  line-height: 1.2;
-}
-[lang='gu'] h1 {
-  font-style: normal;
-}
-[lang='gu'] .font-script:not(.whitespace-nowrap) {
-  text-wrap: balance;
-}
-/* no slanted Gujarati exists: the browser may lean the names and headings, but never the reading text */
-[lang='gu'] :where(*) {
-  font-synthesis-style: none;
-}
-[lang='gu'] .font-script,
-[lang='gu'] .font-script * {
-  font-synthesis-style: auto;
+@keyframes ripple-drift {
+  from { transform: scaleX(0.95); opacity: 0.65; }
+  to { transform: scaleX(1.04); opacity: 0.95; }
 }
 
-[lang='gu'] .caps-label {
-  font-size: 1rem;
-  letter-spacing: 0.02em;
+/* Dotted silk curtain texture on celebration mandaps & RSVP envelope */
+.silk-dots {
+  background-image: radial-gradient(circle, rgba(255, 240, 198, 0.72) 1.4px, transparent 1.6px);
+  background-size: 16px 18px;
 }
 
-/* A hint of outline keeps the script crisp on phones. */
-.font-script {
-  -webkit-text-stroke: 0.45px currentColor;
+/* Airmail diagonal red & emerald stripe border on RSVP letter card */
+.airmail-border {
+  background: repeating-linear-gradient(
+    -55deg,
+    #b62044 0px,
+    #b62044 9px,
+    #faf8f3 9px,
+    #faf8f3 17px,
+    #1c7c54 17px,
+    #1c7c54 26px,
+    #faf8f3 26px,
+    #faf8f3 34px
+  );
 }
 
-/* Animations always play, even when the device asks for reduced motion (owner's choice). */
-
-/* ── reel-style page ───────────────────────── */
-.paper {
-  background-color: #fbf7f1;
-  background-image:
-    radial-gradient(900px 500px at 0% 0%, rgba(244, 182, 200, 0.16), transparent 60%),
-    radial-gradient(800px 500px at 100% 40%, rgba(231, 201, 119, 0.12), transparent 60%),
-    radial-gradient(circle at 1px 1px, rgba(120, 90, 60, 0.05) 1px, transparent 1.3px);
-  background-size: auto, auto, 5px 5px;
+/* Hanging silk swatches gentle breeze sway */
+.swatch-sway {
+  transform-origin: 50% 0%;
+  animation: swatch-sway 4.4s ease-in-out infinite alternate;
 }
-.caps-label {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-}
-/* rises into place the first time it is scrolled to (see Reveal) */
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition:
-    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.reveal[data-in] {
-  opacity: 1;
-  transform: none;
+@keyframes swatch-sway {
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(1.8deg); }
 }
 
-/* ── music button: equaliser bars + soft golden pulse while the song plays ── */
-.eq-bar {
-  transform-origin: bottom;
-  animation: eq 0.9s ease-in-out infinite alternate;
-}
-.eq-bar:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
-.eq-bar:nth-child(3) { animation-duration: 1.05s; animation-delay: -0.5s; }
-.eq-bar:nth-child(4) { animation-duration: 0.8s; animation-delay: -0.15s; }
-@keyframes eq {
-  from { transform: scaleY(0.25); }
-  to { transform: scaleY(1); }
-}
-.music-halo {
-  border: 2px solid rgba(231, 201, 119, 0.9);
-  animation: music-halo 2.2s ease-out infinite;
-}
-@keyframes music-halo {
-  from { transform: scale(1); opacity: 0.9; }
-  to { transform: scale(1.6); opacity: 0; }
-}
-
-/* ── the mountain page ───────────────────────── */
-main p {
-  text-wrap: pretty;
-}
-.sky-dawn {
-  background: linear-gradient(180deg, #9aa5e6 0%, #cdb3ea 34%, #f3c9dc 62%, #fbe3d6 100%);
-}
-.sky-climb {
-  background: linear-gradient(180deg, #1f4b9e 0%, #3a67bd 26%, #7d90da 45%, #d9a5cf 60%, #f7bfb4 72%, #f6d6d6 100%);
-}
-.sky-night {
-  background: linear-gradient(180deg, #2457ad 0, #4370c5 50svh, #8793dc 90svh, #c0a3e2 max(92svh, 88%), #b79ae0 100%);
-}
-.stars {
-  background-image:
-    radial-gradient(1.4px 1.4px at 22px 34px, #fff, transparent),
-    radial-gradient(1px 1px at 88px 120px, #fff, transparent),
-    radial-gradient(1.8px 1.8px at 164px 62px, #ffe6cf, transparent),
-    radial-gradient(1px 1px at 210px 178px, #fff, transparent),
-    radial-gradient(1.2px 1.2px at 126px 202px, #dfe9ff, transparent),
-    radial-gradient(1px 1px at 48px 232px, #fff, transparent);
-  background-size: 250px 260px;
-  mask-image: linear-gradient(#000 30%, transparent);
-}
-.moon {
-  border-radius: 50%;
-  box-shadow: inset -0.5rem -0.3rem 0 0 #fffdf2;
-  filter: drop-shadow(0 0 12px rgba(255, 250, 220, 0.9));
-}
-.puff {
-  background: radial-gradient(closest-side, rgba(255, 250, 255, 0.95), rgba(246, 226, 246, 0.6) 55%, transparent);
-}
-.card-body {
-  background: linear-gradient(180deg, rgba(154, 128, 212, 0.92), rgba(163, 139, 218, 0.75) 70%, rgba(163, 139, 218, 0));
-}
-.card-body::before,
-.card-body::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  width: 0.875%;
-  min-width: 3px;
-  background: linear-gradient(90deg, #a86f1a, #fff0b4, #a86f1a);
-  mask-image: linear-gradient(#000 80%, transparent);
-}
-.card-body::before {
-  left: 0.31%;
-}
-.card-body::after {
-  right: 0.31%;
-}
-.fade-bottom {
-  mask-image: linear-gradient(#000 80%, transparent);
-}
-.fade-top {
-  mask-image: linear-gradient(transparent, #000 22%);
-}
-.fade-both {
-  mask-image: linear-gradient(transparent, #000 18%, #000 80%, transparent);
-}
-.fade-left {
-  mask-image: linear-gradient(90deg, transparent, #000 18%);
-}
-.fade-foot {
-  mask-image: linear-gradient(#000 78%, transparent 99%);
-}
-.touch-glow {
-  background: radial-gradient(closest-side, #fff, rgba(255, 232, 160, 0.85) 30%, rgba(255, 220, 150, 0.3) 60%, transparent);
-}
-.gold-frame {
-  border: 7px solid #d9a646;
-  outline: 1px solid #94600f;
-  box-shadow:
-    0 0 0 3px #f7e2a6,
-    0 30px 60px -24px rgba(60, 30, 90, 0.7);
-}
-.photo-wheel {
-  --pic: clamp(66px, 17vw, 118px);
-  --ring: min(38vw, 310px);
-  height: calc(var(--ring) * 2 + var(--pic) + 2rem);
-}
-.photo-wheel-item {
-  will-change: transform, opacity; /* turned by the graphics chip, not redrawn */
-  top: 50%;
-  left: 50%;
-  width: var(--pic);
-  height: var(--pic);
-  margin: calc(var(--pic) / -2) 0 0 calc(var(--pic) / -2);
-}
-.gate-arch {
-  container-type: inline-size;
-}
-/* a phone held sideways: the date on one line and the two buttons side by side */
-@media (max-height: 480px) {
-  .gate-date span {
-    display: inline;
-    margin-inline: 0.15em;
-    font-size: 1.1rem;
-  }
-  .gate-buttons {
-    flex-direction: row;
-    gap: 0.75rem;
-  }
-}
-[lang='en'] .count-digits {
-  font-family: 'Inter', sans-serif;
-}
-[lang='en'] .count-label {
-  font: 700 0.68rem 'Inter', sans-serif;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.bell-swing {
-  transform-origin: 50% 0;
-  animation: bell-swing 3.6s ease-in-out infinite alternate;
-}
-.bell-swing:nth-child(even) {
-  animation-duration: 2.9s;
-}
-@keyframes bell-swing {
-  from { transform: rotate(-3.5deg); }
-  to { transform: rotate(3.5deg); }
-}
-.enter-button {
-  animation: enter-button 2.2s ease-in-out infinite;
-}
-@keyframes enter-button {
-  50% { transform: scale(1.045); }
-}
-.snow {
-  position: absolute;
-  top: -10px;
-  border-radius: 50%;
-  background: #fff;
-  animation: snow linear infinite;
-}
-@keyframes snow {
-  0% { transform: translate3d(0, 0, 0); opacity: 0; }
-  10%, 85% { opacity: 0.8; }
-  100% { transform: translate3d(var(--drift), 104vh, 0); opacity: 0; }
-}
-
-/* ── 3D & sacred light effects ───────────────────────── */
-.sacred-halo {
-  background: radial-gradient(closest-side, rgba(255, 232, 165, 0.52), rgba(240, 185, 110, 0.22) 45%, rgba(168, 130, 232, 0.08) 70%, transparent);
-  animation: sacred-breathe 4.4s ease-in-out infinite;
-}
-@keyframes sacred-breathe {
-  0%, 100% { transform: scale(0.95); opacity: 0.72; }
-  50% { transform: scale(1.08); opacity: 1; }
-}
-.sacred-rays {
-  background: repeating-conic-gradient(from 0deg, rgba(255, 238, 178, 0.22) 0deg 8deg, transparent 8deg 24deg);
-  mask-image: radial-gradient(closest-side, #000 10%, rgba(0, 0, 0, 0.55) 55%, transparent 96%);
-  animation: rays-spin 28s linear infinite;
-}
-@keyframes rays-spin {
-  to { transform: rotate(360deg); }
-}
-
-.diya-flicker {
-  background: radial-gradient(closest-side, rgba(255, 248, 200, 0.92), rgba(255, 182, 68, 0.52) 42%, transparent 78%);
-  mix-blend-mode: screen;
-  animation: diya 2.1s ease-in-out infinite alternate;
-}
-@keyframes diya {
-  0% { transform: scale(0.92); opacity: 0.65; }
-  35% { transform: scale(1.08); opacity: 0.95; }
-  70% { transform: scale(0.97); opacity: 0.78; }
-  100% { transform: scale(1.12); opacity: 1; }
-}
-
-.shooting-star {
-  position: absolute;
-  height: 1.5px;
-  width: 90px;
-  background: linear-gradient(90deg, transparent, rgba(255, 250, 225, 0.95));
-  border-radius: 999px;
-  filter: drop-shadow(0 0 6px #fff);
-  opacity: 0;
-  animation: shoot 7.5s ease-out infinite;
-}
-@keyframes shoot {
-  0%, 72% { transform: translate3d(0, 0, 0) rotate(-22deg) scaleX(0.4); opacity: 0; }
-  76% { opacity: 0.95; }
-  88% { transform: translate3d(260px, 105px, 0) rotate(-22deg) scaleX(1.15); opacity: 0; }
-  100% { opacity: 0; }
-}
-
+/* Subtle gold metallic sheen sweep on key buttons & seals */
 .gold-shimmer {
   position: relative;
   overflow: hidden;
@@ -373,32 +107,32 @@ main p {
 .gold-shimmer::after {
   content: '';
   position: absolute;
-  inset: -20%;
-  background: linear-gradient(112deg, transparent 38%, rgba(255, 248, 210, 0.42) 50%, transparent 62%);
-  transform: translateX(-120%);
-  animation: shimmer-sweep 5.5s ease-in-out infinite;
+  inset: -25%;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 248, 212, 0.45) 50%, transparent 62%);
+  transform: translateX(-125%);
+  animation: shimmer-sweep 5s ease-in-out infinite;
   pointer-events: none;
 }
 @keyframes shimmer-sweep {
-  0%, 60% { transform: translateX(-120%); }
-  85%, 100% { transform: translateX(120%); }
+  0%, 62% { transform: translateX(-125%); }
+  88%, 100% { transform: translateX(125%); }
 }
 
-.count-digits {
-  text-shadow: 0 2px 14px rgba(210, 150, 35, 0.25);
-  animation: count-glow 3.2s ease-in-out infinite;
-}
-@keyframes count-glow {
-  0%, 100% { text-shadow: 0 2px 12px rgba(210, 150, 35, 0.22); }
-  50% { text-shadow: 0 4px 22px rgba(235, 175, 55, 0.48); }
+/* Circular gold beaded frame for Little moments */
+.beaded-gold-ring {
+  border: 5px solid #e6c989;
+  box-shadow:
+    inset 0 0 0 2px #fff8e4,
+    0 0 0 1.5px #b88a34,
+    0 18px 38px -18px rgba(70, 50, 25, 0.42);
 }
 
-.petal-float {
-  animation: petal-fall var(--dur, 7s) ease-in-out infinite;
-  animation-delay: var(--del, 0s);
+/* Music halo pulse */
+.music-halo {
+  border: 2px solid rgba(158, 33, 82, 0.5);
+  animation: music-halo 2.2s ease-out infinite;
 }
-@keyframes petal-fall {
-  0% { transform: translate3d(0, -18px, 0) rotate3d(1, 1, 0, 0deg); opacity: 0; }
-  15%, 85% { opacity: 0.9; }
-  100% { transform: translate3d(var(--dx, 36px), 160px, 0) rotate3d(1, 0.8, 0.4, 340deg); opacity: 0; }
+@keyframes music-halo {
+  from { transform: scale(1); opacity: 0.85; }
+  to { transform: scale(1.55); opacity: 0; }
 }

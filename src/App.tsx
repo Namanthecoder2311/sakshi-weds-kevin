@@ -1,164 +1,148 @@
+// Tara & Veer — Udaipur Palace & Floral Swing Wedding Invitation
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { useAutoScroll } from './invite/autoScroll';
-import { MUSIC } from './invite/config';
-import { Gold } from './invite/drawn';
-import { Language, TEXT, type Lang } from './invite/language';
-import { Opening } from './invite/Opening';
-import { Card, Celebrations, Closing, Countdown, Families, Feet, Glimpse, Hands, Meet, Reply, Shivling, Sky, Temple, Venue } from './invite/Story';
-import { ThreeAtmosphere } from './invite/ThreeAtmosphere';
+import { useEffect, useRef, useState } from 'react';
+import { NAV_SECTIONS } from './invite/data';
+import { CelebrationsMandap } from './invite/CelebrationsMandap';
+import { Doors } from './invite/Doors';
+import { DressCodeSwatches } from './invite/DressCodeSwatches';
+import { FooterGarden } from './invite/FooterGarden';
+import { HeroSwing } from './invite/HeroSwing';
+import { InvitationScroll } from './invite/InvitationScroll';
+import { LittleMoments } from './invite/LittleMoments';
+import { ReplyEnvelope } from './invite/ReplyEnvelope';
+import { SaveDateCalendar } from './invite/SaveDateCalendar';
+import { VenueUdaipur } from './invite/VenueUdaipur';
 
-const MUSIC_VOLUME = 0.72;
+import doorLeft from './assets/tara-veer/door-left.webp';
+import doorRight from './assets/tara-veer/door-right.webp';
+import gardenFooter from './assets/tara-veer/garden-footer.webp';
+import garlandReveal from './assets/tara-veer/garland-reveal.webp';
+import momentHair from './assets/tara-veer/moment-hair.webp';
+import momentKnot from './assets/tara-veer/moment-knot.webp';
+import momentMehndi from './assets/tara-veer/moment-mehndi.webp';
+import swingHero from './assets/tara-veer/swing-hero.webp';
+import swingWide from './assets/tara-veer/swing-wide.webp';
+import udaipurPalace from './assets/tara-veer/udaipur-palace.webp';
 
-/** Everything under the sky. Made once, so music and label changes in App never redraw it mid-scroll. */
-const PAGE = (
-  <>
-    <div className="bg-linear-to-b from-[#b79ae0] to-[#8c74cc]">
-      <Card />
-      <Temple />
-      <Celebrations />
-    </div>
-    <div className="bg-linear-to-b from-[#8c74cc] to-[#efd0d6]">
-      <Shivling />
-    </div>
-    <div className="bg-linear-to-b from-[#efd0d6] to-[#e9d3ec]">
-      <Meet />
-      <Hands />
-      <Glimpse />
-    </div>
-    <div className="bg-linear-to-b from-[#e9d3ec] to-[#d0c0f2]">
-      <Families />
-    </div>
-    <div className="bg-linear-to-b from-[#d0c0f2] to-[#c3b6ee]">
-      <Venue />
-      <Feet />
-    </div>
-    <div className="bg-linear-to-b from-[#c3b6ee] to-[#e3cdf0]">
-      <Reply />
-      <Countdown />
-      <Closing />
-    </div>
-  </>
-);
-
-/** Live 3D WebGL atmosphere (depth snow, golden embers, 3D tumbling petals). */
-const ATMOSPHERE = <ThreeAtmosphere />;
+const MUSIC_SRC = '/vela-milan-ni-5.mp3';
 
 export default function App() {
-  // `?open` skips the first screen (handy for re-visits and previews); `&gu` opens the Gujarati one
-  const query = new URLSearchParams(location.search);
-  const skip = query.has('open');
-  const [lang, setLang] = useState<Lang>(skip && query.has('gu') ? 'gu' : 'en');
-  const [rise, setRise] = useState(skip);
-  const audio = useRef<HTMLAudioElement>(null);
-  const fading = useRef(0);
+  const skip = new URLSearchParams(location.search).has('open');
+  const [opened, setOpened] = useState(skip);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [hasMusic, setHasMusic] = useState(false);
-  const [nowPlaying, setNowPlaying] = useState(false);
-  const autoScroll = useAutoScroll();
-  const { UI } = TEXT[lang];
+  const audioRef = useRef<HTMLAudioElement>(null);
 
-  // only show the music button when a song has actually been added
   useEffect(() => {
-    fetch(MUSIC, { method: 'HEAD' })
+    fetch(MUSIC_SRC, { method: 'HEAD' })
       .then((r) => setHasMusic(r.ok && (r.headers.get('content-type') ?? '').startsWith('audio')))
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    document.documentElement.lang = lang;
-    document.title = UI.tabTitle;
-  }, [lang, UI]);
-
-  // always begin at the top, even after a refresh
-  useLayoutEffect(() => {
-    history.scrollRestoration = 'manual';
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
-
-  const play = (ms: number) => {
-    const a = audio.current;
-    if (!a) return;
-    a.volume = 0;
+  const startMusic = () => {
+    const a = audioRef.current;
+    if (!a || !hasMusic) return;
+    a.volume = 0.65;
     void a
       .play()
-      .then(() => {
-        setPlaying(true);
-        // a timer rather than animation frames, so the fade still finishes if the tab is in the background
-        const t0 = performance.now();
-        clearInterval(fading.current);
-        fading.current = window.setInterval(() => {
-          const k = Math.min(1, (performance.now() - t0) / ms);
-          a.volume = MUSIC_VOLUME * k;
-          if (k === 1) clearInterval(fading.current);
-        }, 40);
-      })
+      .then(() => setPlaying(true))
       .catch(() => {});
   };
 
-  const toggle = () => {
-    const a = audio.current;
+  const toggleMusic = () => {
+    const a = audioRef.current;
     if (!a) return;
-    if (a.paused) return play(1200);
-    clearInterval(fading.current);
-    a.pause();
-    setPlaying(false);
+    if (a.paused) {
+      startMusic();
+    } else {
+      a.pause();
+      setPlaying(false);
+    }
   };
 
-  const arrive = () => {
-    // the names need a moment to settle first
-    autoScroll(2600);
-    if (audio.current?.paused !== false) return;
-    setNowPlaying(true);
-    window.setTimeout(() => setNowPlaying(false), 5200);
+  const jumpTo = (id: string) => {
+    setMenuOpen(false);
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <Language.Provider value={lang}>
-      <main className="overflow-x-clip" lang={lang}>
-        <Gold />
-        {!skip && <Opening lang={lang} onLang={setLang} onEnter={() => play(1500)} onSky={() => setRise(true)} onArrive={arrive} />}
-        <Sky rise={rise} />
-        {PAGE}
-        {ATMOSPHERE}
-        {hasMusic && (
-          <>
-            <audio ref={audio} src={MUSIC} loop preload="auto" />
-            <AnimatePresence>
-              {nowPlaying && (
-                <motion.div
-                  className="fixed right-[4.25rem] bottom-[1.15rem] z-40 flex items-center gap-2 rounded-full border border-[#e7c977]/70 bg-white/95 py-1.5 pr-4 pl-3 font-sans text-[0.9rem] text-[#30325f] shadow-lg"
-                  initial={{ opacity: 0, x: 24, scale: 0.9 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: 16 }}
-                  transition={{ type: 'spring', stiffness: 220, damping: 20 }}
-                >
-                  <span className="text-[#a06a14]" aria-hidden>
-                    ♪
-                  </span>
-                  <span>
-                    {UI.nowPlaying} · <b className="font-semibold text-[#1f2ba8]">{UI.songTitle}</b>
-                  </span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-            <button onClick={toggle} aria-label={playing ? UI.aria.pauseMusic : UI.aria.playMusic} className="fixed right-4 bottom-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-[#e7c977]/70 bg-white/95 text-[#1f2ba8] shadow-lg">
+    <main className="paper-grain relative min-h-[100svh] overflow-x-clip">
+      {!skip && (
+        <Doors
+          doorLeftSrc={doorLeft}
+          doorRightSrc={doorRight}
+          garlandSrc={garlandReveal}
+          onStart={startMusic}
+          onOpened={() => setOpened(true)}
+        />
+      )}
+
+      <HeroSwing portraitSrc={swingHero} wideSrc={swingWide} revealed={opened} />
+      <InvitationScroll />
+      <SaveDateCalendar palaceSrc={udaipurPalace} />
+      <CelebrationsMandap />
+      <LittleMoments photos={{ mehndi: momentMehndi, hair: momentHair, knot: momentKnot }} />
+      <DressCodeSwatches />
+      <VenueUdaipur palaceSrc={udaipurPalace} />
+      <ReplyEnvelope />
+      <FooterGarden gardenBorderSrc={gardenFooter} />
+
+      {hasMusic && <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" />}
+
+      {/* Persistent Floating Bottom Controls (shown once doors open) */}
+      {opened && (
+        <>
+          {hasMusic && (
+            <button
+              type="button"
+              onClick={toggleMusic}
+              aria-label={playing ? 'Pause music' : 'Play music'}
+              className="fixed bottom-4 left-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-[#e3d9c6] bg-white/90 text-[#423f37] shadow-[0_6px_18px_rgba(40,35,25,0.18)] backdrop-blur-sm transition hover:scale-105"
+            >
               {playing && <span className="music-halo pointer-events-none absolute inset-0 rounded-full" aria-hidden />}
-              {playing ? (
-                <span className="flex h-4 items-end gap-[3px]" aria-hidden>
-                  {[0, 1, 2, 3].map((i) => (
-                    <span key={i} className="eq-bar h-full w-[3px] rounded-full bg-[#1f2ba8]" />
-                  ))}
-                </span>
-              ) : (
-                <span className="text-lg" aria-hidden>
-                  ♪
-                </span>
-              )}
+              <span className="text-lg">{playing ? '♫' : '♪'}</span>
             </button>
-          </>
-        )}
-      </main>
-    </Language.Provider>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label="Open section menu"
+            aria-expanded={menuOpen}
+            className="fixed right-4 bottom-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-[#e3d9c6] bg-white/90 text-[#423f37] shadow-[0_6px_18px_rgba(40,35,25,0.18)] backdrop-blur-sm transition hover:scale-105"
+          >
+            <span className="flex flex-col gap-1" aria-hidden>
+              <span className="block h-[1.5px] w-4 bg-current" />
+              <span className="block h-[1.5px] w-4 bg-current" />
+              <span className="block h-[1.5px] w-4 bg-current" />
+            </span>
+          </button>
+
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.nav
+                aria-label="Invitation sections"
+                className="fixed right-4 bottom-18 z-40 w-56 rounded-2xl border border-[#e5dac2] bg-[#fcfaf4]/95 p-2 shadow-[0_18px_40px_rgba(35,30,20,0.22)] backdrop-blur-md"
+                initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              >
+                {NAV_SECTIONS.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => jumpTo(s.id)}
+                    className="block w-full rounded-xl px-3.5 py-2 text-left font-serif text-[1.04rem] text-[#3a3832] transition hover:bg-[#f2ebdc] hover:text-[#9e2152]"
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </motion.nav>
+            )}
+          </AnimatePresence>
+        </>
+      )}
+    </main>
   );
 }
