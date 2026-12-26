@@ -1,261 +1,166 @@
-// Section 6: "Counting Down to Forever" + Marigold Toran + 4 Hanging 3D-Flip Jharokha Units +
-// Choreographed Flying-Dove Sequential Blessing Pinning onto Twine Line over Pink/Gold Sunset.
-import confetti from 'canvas-confetti';
-import { AnimatePresence, motion, useInView } from 'framer-motion';
+// "Counting Down to Forever" on a marigold toran, then the painted dusk: each tap on "Send a blessing"
+// sends a dove that pins the next card to the string, and the couple sign off over the meadow.
+import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { COUPLE, DEFAULT_BLESSINGS, FOOTER_POEM } from './data';
-import { FlyingDove, JharokhaCountdownFrame, MarigoldToran, VineLotusDivider } from './ornaments';
+import { FlyingDove, JharokhaCountdownFrame, MarigoldToran, SmallRule, VineLotusDivider } from './ornaments';
+import { reveal } from './reveal';
 
-function getTimeRemaining(targetIso: string) {
-  const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
-  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-  const minutes = Math.floor((diff / (1000 * 60)) % 60);
-  const seconds = Math.floor((diff / 1000) % 60);
-  return { days, hours, minutes, seconds };
+const TARGET = new Date(COUPLE.countdownIso).getTime();
+
+function remaining() {
+  const s = Math.max(0, Math.floor((TARGET - Date.now()) / 1000));
+  return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
 }
 
-export function CountdownBlessings({ sunsetHorizonSrc }: { sunsetHorizonSrc: string }) {
-  const twineRef = useRef<HTMLDivElement>(null);
-  const twineInView = useInView(twineRef, { once: true, amount: 0.2 });
+function Clip() {
+  return (
+    <svg viewBox="0 0 20 24" className="absolute -top-3.5 left-1/2 z-10 -ml-2.5 h-6 w-5" aria-hidden>
+      <path d="M7 10 C4 2 8 1 10 1 C12 1 16 2 13 10" fill="none" stroke="#a87a1c" strokeWidth="1.6" />
+      <path d="M4 10 H16 L18 21 H2Z" fill="#d9a93a" stroke="#94681a" strokeWidth="0.9" />
+      <path d="M5 13 H15" stroke="#fbe6a4" strokeWidth="1.2" />
+    </svg>
+  );
+}
 
-  const [time, setTime] = useState(() => getTimeRemaining(COUPLE.countdownIso));
-  const [blessings, setBlessings] = useState<string[]>(DEFAULT_BLESSINGS);
-  const [pinnedCount, setPinnedCount] = useState(0);
-  const [doveSlot, setDoveSlot] = useState<number | null>(null);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [customBlessing, setCustomBlessing] = useState('');
+export function CountdownBlessings({ skySrc }: { skySrc: string }) {
+  const [time, setTime] = useState(remaining);
+  const [pinned, setPinned] = useState(0);
+  const [flight, setFlight] = useState<number | null>(null);
+  const timers = useRef<number[]>([]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setTime(getTimeRemaining(COUPLE.countdownIso)), 1000);
-    return () => clearInterval(id);
+    const id = window.setInterval(() => setTime(remaining()), 1000);
+    const list = timers.current;
+    return () => {
+      clearInterval(id);
+      list.forEach(clearTimeout);
+    };
   }, []);
 
-  // Choreograph the flying dove delivering & pinning all 3 blessings one-by-one onto the twine (v3_19 -> v3_22)
-  useEffect(() => {
-    if (!twineInView) return;
-    const timers: number[] = [];
-    // Dove delivers card 0 (left), card 1 (center), card 2 (right)
-    [0, 1, 2].forEach((slot) => {
-      const startMs = slot * 950;
-      timers.push(window.setTimeout(() => setDoveSlot(slot), startMs));
-      timers.push(
-        window.setTimeout(() => {
-          setPinnedCount((c) => Math.max(c, slot + 1));
-        }, startMs + 580),
-      );
-    });
-    timers.push(window.setTimeout(() => setDoveSlot(null), 2950));
-    return () => timers.forEach(clearTimeout);
-  }, [twineInView]);
-
-  const pinCustomBlessing = (noteText: string) => {
-    if (!noteText.trim()) return;
-    setDoveSlot(1);
-    try {
-      void confetti({
-        particleCount: 28,
-        spread: 54,
-        origin: { y: 0.72 },
-        colors: ['#e57ca0', '#f3b63a', '#ffffff'],
-      });
-    } catch {
-      /* ignore */
-    }
-    window.setTimeout(() => {
-      setBlessings((prev) => [noteText.trim(), ...prev].slice(0, 3));
-      setPinnedCount(3);
-    }, 520);
-    window.setTimeout(() => setDoveSlot(null), 1150);
+  const send = () => {
+    if (flight !== null) return;
+    const full = pinned >= DEFAULT_BLESSINGS.length;
+    const slot = full ? 0 : pinned;
+    if (full) setPinned(0);
+    setFlight(slot);
+    timers.current.push(
+      window.setTimeout(() => setPinned(slot + 1), 1500),
+      window.setTimeout(() => setFlight(null), 2300),
+    );
   };
 
   return (
-    <section id="countdown" className="relative overflow-hidden pt-12 text-center">
-      {/* Live 3D Flip Countdown Block */}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.65 }}
-        className="relative z-10 mx-auto max-w-[540px] px-4"
-      >
-        <p className="font-serif text-[1.35rem] text-[#5c434d] sm:text-[1.5rem]">Counting Down to</p>
-        <h2 className="-mt-1 font-script text-[3.3rem] leading-none text-[#8e642e] sm:text-[3.7rem]">
+    <section id="countdown" className="relative overflow-clip pt-12 text-center">
+      <div
+        className="pointer-events-none absolute inset-0 bg-cover bg-bottom"
+        style={{ backgroundImage: `url(${skySrc})`, maskImage: 'linear-gradient(180deg, transparent 60px, #000 420px)' }}
+        aria-hidden
+      />
+
+      <div className="relative mx-auto max-w-[460px] px-3">
+        <motion.p {...reveal()} className="font-serif text-[1.4rem] leading-none italic text-[#5b4650]">
+          Counting Down to
+        </motion.p>
+        <motion.h2 {...reveal(0.08)} className="mt-1 font-script text-[3.2rem] leading-none text-[#86662b]">
           Forever
-        </h2>
+        </motion.h2>
+        <SmallRule className="mt-3" />
 
-        <div className="mx-auto my-2 flex w-36 items-center gap-2 text-[#c99542]">
-          <span className="h-px flex-1 bg-[#d8c4c9]" />
-          <span className="text-[0.65rem]">✦ ◆ ✦</span>
-          <span className="h-px flex-1 bg-[#d8c4c9]" />
-        </div>
-
-        {/* Marigold Flower Toran + 4 Hanging Jharokha Countdown Cards */}
-        <motion.div
-          initial={{ y: -14, opacity: 0 }}
-          whileInView={{ y: 0, opacity: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.75, ease: [0.22, 0.8, 0.28, 1] }}
-          className="mx-auto mt-4 max-w-[400px]"
-        >
+        <motion.div {...reveal(0.1)} className="mt-8">
           <MarigoldToran />
-          <div className="-mt-8 grid grid-cols-4 justify-items-center gap-1.5 sm:gap-3">
-            <JharokhaCountdownFrame value={time.days} label="DAYS" delayIndex={0} />
-            <JharokhaCountdownFrame value={time.hours} label="HOURS" delayIndex={1} />
-            <JharokhaCountdownFrame value={time.minutes} label="MINUTES" delayIndex={2} />
-            <JharokhaCountdownFrame value={time.seconds} label="SECONDS" delayIndex={3} />
+          <div className="-mt-[8%] grid grid-cols-4 gap-1.5 px-0.5" role="timer" aria-label={`${time[0]} days to go`}>
+            {['DAYS', 'HOURS', 'MINUTES', 'SECONDS'].map((unit, i) => (
+              <JharokhaCountdownFrame key={unit} value={time[i]} label={unit} delayIndex={i} />
+            ))}
           </div>
         </motion.div>
-      </motion.div>
 
-      {/* Dreamy Pink/Gold Sunset Backdrop & Flying Dove Blessing Wall + Footer Signatures */}
-      <div className="relative mt-10 pt-4 pb-16">
-        {/* Background Sunset Horizon Layer (feathered seam above!) */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-          <div className="h-full w-full bg-gradient-to-b from-[#f6eff4] via-[#f7dce9] to-[#f4e4bd]" />
-          <img
-            src={sunsetHorizonSrc}
-            alt=""
-            className="absolute inset-x-0 bottom-0 h-[82%] w-full object-cover object-center opacity-55 mix-blend-multiply"
-            style={{ maskImage: 'linear-gradient(180deg, transparent 0%, #000 32%, #000 100%)' }}
-          />
-          <div className="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#f6eff4] via-[#f6eff4]/65 to-transparent" />
-        </div>
+        <motion.div {...reveal()}>
+          <VineLotusDivider className="mt-9" />
+        </motion.div>
+        <motion.p {...reveal(0.08)} className="mt-5 font-serif text-[1.5rem] leading-[1.35] italic text-[#4b3841]">
+          {FOOTER_POEM.line1}
+          <br />
+          {FOOTER_POEM.line2}
+        </motion.p>
 
-        <div ref={twineRef} className="relative z-10 mx-auto max-w-[540px] px-4">
-          <VineLotusDivider />
+        <button
+          type="button"
+          onClick={send}
+          className="relative z-20 mt-14 inline-flex h-[52px] items-center gap-3 rounded-full bg-white/92 pr-8 pl-6 font-caps text-[0.82rem] tracking-[0.18em] text-[#4f3a44] shadow-[0_4px_14px_rgba(120,70,110,0.2)] transition active:scale-[0.97]"
+        >
+          <FlyingDove className="w-9" />
+          SEND A BLESSING
+        </button>
 
-          <p className="mt-4 font-serif text-[1.22rem] leading-snug italic text-[#4c3740] sm:text-[1.32rem]">
-            {FOOTER_POEM.line1}
-            <br />
-            {FOOTER_POEM.line2}
-          </p>
-
-          {/* SEND A BLESSING Button */}
-          <div className="relative mt-7 flex flex-col items-center">
-            <button
-              type="button"
-              onClick={() => setComposerOpen((o) => !o)}
-              className="foil-shimmer inline-flex items-center gap-2.5 rounded-full border border-white/80 bg-white/88 px-7 py-2.5 font-sans text-[0.72rem] font-medium tracking-[0.2em] text-[#4c3640] shadow-[0_10px_24px_-8px_rgba(95,40,65,0.28)] backdrop-blur-sm transition hover:bg-white active:scale-95"
-            >
-              <FlyingDove className="h-5 w-7" />
-              SEND A BLESSING
-            </button>
-
-            <AnimatePresence>
-              {composerOpen && (
-                <motion.form
-                  initial={{ opacity: 0, y: -8, height: 0 }}
-                  animate={{ opacity: 1, y: 0, height: 'auto' }}
-                  exit={{ opacity: 0, y: -8, height: 0 }}
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    pinCustomBlessing(customBlessing);
-                    setCustomBlessing('');
-                    setComposerOpen(false);
-                  }}
-                  className="mt-3 flex w-full max-w-[330px] gap-2 overflow-hidden"
-                >
-                  <input
-                    type="text"
-                    value={customBlessing}
-                    onChange={(e) => setCustomBlessing(e.target.value)}
-                    placeholder="Write a blessing for the couple..."
-                    className="flex-1 rounded-full border border-[#d6b7c4] bg-white/95 px-4 py-2 font-serif text-sm text-[#3b2830] focus:border-[#8b1c4c] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-full bg-[#8f0c4a] px-4 py-2 font-sans text-[0.65rem] tracking-[0.15em] text-white"
-                  >
-                    PIN
-                  </button>
-                </motion.form>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* Curved Twine Blessing String + Choreographed Dove Flight + Pinned Cards */}
-          <div className="relative mx-auto mt-10 min-h-[126px] max-w-[430px] pt-3">
-            {/* Animated Flying Dove swooping from SEND A BLESSING button to the active target card slot */}
-            <AnimatePresence>
-              {doveSlot !== null && (
+        <div className="relative mt-20 h-44" aria-live="polite">
+          <svg viewBox="0 0 420 44" className="absolute inset-x-0 top-0 w-full overflow-visible" fill="none" aria-hidden>
+            <path d="M-8 4 Q210 62 428 6" stroke="#8f6a3c" strokeWidth="1.4" />
+            {[14, 80, 146, 212, 278, 344, 406].map((x) => {
+              const t = (x + 8) / 436;
+              return <circle key={x} cx={x} cy={4 * (1 - t) ** 2 + 124 * t * (1 - t) + 6 * t * t} r="3" fill="#d69a2c" />;
+            })}
+          </svg>
+          {DEFAULT_BLESSINGS.map((text, i) => (
+            <AnimatePresence key={text}>
+              {i < pinned && (
                 <motion.div
-                  key={`dove-${doveSlot}`}
-                  className="pointer-events-none absolute -top-7 left-1/2 z-30 -translate-x-1/2"
-                  initial={{ x: -30, y: -42, scale: 0.65, opacity: 0 }}
-                  animate={{
-                    x: doveSlot === 0 ? [-30, -90, -120] : doveSlot === 1 ? [-20, 10, 0] : [0, 80, 120],
-                    y: [-42, -10, 6],
-                    scale: [0.65, 1.05, 0.92],
-                    opacity: [0, 1, 1, 0],
-                  }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.85, ease: [0.22, 0.8, 0.28, 1] }}
+                  className="absolute w-[31.5%]"
+                  style={{ left: `${1 + i * 33.3}%`, top: [22, 38, 24][i], transformOrigin: '50% 0' }}
+                  initial={{ opacity: 0, rotate: -14 }}
+                  animate={{ opacity: 1, rotate: [0, 1.2, -0.8][i] }}
+                  exit={{ opacity: 0, y: 24 }}
+                  transition={{ type: 'spring', stiffness: 130, damping: 8 }}
                 >
-                  <FlyingDove className="h-12 w-16 drop-shadow-md" />
+                  <Clip />
+                  <div className="deckle relative flex min-h-[5.6rem] items-start justify-center bg-[#fffdfb] px-1.5 pt-4 pb-6">
+                    <p className="font-serif text-[0.86rem] leading-[1.25] font-semibold italic text-[#4b3841]">{text}</p>
+                    <span className="absolute right-1.5 bottom-0.5 text-[1.15rem] leading-none text-[#e0802f]" aria-hidden>
+                      ✿
+                    </span>
+                  </div>
                 </motion.div>
               )}
             </AnimatePresence>
+          ))}
+          <AnimatePresence>
+            {flight !== null && (
+              <motion.div
+                key={flight}
+                className="pointer-events-none absolute top-0 z-30 w-16"
+                initial={{ left: '-18%', y: -60, opacity: 0 }}
+                animate={{
+                  left: ['-18%', `${4 + flight * 33.3}%`, `${8 + flight * 33.3}%`, '112%'],
+                  y: [-60, -70, -34, -150],
+                  opacity: [0, 1, 1, 0],
+                }}
+                transition={{ duration: 2.3, times: [0, 0.45, 0.66, 1], ease: 'easeInOut' }}
+              >
+                <FlyingDove flap />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
 
-            {/* Dotted curved gold twine */}
-            <svg viewBox="0 0 420 26" className="pointer-events-none w-full" fill="none" aria-hidden>
-              <path d="M6 6 Q210 28 414 6" stroke="#a66e22" strokeWidth="1.4" />
-              {[45, 130, 210, 290, 375].map((cx) => (
-                <circle key={cx} cx={cx} cy={cx === 210 ? 17 : 12} r="2.2" fill="#d99e2c" />
-              ))}
-            </svg>
-
-            {/* Pinned Scalloped Blessing Cards landing sequentially */}
-            <div className="-mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-              {blessings.slice(0, 3).map((text, idx) => {
-                const visible = idx < pinnedCount;
-                return (
-                  <motion.div
-                    key={`${text}-${idx}`}
-                    initial={false}
-                    animate={
-                      visible
-                        ? { opacity: 1, y: 0, rotateZ: idx === 0 ? -1.8 : idx === 2 ? 1.8 : 0, scale: 1 }
-                        : { opacity: 0, y: -16, rotateZ: -6, scale: 0.88 }
-                    }
-                    transition={{ type: 'spring', stiffness: 210, damping: 16 }}
-                    style={{ transformOrigin: '50% 0%' }}
-                    className={`relative rounded-sm border border-[#e3d2cc] bg-[#fffcf8]/95 px-2.5 pt-4 pb-3 shadow-[0_8px_18px_-8px_rgba(70,35,45,0.28)] ${
-                      idx === 1 ? 'mt-3' : ''
-                    }`}
-                  >
-                    <span className="absolute -top-2 left-1/2 h-3.5 w-2.5 -translate-x-1/2 rounded-sm bg-gradient-to-b from-[#f4d478] to-[#b57f1b] shadow-xs" />
-                    <p className="font-serif text-[0.78rem] leading-snug italic text-[#4c3740] sm:text-[0.86rem]">
-                      {text}
-                    </p>
-                    <span className="pointer-events-none absolute right-1 bottom-1 text-[0.65rem] text-[#e59238]">
-                      ✿
-                    </span>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Closing Couple Lockup over Sunset Meadow */}
-          <div className="mt-12 space-y-1.5">
-            <p className="font-serif text-[1rem] italic text-[#5e4752]">With all our love</p>
-            <p className="font-script text-[3.1rem] leading-none text-[#8b1c4c] sm:text-[3.5rem]">
-              {COUPLE.coupleLine}
-            </p>
-            <p className="font-serif text-[1.02rem] italic text-[#6d5560]">&amp; Our Families</p>
-
-            <p className="pt-4 font-sans text-[0.68rem] font-medium tracking-[0.22em] text-[#5e4752]">
-              {COUPLE.dateFull}
-            </p>
-            <p className="font-sans text-[0.64rem] font-medium tracking-[0.2em] text-[#6d5560]">
-              {COUPLE.venue.toUpperCase()}
-            </p>
-
-            <p className="pt-6 font-serif text-[0.82rem] italic text-[#6e5660]">
-              Made with <span className="text-[#9e1b52]">♥</span> for our people
-            </p>
-          </div>
+        <div className="mt-24 pb-16">
+          <motion.p {...reveal()} className="font-serif text-[1.18rem] italic text-[#5b4650]">
+            With all our love
+          </motion.p>
+          <motion.p {...reveal(0.08)} className="mt-1 font-script text-[2.9rem] leading-tight text-[#a01860]">
+            {COUPLE.coupleLine}
+          </motion.p>
+          <motion.p {...reveal(0.12)} className="font-serif text-[1.18rem] italic text-[#4b3841]">
+            &amp; Our Families
+          </motion.p>
+          <motion.p {...reveal(0.16)} className="mt-6 font-caps text-[0.78rem] leading-[1.9] tracking-[0.16em] text-[#5b4650]">
+            {COUPLE.dateFooter}
+            <br />
+            {COUPLE.venue.toUpperCase()}
+          </motion.p>
+          <p className="mt-8 font-serif text-[1.08rem] italic text-[#4b3841]">
+            Made with <span className="text-[#94205a] not-italic">♥</span> for our people
+          </p>
         </div>
       </div>
     </section>

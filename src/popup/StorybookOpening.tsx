@@ -1,15 +1,48 @@
-// Opening 3D Velvet Pop-Up Storybook Choreography (matches 0s-8.5s of Video-20580.mp4):
-// 1) Closed pink velvet cover -> golden glow burst on elephant medallion & ribbon unties
-// 2) Pink velvet cover hinges open in 3D onto blank cream pages with falling crimson rose petals
-// 3) Center miniature palace pops up from book crease -> expands into tiered palace + trees + flapping paper birds
-// 4) Turquoise lotus pool shimmer + elephants & peacocks + floral arch + couple pop up
-// 5) 3D pink origami heart blooms over mandap -> twin white doves unfurl the "Arjun & Kiara" ribbon banner!
-import confetti from 'canvas-confetti';
+// The opening: tap the velvet book, its cover lifts, the palace unfolds from the blank pages with the
+// lotus pool, then the elephants, peacocks, flower arch and couple, and two doves bring the name banner.
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import couple from '../assets/popup-book/layers/couple.webp';
+import elephants from '../assets/popup-book/layers/elephants.webp';
+import emptyBook from '../assets/popup-book/layers/base.webp';
+import mandap from '../assets/popup-book/layers/mandap.webp';
+import palace from '../assets/popup-book/layers/palace.webp';
+import peacocks from '../assets/popup-book/layers/peacocks.webp';
+import pool from '../assets/popup-book/layers/pool.webp';
 import { COUPLE } from './data';
+import { DoveBanner } from './ornaments';
 
-type Stage = 'closed' | 'glowing' | 'page-turn' | 'pop-stage1' | 'pop-stage2' | 'open';
+// closed → lifting → palace → garden → couple → banner → open
+const STEPS = ['closed', 'lifting', 'palace', 'garden', 'couple', 'banner', 'open'] as const;
+type Step = (typeof STEPS)[number];
+const TIMES: [Step, number][] = [
+  ['lifting', 350],
+  ['palace', 1650],
+  ['garden', 3400],
+  ['couple', 4300],
+  ['banner', 5500],
+  ['open', 7600],
+];
+const LAYERS = [emptyBook, palace, pool, elephants, peacocks, mandap, couple];
+
+const EASE = [0.22, 0.8, 0.28, 1] as const;
+const POP = { type: 'spring', stiffness: 120, damping: 14 } as const;
+// The cover's outline on the 900 × 1600 picture, and the spine it turns on.
+const COVER = 'polygon(41.9% 32.5%, 92.7% 41%, 62.4% 73.9%, 5.6% 63.6%)';
+
+/** A 9:16 picture box that always covers the stage, so every layer lines up. */
+function Scene({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+      style={{ height: 'max(100cqh, 177.78cqw)', aspectRatio: '9 / 16' }}
+    >
+      {children}
+    </div>
+  );
+}
+
+const layer = 'pointer-events-none absolute inset-0 h-full w-full select-none';
 
 export function StorybookOpening({
   closedSrc,
@@ -24,385 +57,275 @@ export function StorybookOpening({
   onStartMusic: () => void;
   onOpened: () => void;
 }) {
-  const [stage, setStage] = useState<Stage>(opened ? 'open' : 'closed');
+  const [step, setStep] = useState<Step>(opened ? 'open' : 'closed');
+  const [heart, setHeart] = useState(false);
+  const timers = useRef<number[]>([]);
+  const at = (s: Step) => STEPS.indexOf(step) >= STEPS.indexOf(s);
 
   useEffect(() => {
-    if (stage !== 'open') {
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = '';
-      };
-    }
-    return undefined;
-  }, [stage]);
-
-  const handleOpenBook = () => {
-    if (stage !== 'closed') return;
-    navigator.vibrate?.(20);
-    onStartMusic();
-
-    // Beat 1: Golden medallion glow + ribbon release (0s -> 0.8s)
-    setStage('glowing');
-
-    // Beat 2: 3D Book Cover hinges open onto cream book pages + sprouting micro-palace (0.8s -> 2.1s)
-    window.setTimeout(() => setStage('page-turn'), 800);
-
-    // Beat 3: Stage 1 Pop-Up — Tiered ivory palace, trees & flapping origami birds rise (2.1s -> 3.6s)
-    window.setTimeout(() => setStage('pop-stage1'), 2100);
-
-    // Beat 4: Stage 2 Pop-Up — Lotus pool, elephants, peacocks, mandap & couple pop up (3.6s -> 5.1s)
-    window.setTimeout(() => {
-      setStage('pop-stage2');
-      try {
-        void confetti({
-          particleCount: 28,
-          spread: 58,
-          origin: { y: 0.65 },
-          colors: ['#ec9bb6', '#e6bd56', '#ffffff'],
-        });
-      } catch {
-        /* ignore */
-      }
-    }, 3600);
-
-    // Beat 5: Origami Heart blooms & Doves unfurl the Arjun & Kiara banner (5.1s)
-    window.setTimeout(() => {
+    document.body.style.overflow = step === 'open' ? '' : 'hidden';
+    return () => {
       document.body.style.overflow = '';
-      setStage('open');
-      onOpened();
-    }, 5100);
-  };
+    };
+  }, [step]);
 
-  const handleSkip = () => {
-    onStartMusic();
-    document.body.style.overflow = '';
-    setStage('open');
+  useEffect(() => {
+    if (!opened) LAYERS.forEach((src) => void (new Image().src = src));
+    const list = timers.current;
+    return () => list.forEach(clearTimeout);
+  }, [opened]);
+
+  const finish = () => {
+    timers.current.forEach(clearTimeout);
+    setHeart(false);
+    setStep('open');
     onOpened();
   };
 
-  const scrollToInvite = () => {
-    document.getElementById('invitation')?.scrollIntoView({ behavior: 'smooth' });
+  const openBook = () => {
+    if (step !== 'closed') return;
+    navigator.vibrate?.(20);
+    onStartMusic();
+    timers.current = TIMES.map(([s, ms]) => window.setTimeout(() => (s === 'open' ? finish() : setStep(s)), ms));
+    timers.current.push(window.setTimeout(() => setHeart(true), 6300), window.setTimeout(() => setHeart(false), 7500));
   };
 
-  const showDiorama = stage === 'pop-stage1' || stage === 'pop-stage2' || stage === 'open';
-  const showBanner = stage === 'open';
+  const skip = () => {
+    onStartMusic();
+    finish();
+  };
 
   return (
-    <section
-      className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden bg-[#2b1d17]"
-      style={{ perspective: '1800px' }}
-    >
-      {/* Ambient sunlit room frame on desktop viewports */}
+    <section className="relative flex h-[100svh] w-full items-center justify-center overflow-hidden bg-[#e9dbe6]">
       <img
-        src={showDiorama ? dioramaSrc : closedSrc}
+        src={at('palace') ? dioramaSrc : closedSrc}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-55 blur-2xl"
+        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
       />
+
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_25%,rgba(28,16,12,0.72)_100%)]"
-        aria-hidden
-      />
-
-      {/* Centered Storybook Stage */}
-      <div className="relative h-[100svh] w-full max-w-[520px] overflow-hidden shadow-[0_28px_90px_rgba(12,6,4,0.65)]">
-        {/* UNDERLAY: Sunlit Table & Open Cream Book Base during page-turn -> pop-stage1 */}
-        <div className="absolute inset-0 bg-[#3a251c]">
-          <img
-            src={dioramaSrc}
-            alt=""
-            className="h-full w-full object-cover object-center opacity-40 blur-sm"
-            aria-hidden
-          />
-          {/* Blank Cream Book Gutter Base seen at Beat 2 ('page-turn') */}
-          <AnimatePresence>
-            {stage === 'page-turn' && (
-              <motion.div
-                className="absolute inset-x-6 top-[22svh] bottom-[15svh] flex items-center justify-center overflow-hidden rounded-sm border-2 border-[#d4ae64] bg-gradient-to-br from-[#fffefb] via-[#f8eff2] to-[#ecdde3] shadow-2xl"
-                initial={{ opacity: 0, rotateX: 35, scale: 0.92 }}
-                animate={{ opacity: 1, rotateX: 12, scale: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.7 }}
-              >
-                {/* Book Center Spine Crease */}
-                <div className="h-full w-1 bg-gradient-to-r from-[#d2bcc5] via-[#efe3e8] to-[#d2bcc5]" />
-
-                {/* Scattered Crimson Rose Petals resting on open pages (v3_01.png) */}
-                {[
-                  { x: '24%', y: '34%', r: 22 },
-                  { x: '68%', y: '58%', r: -35 },
-                  { x: '56%', y: '72%', r: 15 },
-                  { x: '36%', y: '64%', r: -18 },
-                ].map((pt, k) => (
-                  <span
-                    key={k}
-                    className="pointer-events-none absolute h-3.5 w-5 rounded-[65%_35%_70%_30%] bg-gradient-to-br from-[#dc3462] to-[#f482a2] opacity-85 shadow-xs"
-                    style={{ left: pt.x, top: pt.y, transform: `rotate(${pt.r}deg)` }}
-                  />
-                ))}
-
-                {/* Micro Origami Palace Sprouting from Center Spine (fo_02.2.png) */}
-                <motion.svg
-                  viewBox="0 0 120 110"
-                  className="absolute w-32 drop-shadow-md"
-                  initial={{ scaleY: 0.05, y: 24, opacity: 0 }}
-                  animate={{ scaleY: 1, y: 0, opacity: 1 }}
-                  transition={{ duration: 0.95, ease: [0.22, 0.8, 0.28, 1] }}
-                  style={{ transformOrigin: '50% 90%' }}
-                >
-                  <path d="M20 92 V56 H38 V44 L60 20 L82 44 V56 H100 V92 Z" fill="#f7eadc" stroke="#c89e64" strokeWidth="2" />
-                  <path d="M60 10 V22 M44 92 V70 Q60 56 76 70 V92 Z" fill="#d9b27a" stroke="#b5894a" strokeWidth="1.5" />
-                  <circle cx="60" cy="40" r="5" fill="#ffeaa0" />
-                </motion.svg>
-
-                {/* Turning Ghost Page Sweep */}
-                <motion.div
-                  className="absolute inset-y-0 left-1/2 w-1/2 origin-left bg-gradient-to-r from-[#efe2e7] to-[#fffefb] shadow-xl"
-                  initial={{ rotateY: 0 }}
-                  animate={{ rotateY: -165, opacity: 0 }}
-                  transition={{ duration: 1.05, ease: [0.45, 0.05, 0.25, 1] }}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-
-        {/* STAGE 1 & STAGE 2 & OPEN DIORAMA LAYER */}
+        className="relative h-full w-full max-w-[520px] overflow-hidden sm:shadow-[0_0_80px_rgba(60,25,40,0.45)]"
+        style={{ containerType: 'size' }}
+      >
+        {/* The pop-up scene, one paper layer at a time */}
         <motion.div
           className="absolute inset-0"
           initial={false}
-          animate={
-            stage === 'open'
-              ? { opacity: 1, scale: 1, rotateX: 0 }
-              : stage === 'pop-stage2'
-                ? { opacity: 1, scale: 0.99, rotateX: 3 }
-                : stage === 'pop-stage1'
-                  ? { opacity: 1, scale: 0.94, rotateX: 12 }
-                  : { opacity: 0, scale: 0.84, rotateX: 25 }
-          }
-          transition={{ duration: 1.05, ease: [0.22, 0.8, 0.28, 1] }}
-          style={{ transformOrigin: 'center 75%' }}
+          animate={{ scale: at('palace') ? 1.08 : 1.18, y: at('palace') ? '4%' : 0 }}
+          transition={{ duration: 1.8, ease: EASE }}
         >
-          {/* Base Diorama Image: revealed in 2 staggered clip tiers for genuine pop-up depth */}
-          <motion.img
-            src={dioramaSrc}
-            alt="Pop-up storybook paper palace with bride and groom"
-            className="h-full w-full object-cover object-center select-none"
-            draggable={false}
-            initial={false}
-            animate={
-              stage === 'pop-stage1'
-                ? { filter: 'brightness(1.03) saturate(0.95)', y: 8 }
-                : { filter: 'brightness(1) saturate(1)', y: 0 }
-            }
-            transition={{ duration: 0.9 }}
-          />
-
-          {/* Stage 1 Ivory Paper Veil hiding foreground couple until Stage 2 pops them out */}
-          <AnimatePresence>
-            {stage === 'pop-stage1' && (
-              <motion.div
-                className="pointer-events-none absolute inset-x-[18%] top-[44%] bottom-[24%] rounded-t-[60px] bg-gradient-to-t from-[#faf0e6]/95 via-[#fdf8f3]/80 to-transparent blur-md"
-                initial={{ opacity: 0.9 }}
-                animate={{ opacity: 0.7 }}
-                exit={{ opacity: 0, scaleY: 0.2 }}
-                transition={{ duration: 0.85 }}
-              />
-            )}
-          </AnimatePresence>
-
-          {/* Flapping White Origami Birds rising upward into the sky during pop-stage1 */}
-          <AnimatePresence>
-            {(stage === 'pop-stage1' || stage === 'pop-stage2') && (
-              <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-                {[
-                  { x0: '42%', x1: '24%', d: 0 },
-                  { x0: '52%', x1: '46%', d: 0.14 },
-                  { x0: '56%', x1: '72%', d: 0.28 },
-                  { x0: '46%', x1: '62%', d: 0.42 },
-                ].map((b, i) => (
-                  <motion.svg
-                    key={i}
-                    viewBox="0 0 36 24"
-                    className="absolute top-[42%] w-8 drop-shadow-sm"
-                    initial={{ left: b.x0, y: 0, opacity: 0, scale: 0.6 }}
-                    animate={{ left: b.x1, y: -190, opacity: [0, 1, 1, 0], scale: 1.05 }}
-                    transition={{ duration: 1.8, delay: b.d, ease: 'easeOut' }}
-                  >
-                    <path d="M2 14 Q10 4 18 12 Q26 4 34 14 Q24 10 18 16 Q12 10 2 14 Z" fill="#fffaf7" stroke="#d5c0b8" strokeWidth="1" />
-                  </motion.svg>
-                ))}
-              </div>
-            )}
-          </AnimatePresence>
-
-          {/* Sunlight & Bottom Table Vignettes */}
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#f8edf2]/55 via-[#f8edf2]/15 to-transparent"
-            aria-hidden
-          />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#3a2016]/45 to-transparent"
-            aria-hidden
-          />
-
-          {/* 3D Origami Heart Blooming above the Floral Mandap Arch (Beat 4 -> Beat 5) */}
-          <motion.svg
-            viewBox="0 0 60 56"
-            className="pointer-events-none absolute top-[41.5%] left-1/2 z-10 w-10 -translate-x-1/2 drop-shadow-[0_6px_10px_rgba(120,25,55,0.4)] sm:w-12"
-            initial={false}
-            animate={
-              stage === 'pop-stage2' || stage === 'open'
-                ? { opacity: 1, scale: [0.3, 1.15, 1], y: [18, -2, 0] }
-                : { opacity: 0, scale: 0.3 }
-            }
-            transition={{ duration: 0.9, ease: [0.22, 0.8, 0.28, 1] }}
-            aria-hidden
-          >
-            <path d="M30 50 C14 38 4 27 4 16 C4 8 10 3 17.5 3 C23 3 27.5 6.5 30 11 C32.5 6.5 37 3 42.5 3 C50 3 56 8 56 16 C56 27 46 38 30 50 Z" fill="#ea789b" stroke="#ffd8e4" strokeWidth="1.2" />
-            <path d="M30 11 L30 50" stroke="#c84c74" strokeWidth="1.5" opacity="0.7" />
-          </motion.svg>
-
-          {/* Top Satin Banner Unfurling as Twin White Doves Swoop In ("Arjun & Kiara") */}
-          <motion.div
-            className="pointer-events-none absolute inset-x-0 top-[8.5svh] z-20 flex justify-center px-5"
-            initial={false}
-            animate={showBanner ? { opacity: 1, y: 0, scaleX: 1 } : { opacity: 0, y: -18, scaleX: 0.45 }}
-            transition={{ duration: 0.95, ease: [0.22, 0.8, 0.28, 1] }}
-          >
-            <div className="relative flex w-full max-w-[360px] items-center justify-center">
-              <motion.svg
-                viewBox="0 0 64 52"
-                className="-mr-4 -mt-3 h-12 w-12 shrink-0 drop-shadow-md sm:h-14 sm:w-14"
-                fill="none"
-                animate={showBanner ? { x: 0, y: [0, -3, 0] } : { x: -45, y: -25 }}
-                transition={{ y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' }, x: { duration: 0.9 } }}
-              >
-                <path d="M24 22 C14 8 6 12 10 24 C14 32 24 34 34 30 Z" fill="#fff9fb" stroke="#d5c2cc" strokeWidth="1.2" />
-                <path d="M28 24 C20 12 14 4 22 6 C30 10 34 18 34 26 Z" fill="#ffffff" stroke="#d5c2cc" strokeWidth="1.2" />
-                <circle cx="40" cy="24" r="7" fill="#fff9fb" stroke="#d5c2cc" strokeWidth="1.1" />
-                <circle cx="42.5" cy="23" r="1.2" fill="#4e303c" />
-                <path d="M46 24 L52 25 L46 27 Z" fill="#d9975a" />
-              </motion.svg>
-
-              <div className="foil-shimmer relative flex-1 rounded-[50%/16%] border border-[#dbb582] bg-gradient-to-b from-[#fffdfa] to-[#f9edf2] px-6 py-3 text-center shadow-[0_14px_30px_-10px_rgba(70,30,45,0.45)]">
-                <div className="pointer-events-none absolute inset-1 rounded-[50%/16%] border border-[#e8cfa5]/70" />
-                <h1 className="font-script text-[2.3rem] leading-none text-[#8b1c4c] sm:text-[2.6rem]">
-                  {COUPLE.groom} <span className="font-serif text-[1.15rem] italic text-[#9b6c7a]">&amp;</span>{' '}
-                  {COUPLE.bride}
-                </h1>
-              </div>
-
-              <motion.svg
-                viewBox="0 0 64 52"
-                className="-ml-4 -mt-3 h-12 w-12 shrink-0 -scale-x-100 drop-shadow-md sm:h-14 sm:w-14"
-                fill="none"
-                animate={showBanner ? { x: 0, y: [0, -3, 0] } : { x: 45, y: -25 }}
-                transition={{ y: { duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: 0.4 }, x: { duration: 0.9 } }}
-              >
-                <path d="M24 22 C14 8 6 12 10 24 C14 32 24 34 34 30 Z" fill="#fff9fb" stroke="#d5c2cc" strokeWidth="1.2" />
-                <path d="M28 24 C20 12 14 4 22 6 C30 10 34 18 34 26 Z" fill="#ffffff" stroke="#d5c2cc" strokeWidth="1.2" />
-                <circle cx="40" cy="24" r="7" fill="#fff9fb" stroke="#d5c2cc" strokeWidth="1.1" />
-                <circle cx="42.5" cy="23" r="1.2" fill="#4e303c" />
-                <path d="M46 24 L52 25 L46 27 Z" fill="#d9975a" />
-              </motion.svg>
-            </div>
-          </motion.div>
-
-          {/* Twinkling Fairy-Light Sparkles across the Palace */}
-          <div className="pointer-events-none absolute inset-0" aria-hidden>
-            {[
-              [22, 42], [35, 34], [50, 29], [68, 36], [76, 48], [28, 56], [62, 54],
-            ].map(([x, y], i) => (
-              <motion.span
-                key={i}
-                className="absolute h-1.5 w-1.5 rounded-full bg-[#fff5cf] shadow-[0_0_8px_2px_rgba(255,225,130,0.9)]"
-                style={{ left: `${x}%`, top: `${y}%` }}
-                animate={{ opacity: [0.25, 1, 0.25], scale: [0.8, 1.35, 0.8] }}
-                transition={{ duration: 2 + i * 0.35, repeat: Infinity, ease: 'easeInOut' }}
-              />
-            ))}
-          </div>
-
-          {/* Bottom Frosted SCROLL CTA */}
-          {stage === 'open' && (
-            <motion.button
-              type="button"
-              onClick={scrollToInvite}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 flex-col items-center rounded-full border border-white/75 bg-white/82 px-7 py-2 text-[#5c3244] shadow-[0_8px_24px_rgba(35,16,24,0.28)] backdrop-blur-md transition hover:bg-white"
-            >
-              <span className="font-sans text-[0.72rem] font-medium tracking-[0.26em]">SCROLL</span>
-              <motion.span
-                className="-mt-0.5 text-xs text-[#8b1c4c]"
-                animate={{ y: [0, 3, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                ⌄
-              </motion.span>
-            </motion.button>
-          )}
-        </motion.div>
-
-        {/* LAYER 3: Closed Pink Velvet & Gold Elephant Storybook Cover (glows & swings open in 3D!) */}
-        <AnimatePresence>
-          {(stage === 'closed' || stage === 'glowing') && (
-            <motion.div
-              className="absolute inset-0 z-40 origin-left"
-              exit={{ rotateY: -108, opacity: 0 }}
-              transition={{ duration: 1.15, ease: [0.42, 0.05, 0.22, 1] }}
-              style={{ transformStyle: 'preserve-3d' }}
-            >
-              <img
-                src={closedSrc}
-                alt="Arjun & Kiara pink velvet wedding storybook"
-                className="h-full w-full object-cover object-center select-none"
+          <Scene>
+            {at('open') ? (
+              <motion.img
+                src={dioramaSrc}
+                alt="Pop-up storybook palace with the bride and groom under a flower arch"
+                className={layer}
                 draggable={false}
               />
+            ) : (
+              at('lifting') && (
+                <>
+                  <img src={emptyBook} alt="" className={layer} />
+                  <motion.img
+                    src={pool}
+                    alt=""
+                    className={layer}
+                    style={{ transformOrigin: '49% 66%' }}
+                    initial={{ opacity: 0, scale: 0.2 }}
+                    animate={at('palace') ? { opacity: 1, scale: 1 } : {}}
+                    transition={{ duration: 1.1, delay: 0.35, ease: EASE }}
+                  />
+                  <motion.img
+                    src={palace}
+                    alt=""
+                    className={layer}
+                    style={{ transformOrigin: '49% 64%' }}
+                    initial={{ opacity: 0, scaleX: 0.16, scaleY: 0.05 }}
+                    animate={at('palace') ? { opacity: 1, scaleX: [0.16, 0.42, 1], scaleY: [0.05, 0.5, 1] } : {}}
+                    transition={{ duration: 1.7, times: [0, 0.4, 1], ease: 'easeInOut', opacity: { duration: 0.2 } }}
+                  />
+                  {at('garden') && (
+                    <>
+                      <motion.img
+                        src={peacocks}
+                        alt=""
+                        className={layer}
+                        style={{ transformOrigin: '50% 61%' }}
+                        initial={{ opacity: 0, scaleX: 0.7, scaleY: 0.05 }}
+                        animate={{ opacity: 1, scaleX: 1, scaleY: 1 }}
+                        transition={{ ...POP, opacity: { duration: 0.15 } }}
+                      />
+                      {[-1, 1].map((k) => (
+                        <motion.img
+                          key={k}
+                          src={elephants}
+                          alt=""
+                          className={layer}
+                          style={{ clipPath: k < 0 ? 'inset(0 50% 0 0)' : 'inset(0 0 0 50%)' }}
+                          initial={{ x: `${k * 45}%` }}
+                          animate={{ x: 0 }}
+                          transition={{ duration: 0.95, delay: 0.1, ease: EASE }}
+                        />
+                      ))}
+                    </>
+                  )}
+                  {at('couple') && (
+                    <>
+                      <motion.img
+                        src={mandap}
+                        alt=""
+                        className={layer}
+                        style={{ transformOrigin: '50% 61%' }}
+                        initial={{ opacity: 0, scaleY: 0.03 }}
+                        animate={{ opacity: 1, scaleY: 1 }}
+                        transition={{ ...POP, opacity: { duration: 0.15 } }}
+                      />
+                      <motion.img
+                        src={couple}
+                        alt=""
+                        className={layer}
+                        style={{ transformOrigin: '50% 63%' }}
+                        initial={{ opacity: 0, scaleY: 0.03 }}
+                        animate={{ opacity: 1, scaleY: 1 }}
+                        transition={{ ...POP, delay: 0.3, opacity: { duration: 0.15, delay: 0.3 } }}
+                      />
+                      <motion.img
+                        src={dioramaSrc}
+                        alt=""
+                        className={layer}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: 0.85 }}
+                      />
+                    </>
+                  )}
+                </>
+              )
+            )}
 
-              {/* Beat 1: Radiant Golden Glow Burst over Elephant Medallion on Tap (fo_01.5.png) */}
-              {stage === 'glowing' && (
-                <motion.div
-                  className="pointer-events-none absolute top-[49%] left-1/2 z-30 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(255,248,200,0.96)_0%,rgba(255,212,112,0.7)_42%,transparent_72%)] blur-xs"
-                  initial={{ scale: 0.4, opacity: 0 }}
-                  animate={{ scale: [0.4, 1.4, 1.1], opacity: [0, 1, 0.85] }}
-                  transition={{ duration: 0.78, ease: 'easeOut' }}
-                />
-              )}
-
-              {/* ◆ TAP TO OPEN ◆ Pill Button */}
-              {stage === 'closed' && (
-                <motion.button
-                  type="button"
-                  onClick={handleOpenBook}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  className="foil-shimmer absolute bottom-[22svh] left-1/2 z-20 -translate-x-1/2 cursor-pointer whitespace-nowrap rounded-full border border-[#f5b4ce]/70 bg-gradient-to-b from-[#a8185a] to-[#7f0e40] px-7 py-2.5 font-sans text-[0.8rem] font-medium tracking-[0.22em] text-white shadow-[0_12px_28px_rgba(70,10,36,0.5)]"
+            {/* Paper birds leave the palace as it unfolds */}
+            {(step === 'palace' || step === 'garden') &&
+              [
+                [-26, -23, 0], [-14, -30, 0.15], [4, -27, 0.3], [18, -31, 0.1], [29, -22, 0.4],
+              ].map(([x, y, d]) => (
+                <motion.svg
+                  key={x}
+                  viewBox="0 0 36 22"
+                  className="pointer-events-none absolute top-[34%] left-1/2 w-[5%]"
+                  initial={{ x: 0, y: 0, opacity: 0, scale: 0.4 }}
+                  animate={{ x: `${x * 18}%`, y: `${y * 30}%`, opacity: [0, 1, 1, 0], scale: 1 }}
+                  transition={{ duration: 2.2, delay: 0.9 + d, ease: 'easeOut' }}
+                  aria-hidden
                 >
-                  ♦ &nbsp;TAP TO OPEN&nbsp; ♦
-                </motion.button>
-              )}
+                  <path className="bird-flap" d="M1 6 Q10 2 18 13 Q26 2 35 6 Q27 9 21 17 L15 17 Q9 9 1 6Z" fill="#fffaf7" stroke="#d9c6bf" strokeWidth="0.8" />
+                </motion.svg>
+              ))}
+          </Scene>
+        </motion.div>
 
-              {/* SKIP Pill during closed/opening */}
-              <button
-                type="button"
-                onClick={handleSkip}
-                className="absolute right-4 bottom-5 z-20 rounded-full border border-white/65 bg-white/75 px-4 py-1.5 font-sans text-[0.68rem] font-medium tracking-[0.22em] text-[#5e3645] shadow-md backdrop-blur-sm transition hover:bg-white"
-              >
-                SKIP
-              </button>
+        {/* Closed book: the table fades away while the cover turns on its spine */}
+        <AnimatePresence>
+          {!at('palace') && (
+            <motion.div className="absolute inset-0" exit={{ opacity: 0 }} transition={{ duration: 0.55 }}>
+              <Scene>
+                <div className="absolute inset-0" style={{ perspective: '1500px' }}>
+                  <img src={closedSrc} alt="Pink velvet storybook with a gold elephant" className={layer} draggable={false} />
+                  {at('lifting') && (
+                    <>
+                      <div
+                        className="absolute inset-0 bg-[linear-gradient(115deg,#efe3e4_20%,#fffdfb_45%,#f7eef0_85%)]"
+                        style={{ clipPath: COVER }}
+                      />
+                      <motion.div
+                        className="absolute inset-0"
+                        style={{ transformOrigin: '23.7% 48%' }}
+                        initial={{ transform: 'rotate3d(-0.56, 0.86, 0, 0deg)', opacity: 1 }}
+                        animate={{ transform: 'rotate3d(-0.56, 0.86, 0, -150deg)', opacity: [1, 1, 0] }}
+                        transition={{ duration: 1.25, ease: [0.45, 0.05, 0.35, 1], opacity: { duration: 1.25, times: [0, 0.75, 1] } }}
+                      >
+                        <img src={closedSrc} alt="" className={layer} style={{ clipPath: COVER }} />
+                      </motion.div>
+                    </>
+                  )}
+                </div>
+                {step === 'closed' && (
+                  <motion.button
+                    type="button"
+                    onClick={openBook}
+                    whileTap={{ scale: 0.95 }}
+                    animate={{ scale: [1, 1.035, 1] }}
+                    transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+                    className="absolute top-[63.5%] left-1/2 -ml-[92px] h-[44px] w-[184px] cursor-pointer rounded-full bg-[#8a0b55] font-caps text-[0.72rem] tracking-[0.2em] text-white shadow-[0_8px_20px_rgba(70,10,40,0.45)]"
+                  >
+                    <span className="pointer-events-none absolute inset-[3px] rounded-full border border-[#e9a9cb]/70" aria-hidden />
+                    <span className="mr-1.5 text-[0.5rem]">◆</span> TAP TO OPEN <span className="ml-1 text-[0.5rem]">◆</span>
+                  </motion.button>
+                )}
+              </Scene>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* Keep SKIP available through intermediate pop stages until banner arrives */}
-        {(stage === 'page-turn' || stage === 'pop-stage1' || stage === 'pop-stage2') && (
+        {/* Name banner, with the names writing in after the cloth is up */}
+        <motion.div
+          className="pointer-events-none absolute inset-x-0 top-[3.5%] z-20 px-1"
+          initial={false}
+          animate={at('banner') ? { opacity: 1, y: 0 } : { opacity: 0, y: -90 }}
+          transition={{ duration: 0.95, ease: EASE }}
+        >
+          <DoveBanner show={at('banner')}>
+            <motion.h1
+              className="font-script text-[clamp(1.6rem,8.6cqw,2.6rem)] leading-none whitespace-nowrap text-[#94205a]"
+              initial={false}
+              animate={at('banner') ? { opacity: 1, filter: 'blur(0px)' } : { opacity: 0, filter: 'blur(7px)' }}
+              transition={{ duration: 0.9, delay: opened ? 0 : 0.9 }}
+            >
+              {COUPLE.groom} <span className="font-serif text-[0.62em] italic text-[#a98a4a]">&amp;</span> {COUPLE.bride}
+            </motion.h1>
+          </DoveBanner>
+        </motion.div>
+
+        {/* A folded paper heart rises over the arch, then closes again */}
+        <AnimatePresence>
+          {heart && (
+            <motion.svg
+              viewBox="0 0 60 54"
+              className="pointer-events-none absolute top-[37%] left-1/2 z-10 -ml-7 w-14 drop-shadow-[0_6px_8px_rgba(120,25,55,0.35)]"
+              initial={{ scaleX: 0, y: 24, opacity: 0 }}
+              animate={{ scaleX: 1, y: 0, opacity: 1 }}
+              exit={{ scaleX: 0, y: -10, opacity: 0 }}
+              transition={{ duration: 0.5, ease: EASE }}
+              aria-hidden
+            >
+              <path d="M30 51 C14 39 3 28 3 16 C3 7 10 2 17 2 C23 2 28 6 30 11Z" fill="#f4a3b4" />
+              <path d="M30 51 C46 39 57 28 57 16 C57 7 50 2 43 2 C37 2 32 6 30 11Z" fill="#e87f97" />
+            </motion.svg>
+          )}
+        </AnimatePresence>
+
+        {/* The table melts into the page below */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-[#f6f1f9] via-[#f3dfe6]/55 to-transparent" aria-hidden />
+
+        {at('open') ? (
+          <motion.button
+            type="button"
+            onClick={() => document.getElementById('invitation')?.scrollIntoView({ behavior: 'smooth' })}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.5 }}
+            className="absolute bottom-6 left-1/2 z-20 -ml-[58px] flex w-[116px] flex-col items-center rounded-full bg-[#fbf3f8]/85 pt-2.5 pb-2 text-[#6b4557] shadow-[0_4px_16px_rgba(80,40,60,0.18)]"
+          >
+            <span className="font-caps text-[0.66rem] tracking-[0.24em]">SCROLL</span>
+            <svg viewBox="0 0 12 12" className="scroll-hint mt-0.5 h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden>
+              <path d="M2 2 L6 5.5 L10 2 M2 6 L6 9.5 L10 6" />
+            </svg>
+          </motion.button>
+        ) : (
           <button
             type="button"
-            onClick={handleSkip}
-            className="absolute right-4 bottom-5 z-50 rounded-full border border-white/65 bg-white/75 px-4 py-1.5 font-sans text-[0.68rem] font-medium tracking-[0.22em] text-[#5e3645] shadow-md backdrop-blur-sm transition hover:bg-white"
+            onClick={skip}
+            className="absolute right-4 bottom-7 z-20 rounded-full bg-[#fbeef4]/85 px-5 py-2.5 font-caps text-[0.64rem] tracking-[0.2em] text-[#6b4557] shadow-sm"
           >
             SKIP
           </button>

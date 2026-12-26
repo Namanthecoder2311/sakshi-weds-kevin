@@ -1,108 +1,91 @@
-// Section 1: Ganesha invocation shloka, formal parents invitation card,
-// overhanging jeweled latkans, double-arch frame, staggered focus-blur text reveals, and map button.
+// The formal invitation: Ganesha shloka, both families, date and place, inside a tall inlaid arch.
 import { motion } from 'framer-motion';
 import { COUPLE, FORMAL_SHLOKA } from './data';
-import { HangingLatkan, LotusAccent } from './ornaments';
+import { HangingLatkan, LotusAccent, MapPin, MehrabFrame, MustardField } from './ornaments';
+import { pill, reveal } from './reveal';
 
-const revealProps = (delay = 0) => ({
-  initial: { opacity: 0, y: 16, filter: 'blur(3px)' },
-  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
-  viewport: { once: true, amount: 0.15 },
-  transition: { duration: 0.65, delay, ease: [0.22, 0.8, 0.28, 1] as const },
-});
-
-export function FormalInvitation({ palaceHorizonSrc }: { palaceHorizonSrc: string }) {
+export function FormalInvitation({ palaceSrc }: { palaceSrc: string }) {
+  const name = 'font-caps text-[2.05rem] leading-tight tracking-[0.05em] text-[#8c1350]';
+  const parents = 'mt-1.5 font-serif text-[1.02rem] leading-[1.45] whitespace-pre-line italic text-[#5b4650]';
   return (
-    <section id="invitation" className="relative overflow-hidden pt-12 pb-20">
-      {/* Subtle pastel Udaipur silhouette & yellow garden wash along bottom edges */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 overflow-hidden opacity-28" aria-hidden>
-        <img src={palaceHorizonSrc} alt="" className="h-full w-full object-cover object-center blur-[0.5px]" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#f6eff4] via-transparent to-[#f6eff4]" />
+    <section id="invitation" className="relative overflow-clip pt-28 pb-14">
+      <div className="pointer-events-none absolute inset-x-0 top-0 bottom-24 bg-gradient-to-b from-[#f7f4fc] via-[#f3effb] to-[#efe7f6]" aria-hidden>
+        <div
+          className="absolute inset-x-0 bottom-0 h-72 bg-cover bg-bottom opacity-30"
+          style={{
+            backgroundImage: `url(${palaceSrc})`,
+            maskImage: 'linear-gradient(180deg, transparent, #000 55%)',
+          }}
+        />
       </div>
 
-      {/* Overhead 3 hanging floral chandelier latkans */}
-      <div className="pointer-events-none mx-auto flex max-w-[420px] justify-between px-4" aria-hidden>
-        <HangingLatkan className="-mt-6 w-14 opacity-95" tall />
-        <HangingLatkan className="-mt-10 w-16 opacity-95" />
-        <HangingLatkan className="-mt-6 w-14 opacity-95" tall />
-      </div>
+      <div className="relative mx-auto max-w-[460px]">
+        <MustardField className="absolute bottom-10 -left-10 w-36" />
+        <MustardField className="absolute -right-10 bottom-10 w-36 -scale-x-100" />
 
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.12 }}
-        transition={{ duration: 0.75, ease: [0.22, 0.8, 0.28, 1] }}
-        className="relative z-10 mx-auto -mt-8 max-w-[390px] px-4 sm:max-w-[430px]"
-      >
-        {/* Outer Scalloped Arch Double Border Card */}
-        <div className="relative rounded-t-[195px] rounded-b-[96px] border border-[#e3a8be] bg-white/80 p-2 shadow-[0_24px_56px_-26px_rgba(95,30,60,0.32)] backdrop-blur-xs">
-          <div className="relative rounded-t-[188px] rounded-b-[90px] border border-dashed border-[#d993ad]/80 px-6 pt-14 pb-12 text-center sm:px-8">
-            <motion.p {...revealProps(0.05)} className="font-serif text-[1.05rem] font-medium tracking-wider text-[#6f4857]">
-              {FORMAL_SHLOKA.invocation}
-            </motion.p>
+        <div className="relative mx-auto w-[82%] max-w-[380px]">
+          <MehrabFrame>
+            <div className="px-3 pt-[5.6rem] pb-[6.2rem] text-center">
+              <motion.p {...reveal(0.05)} className="font-serif text-[1.3rem] text-[#8d6b2c]">
+                {FORMAL_SHLOKA.invocation}
+              </motion.p>
+              <motion.p {...reveal(0.12)} className="mt-4 font-serif text-[0.95rem] leading-[1.9] font-medium text-[#3f2c36]">
+                {FORMAL_SHLOKA.verseLine1}
+                <br />
+                {FORMAL_SHLOKA.verseLine2}
+              </motion.p>
+              <motion.p {...reveal(0.18)} className="mt-4 font-serif text-[1.12rem] italic text-[#5b4650]">
+                {FORMAL_SHLOKA.introLine1}
+              </motion.p>
+              <motion.p {...reveal(0.22)} className="mt-1 font-serif text-[1.08rem] leading-relaxed text-[#4b3841]">
+                {FORMAL_SHLOKA.introLine2}
+                <br />
+                {FORMAL_SHLOKA.introLine3}
+              </motion.p>
+              <motion.div {...reveal(0.1)}>
+                <LotusAccent className="mt-5 mb-4" />
+              </motion.div>
 
-            <motion.p {...revealProps(0.12)} className="mt-4 font-serif text-[0.9rem] leading-relaxed text-[#5e4752]">
-              {FORMAL_SHLOKA.verseLine1}
-              <br />
-              {FORMAL_SHLOKA.verseLine2}
-            </motion.p>
+              <motion.h2 {...reveal(0.06)} className={name}>
+                {COUPLE.groomCaps}
+              </motion.h2>
+              <motion.p {...reveal(0.12)} className={parents}>
+                {COUPLE.groomParents}
+              </motion.p>
+              <motion.p {...reveal(0.14)} className="my-2.5 font-serif text-[1.7rem] leading-none italic text-[#6b5058]">
+                &amp;
+              </motion.p>
+              <motion.h2 {...reveal(0.06)} className={name}>
+                {COUPLE.brideCaps}
+              </motion.h2>
+              <motion.p {...reveal(0.12)} className={parents}>
+                {COUPLE.brideParents}
+              </motion.p>
+              <motion.div {...reveal(0.1)}>
+                <LotusAccent className="mt-5 mb-4" />
+              </motion.div>
 
-            <motion.p {...revealProps(0.18)} className="mt-5 font-serif text-[1.06rem] leading-snug italic text-[#5e4752]">
-              {FORMAL_SHLOKA.introLine1}
-              <br />
-              {FORMAL_SHLOKA.introLine2}
-              <br />
-              {FORMAL_SHLOKA.introLine3}
-            </motion.p>
-
-            <motion.div {...revealProps(0.22)}>
-              <LotusAccent className="my-4" />
-            </motion.div>
-
-            <motion.h2 {...revealProps(0.06)} className="font-serif text-[2.2rem] font-normal tracking-[0.14em] text-[#8b1c4c] sm:text-[2.45rem]">
-              {COUPLE.groomCaps}
-            </motion.h2>
-            <motion.p {...revealProps(0.12)} className="mt-1 whitespace-pre-line font-serif text-[0.95rem] leading-snug italic text-[#69525c]">
-              {COUPLE.groomParents}
-            </motion.p>
-
-            <motion.p {...revealProps(0.16)} className="my-2 font-script text-[1.5rem] text-[#9b6a7a]">
-              &amp;
-            </motion.p>
-
-            <motion.h2 {...revealProps(0.08)} className="font-serif text-[2.2rem] font-normal tracking-[0.14em] text-[#8b1c4c] sm:text-[2.45rem]">
-              {COUPLE.brideCaps}
-            </motion.h2>
-            <motion.p {...revealProps(0.14)} className="mt-1 whitespace-pre-line font-serif text-[0.95rem] leading-snug italic text-[#69525c]">
-              {COUPLE.brideParents}
-            </motion.p>
-
-            <motion.div {...revealProps(0.16)}>
-              <LotusAccent className="my-4" />
-            </motion.div>
-
-            <motion.p {...revealProps(0.06)} className="font-serif text-[0.88rem] font-semibold tracking-[0.18em] text-[#4c3941]">
-              {COUPLE.dateFull}
-            </motion.p>
-            <motion.p {...revealProps(0.1)} className="mt-1 font-sans text-[0.76rem] font-medium tracking-[0.22em] text-[#7a5d68]">
-              {COUPLE.shubhVivah}
-            </motion.p>
-            <motion.p {...revealProps(0.14)} className="mt-1 font-serif text-[1.06rem] italic text-[#5c4650]">
-              {COUPLE.venue}
-            </motion.p>
-
-            <motion.a
-              {...revealProps(0.18)}
-              href={COUPLE.mapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-[#d6b7c4] bg-[#fbf6f9] px-5 py-1.5 font-sans text-[0.68rem] font-medium tracking-[0.18em] text-[#5c3645] shadow-xs transition hover:border-[#8b1c4c] hover:text-[#8b1c4c]"
-            >
-              <span>📍</span> VIEW ON MAP
-            </motion.a>
-          </div>
+              <motion.p {...reveal(0.06)} className="font-caps text-[0.98rem] font-semibold tracking-[0.06em] text-[#8c1350] [font-variant-caps:small-caps]">
+                {COUPLE.dateDay}, {COUPLE.dateNum}
+                <sup className="text-[0.62em]">{COUPLE.dateOrd}</sup> {COUPLE.dateMonth}
+              </motion.p>
+              <motion.p {...reveal(0.1)} className="mt-2 font-caps text-[0.84rem] tracking-[0.22em] text-[#5b4650]">
+                {COUPLE.shubhVivah}
+              </motion.p>
+              <motion.p {...reveal(0.14)} className="mt-2 font-serif text-[1.12rem] italic text-[#4b3841]">
+                {COUPLE.venue}
+              </motion.p>
+              <motion.a {...reveal(0.18)} href={COUPLE.mapsUrl} target="_blank" rel="noreferrer" className={`${pill} mt-3.5`}>
+                <MapPin /> VIEW ON MAP
+              </motion.a>
+            </div>
+          </MehrabFrame>
         </div>
-      </motion.div>
+
+        <HangingLatkan className="absolute -top-28 left-[0.5%] w-[19%]" cord={70} />
+        <HangingLatkan className="absolute -top-28 right-[19%] w-[13%]" cord={92} />
+        <HangingLatkan className="absolute -top-28 right-[0.5%] w-[19%]" cord={104} />
+      </div>
     </section>
   );
 }

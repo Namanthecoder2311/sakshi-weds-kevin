@@ -1,185 +1,98 @@
-// Section 4: "Painted Moments — A few pages from our album"
-// Auto-advancing & directional sliding ornate Rajasthani frame with hanging beaded tassel,
-// animated caption crossfades, and 4 clickable miniature jharokha thumbnails.
+// "Painted Moments": album pictures in an embroidered frame, with arrows, dots and jharokha thumbnails.
 import { AnimatePresence, motion } from 'framer-motion';
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ALBUM_MOMENTS } from './data';
-import { VineLotusDivider } from './ornaments';
+import { EmbroideredFrame, HangingLatkan, JharokhaThumb, VineLotusDivider } from './ornaments';
+import { reveal } from './reveal';
 
 export function PaintedMoments({ photos }: { photos: string[] }) {
-  const [index, setIndex] = useState(0);
-  const [dir, setDir] = useState(1);
-  const [tick, setTick] = useState(0);
-
-  const go = useCallback((nextIdx: number, direction: number) => {
-    setDir(direction);
-    setIndex((nextIdx + ALBUM_MOMENTS.length) % ALBUM_MOMENTS.length);
-    setTick((t) => t + 1);
-  }, []);
+  const n = ALBUM_MOMENTS.length;
+  const [[index, dir], setView] = useState<[number, number]>([0, 1]);
 
   useEffect(() => {
-    const id = window.setInterval(() => {
-      setDir(1);
-      setIndex((i) => (i + 1) % ALBUM_MOMENTS.length);
-    }, 3600);
-    return () => clearInterval(id);
-  }, [tick]);
+    const id = window.setTimeout(() => setView(([i]) => [(i + 1) % n, 1]), 4500);
+    return () => clearTimeout(id);
+  }, [index, n]);
+
+  const step = (k: number) => setView(([i]) => [(i + k + n) % n, k]);
+  const caption = ALBUM_MOMENTS[index].caption;
+  const arrow =
+    'absolute top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[#dccbd6] bg-white/95 text-[#6b4557] shadow-[0_3px_10px_rgba(90,50,75,0.2)] transition active:bg-[#94205a] active:text-white sm:hover:bg-[#94205a] sm:hover:text-white';
 
   return (
-    <section id="moments" className="relative overflow-hidden py-16 text-center sm:py-22">
-      <div className="mx-auto max-w-[540px] px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.65 }}
-        >
-          <h2 className="font-script text-[2.95rem] leading-none text-[#8b1c4c] sm:text-[3.35rem]">
-            Painted Moments
-          </h2>
-          <p className="mt-1 font-serif text-[1.05rem] italic text-[#6d5560]">A few pages from our album</p>
-          <VineLotusDivider className="mt-2.5" />
+    <section id="moments" className="relative overflow-clip py-14 text-center">
+      <div className="mx-auto max-w-[460px]">
+        <motion.h2 {...reveal()} className="font-script text-[2.9rem] leading-none text-[#a0306a]">
+          Painted Moments
+        </motion.h2>
+        <motion.p {...reveal(0.08)} className="mt-3 font-serif text-[1.1rem] italic text-[#5b4650]">
+          A few pages from our album
+        </motion.p>
+        <motion.div {...reveal(0.14)}>
+          <VineLotusDivider className="mt-3" />
         </motion.div>
 
-        {/* Ornate Rajasthani Pink/Marigold Scalloped Frame + Directional Carousel */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.72, ease: [0.22, 0.8, 0.28, 1] }}
-          className="relative mx-auto mt-7 max-w-[330px] sm:max-w-[360px]"
-        >
-          <div className="relative rounded-[28px] border-[5px] border-[#e7b5c8] bg-gradient-to-b from-[#f9dae6] via-[#f4c6d7] to-[#f9dae6] p-3.5 shadow-[0_22px_50px_-20px_rgba(95,28,58,0.38)]">
-            <div className="pointer-events-none absolute inset-1 rounded-[22px] border border-[#c9963a]" />
-
-            {['top-2 left-2', 'top-2 right-2', 'bottom-2 left-2', 'bottom-2 right-2'].map((pos, k) => (
-              <span
-                key={k}
-                className={`pointer-events-none absolute ${pos} z-20 grid h-6 w-6 place-items-center rounded-full border border-[#b87b16] bg-[#f4be3b] text-[0.7rem] text-white shadow-xs`}
-                aria-hidden
-              >
-                ✿
-              </span>
-            ))}
-
-            <div
-              className="pointer-events-none absolute -top-3.5 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full border-2 border-[#c88d2c] bg-[#fff5d4] text-sm text-[#bd2456] shadow-md"
-              aria-hidden
-            >
-              ✸
-            </div>
-            <div
-              className="pointer-events-none absolute -bottom-3.5 left-1/2 z-20 grid h-8 w-8 -translate-x-1/2 place-items-center rounded-full border-2 border-[#c88d2c] bg-[#fff5d4] text-sm text-[#bd2456] shadow-md"
-              aria-hidden
-            >
-              ✸
-            </div>
-
-            {/* Inner Scalloped Photo Viewport with Page Slide Effect */}
-            <div
-              className="relative aspect-[3/4] w-full overflow-hidden rounded-[18px] border-2 border-[#cfa046] bg-[#fdf9fb]"
-              style={{ perspective: '900px' }}
-            >
-              <AnimatePresence mode="popLayout" custom={dir}>
-                <motion.img
+        <motion.div {...reveal(0.1)} className="relative mx-auto mt-6 w-[84%] max-w-[370px]">
+          <div role="img" aria-label={caption}>
+            <EmbroideredFrame>
+              <AnimatePresence initial={false}>
+                <motion.image
                   key={index}
-                  src={photos[index]}
-                  alt={ALBUM_MOMENTS[index].caption}
-                  className="h-full w-full object-cover"
-                  custom={dir}
-                  initial={{ x: dir > 0 ? 70 : -70, opacity: 0, rotateY: dir > 0 ? 12 : -12 }}
-                  animate={{ x: 0, opacity: 1, rotateY: 0 }}
-                  exit={{ x: dir > 0 ? -70 : 70, opacity: 0, rotateY: dir > 0 ? -12 : 12 }}
-                  transition={{ duration: 0.55, ease: [0.22, 0.8, 0.28, 1] }}
+                  href={photos[index]}
+                  width="360"
+                  height="478"
+                  preserveAspectRatio="xMidYMid slice"
+                  initial={{ opacity: 0, x: dir * 60 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: dir * -60 }}
+                  transition={{ duration: 0.6, ease: [0.22, 0.8, 0.28, 1] }}
                 />
               </AnimatePresence>
-            </div>
+            </EmbroideredFrame>
           </div>
-
-          {/* Left & Right Circular Navigation Arrows */}
-          <button
-            type="button"
-            onClick={() => go(index - 1, -1)}
-            aria-label="Previous moment"
-            className="absolute top-1/2 -left-4 z-30 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#d6bec8] bg-[#e9f2fb]/95 text-lg text-[#4c3440] shadow-md transition hover:border-[#8b1c4c] hover:bg-[#9b1b59] hover:text-white active:scale-95"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1, 1)}
-            aria-label="Next moment"
-            className="absolute top-1/2 -right-4 z-30 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-[#d6bec8] bg-[#e9f2fb]/95 text-lg text-[#4c3440] shadow-md transition hover:border-[#8b1c4c] hover:bg-[#9b1b59] hover:text-white active:scale-95"
-          >
-            ›
-          </button>
-
-          {/* Swaying Beaded Tassel Charm Under Bottom Center */}
-          <svg viewBox="0 0 48 64" className="charm-sway mx-auto mt-1 h-14 w-11 drop-shadow-sm" aria-hidden>
-            <line x1="24" y1="0" x2="24" y2="10" stroke="#c89235" strokeWidth="1.3" />
-            <path d="M10 24 C10 12 38 12 38 24 Z" fill="#df4b7a" stroke="#b97f20" strokeWidth="1.1" />
-            {[-9, -3, 3, 9].map((dx, k) => (
-              <g key={dx}>
-                <line
-                  x1={24 + dx}
-                  y1="24"
-                  x2={24 + dx}
-                  y2={46 + (k === 1 || k === 2 ? 8 : 0)}
-                  stroke="#d5a13b"
-                  strokeWidth="1.2"
-                  strokeDasharray="2 2"
-                />
-                <circle cx={24 + dx} cy={47 + (k === 1 || k === 2 ? 8 : 0)} r="2.2" fill="#e5b83e" />
-              </g>
-            ))}
-          </svg>
+          {([-1, 1] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => step(k)}
+              aria-label={k < 0 ? 'Previous picture' : 'Next picture'}
+              className={`${arrow} ${k < 0 ? '-left-4' : '-right-4'}`}
+            >
+              <svg viewBox="0 0 12 12" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+                <path d={k < 0 ? 'M8 1.5 L3.5 6 L8 10.5' : 'M4 1.5 L8.5 6 L4 10.5'} />
+              </svg>
+            </button>
+          ))}
         </motion.div>
+        <HangingLatkan className="mx-auto -mt-2 w-12" cord={14} />
 
-        {/* Animated Caption */}
-        <div className="relative mt-1 h-7 overflow-hidden">
+        <div className="mt-3 h-7">
           <AnimatePresence mode="wait">
             <motion.p
               key={index}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35 }}
-              className="font-serif text-[1.08rem] italic text-[#5c4450]"
+              initial={{ opacity: 0, filter: 'blur(4px)' }}
+              animate={{ opacity: 1, filter: 'blur(0px)' }}
+              exit={{ opacity: 0, filter: 'blur(4px)' }}
+              transition={{ duration: 0.3 }}
+              className="font-serif text-[1.16rem] italic text-[#6b5058]"
             >
-              {ALBUM_MOMENTS[index].caption}
+              {caption}
             </motion.p>
           </AnimatePresence>
         </div>
 
-        {/* Pagination Dots */}
-        <div className="mt-2 flex items-center justify-center gap-2">
+        <div className="mt-2 flex justify-center">
           {ALBUM_MOMENTS.map((m, i) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => go(i, i >= index ? 1 : -1)}
-              aria-label={`View ${m.caption}`}
-              className={`h-1.5 rounded-full transition-all ${
-                i === index ? 'w-5 bg-[#c9982d]' : 'w-1.5 bg-[#cdb8c0]'
-              }`}
-            />
+            <button key={m.id} type="button" onClick={() => setView([i, i < index ? -1 : 1])} aria-label={`Show ${m.caption}`} className="px-1.5 py-2.5">
+              <span className={`block h-1.5 rounded-full transition-all ${i === index ? 'w-6 bg-[#a8871f]' : 'w-1.5 bg-[#cdbccb]'}`} />
+            </button>
           ))}
         </div>
 
-        {/* 4 Clickable Jharokha Arch Miniatures */}
-        <div className="mx-auto mt-6 grid max-w-[290px] grid-cols-4 gap-3">
+        <div className="mx-auto mt-4 grid w-[78%] max-w-[330px] grid-cols-4 gap-4">
           {ALBUM_MOMENTS.map((m, i) => (
-            <button
-              key={m.id}
-              type="button"
-              onClick={() => go(i, i >= index ? 1 : -1)}
-              className={`overflow-hidden rounded-t-[26px] rounded-b-sm border-2 bg-white p-0.5 transition ${
-                i === index
-                  ? 'scale-105 border-[#9b1b59] shadow-md'
-                  : 'border-[#e0c4ce] opacity-75 hover:opacity-100'
-              }`}
-            >
-              <img src={photos[i]} alt={m.caption} className="aspect-[3/4] w-full rounded-t-[22px] object-cover" />
+            <button key={m.id} type="button" onClick={() => setView([i, i < index ? -1 : 1])} aria-label={`Show ${m.caption}`}>
+              <JharokhaThumb src={photos[i]} active={i === index} />
             </button>
           ))}
         </div>

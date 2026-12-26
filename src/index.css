@@ -3,104 +3,87 @@
 @theme {
   --font-script: "Great Vibes", cursive;
   --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-body: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Jost", system-ui, sans-serif;
+  --font-caps: "Cinzel", "Cormorant Garamond", serif;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
-    background: #f4edf2;
   }
   body {
-    background: #f5eef3;
+    background: #f6f2f9;
     color: #3b2d34;
     font-family: var(--font-serif);
     overflow-x: hidden;
   }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid #94205a;
+    outline-offset: 3px;
+  }
 }
 
-/* Soft lilac-blush handmade cotton paper texture matching the storybook video */
+/* Handmade paper behind everything below the opening */
 .storybook-paper {
-  background-color: #f6eff4;
-  background-image:
-    radial-gradient(920px 640px at 18% 8%, rgba(255, 250, 253, 0.92), transparent 65%),
-    radial-gradient(820px 560px at 85% 42%, rgba(235, 214, 232, 0.45), transparent 68%),
-    radial-gradient(circle at 1px 1px, rgba(130, 95, 115, 0.045) 1px, transparent 1.2px);
-  background-size: auto, auto, 4px 4px;
+  background: #f6f2f9 url("./assets/popup-book/paper.webp") center top / 512px;
 }
 
-/* Gold metallic foil text / accent utility */
-.script-plum {
-  font-family: var(--font-script);
-  color: #8b1c4c;
-  font-weight: 400;
-}
-
-/* Frosted white-blush glass card border for Formal Invite & RSVP */
-.book-card {
-  background: linear-gradient(180deg, rgba(255, 253, 255, 0.96) 0%, rgba(250, 244, 249, 0.96) 100%);
-  border: 1px solid rgba(212, 175, 192, 0.72);
+/* Torn edge and lift for the blessing cards */
+.deckle {
+  border-radius: 3px 6px 4px 7px / 6px 3px 7px 4px;
   box-shadow:
-    0 22px 48px -22px rgba(78, 32, 58, 0.28),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+    0 0 0 2px rgba(255, 255, 255, 0.65),
+    0 6px 12px rgba(110, 60, 80, 0.28);
 }
 
-/* Gold foil shimmer sweep on CTAs & medallions */
-.foil-shimmer {
-  position: relative;
-  overflow: hidden;
+.petal {
+  opacity: 0;
+  animation: petal-fall 12s linear infinite;
 }
-.foil-shimmer::after {
-  content: '';
-  position: absolute;
-  inset: -25%;
-  background: linear-gradient(112deg, transparent 38%, rgba(255, 244, 224, 0.38) 50%, transparent 62%);
-  transform: translateX(-125%);
-  animation: foil-sweep 4.6s ease-in-out infinite;
-  pointer-events: none;
-}
-@keyframes foil-sweep {
-  0%, 60% { transform: translateX(-125%); }
-  88%, 100% { transform: translateX(125%); }
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); opacity: 0; }
+  8%, 90% { opacity: 1; }
+  50% { transform: translate3d(var(--drift), 52vh, 0) rotate(170deg); }
+  100% { transform: translate3d(0, 106vh, 0) rotate(330deg); opacity: 0; }
 }
 
-/* Falling paper petals keyframe */
-@keyframes paper-petal-fall {
-  0% {
-    transform: translate3d(0, -8vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.9;
-  }
-  88% {
-    opacity: 0.85;
-  }
-  100% {
-    transform: translate3d(var(--drift, 28px), 108vh, 0) rotate(320deg);
-    opacity: 0;
-  }
-}
-
-/* Gentle sway for hanging countdown arches & lanterns */
-@keyframes charm-sway {
-  from { transform: rotate(-1.6deg); }
-  to { transform: rotate(1.6deg); }
-}
 .charm-sway {
   transform-origin: 50% 0%;
-  animation: charm-sway 4s ease-in-out infinite alternate;
+  animation: charm-sway 3.8s ease-in-out infinite alternate;
+}
+@keyframes charm-sway {
+  from { transform: rotate(-1.8deg); }
+  to { transform: rotate(1.8deg); }
 }
 
-/* Music button pulse ring */
-.music-pulse {
-  border: 2px solid rgba(139, 28, 76, 0.42);
-  animation: music-pulse-ring 2.2s ease-out infinite;
+.dove-wing { animation: dove-wing 0.5s ease-in-out infinite alternate; }
+@keyframes dove-wing {
+  from { transform: scaleY(1); }
+  to { transform: scaleY(0.62); }
 }
-@keyframes music-pulse-ring {
+
+.bird-flap {
+  transform-origin: 50% 60%;
+  animation: dove-wing 0.22s ease-in-out infinite alternate;
+}
+
+.scroll-hint { animation: scroll-hint 1.3s ease-in-out infinite alternate; }
+@keyframes scroll-hint {
+  to { transform: translateY(3px); }
+}
+
+.music-pulse {
+  border: 1.5px solid rgba(148, 32, 90, 0.4);
+  animation: music-pulse 2.4s ease-out infinite;
+}
+@keyframes music-pulse {
   from { transform: scale(1); opacity: 0.8; }
-  to { transform: scale(1.52); opacity: 0; }
+  to { transform: scale(1.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }

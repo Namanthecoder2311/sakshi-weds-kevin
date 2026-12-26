@@ -11,6 +11,7 @@ import { StorybookOpening } from './popup/StorybookOpening';
 import bookClosed from './assets/popup-book/book-closed.webp';
 import bookDiorama from './assets/popup-book/book-diorama.webp';
 import coupleIntro from './assets/popup-book/couple-intro.webp';
+import duskSky from './assets/popup-book/dusk-sky.webp';
 import sunsetHorizon from './assets/popup-book/sunset-horizon.webp';
 import momentHair from './assets/tara-veer/moment-hair.webp';
 import momentKnot from './assets/tara-veer/moment-knot.webp';
@@ -65,13 +66,13 @@ export default function App() {
       />
 
       {/* Falling blush & marigold paper petals across the storybook */}
-      {opened && <PetalsLayer count={18} />}
+      {opened && <PetalsLayer count={14} />}
 
-      <FormalInvitation palaceHorizonSrc={sunsetHorizon} />
+      <FormalInvitation palaceSrc={sunsetHorizon} />
 
       <CelebrationsChapters
         introCoupleSrc={coupleIntro}
-        chapterPhotos={{
+        chapterArt={{
           mehndi: momentMehndi,
           haldi: coupleIntro,
           sangeet: swingHero,
@@ -83,7 +84,7 @@ export default function App() {
 
       <RsvpStorybook />
 
-      <CountdownBlessings sunsetHorizonSrc={sunsetHorizon} />
+      <CountdownBlessings skySrc={duskSky} />
 
       {hasMusic && <audio ref={audioRef} src={MUSIC_SRC} loop preload="auto" />}
 
@@ -93,10 +94,14 @@ export default function App() {
           type="button"
           onClick={toggleMusic}
           aria-label={playing ? 'Pause music' : 'Play music'}
-          className="fixed right-4 bottom-4 z-40 grid h-11 w-11 place-items-center rounded-full border border-[#d9c4cf] bg-white/88 text-[#6e2446] shadow-[0_6px_18px_rgba(60,20,40,0.2)] backdrop-blur-sm transition hover:scale-105"
+          className="fixed right-4 bottom-7 z-40 grid h-[52px] w-[52px] place-items-center rounded-full border border-[#e2d3e0] bg-[#f6ecf6]/90 text-[#6e2446] shadow-[0_3px_10px_rgba(80,40,70,0.16)]"
         >
           {playing && <span className="music-pulse pointer-events-none absolute inset-0 rounded-full" aria-hidden />}
-          <span className="text-lg">{playing ? '♫' : '♪'}</span>
+          <svg viewBox="0 0 20 20" className={`h-5 w-5 ${playing ? '' : 'opacity-45'}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
+            <path d="M7.5 15 V4.5 L17 2.5 V13" />
+            <circle cx="5" cy="15" r="2.5" />
+            <circle cx="14.5" cy="13" r="2.5" />
+          </svg>
         </button>
       )}
     </main>
